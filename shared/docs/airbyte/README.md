@@ -133,9 +133,11 @@ Syncs executam automaticamente conforme frequencia configurada.
 O Airbyte **nao** faz parte do `docker-compose.yml` deste projeto nem do `scripts/all/start-all.ps1` — e um cluster `abctl` (kind/k8s) a parte, e o container `airbyte-abctl-control-plane` sozinho costuma consumir alguns GB de RAM e CPU relevante. Mantenha-o desligado por padrao e ligue so quando for configurar ou rodar um sync:
 
 ```powershell
-.\scripts\start-airbyte.ps1   # liga
-.\scripts\stop-airbyte.ps1    # desliga
+.\scripts\infra\start-airbyte.ps1   # liga (partida escalonada, ~7 min a frio; imprime o link da UI)
+.\scripts\infra\stop-airbyte.ps1    # desliga
 ```
+
+O `start-airbyte.ps1` sobe os pods Java um por vez e fixa `restart=no` no container. Subindo todos juntos eles disputam CPU, caem na liveness probe (exit 143) e o Airbyte entra em CrashLoopBackOff com a UI em 503. Detalhes em `scripts/README.md`.
 
 Desligar/ligar preserva sources, destinations e connections ja configurados (fica no volume do cluster).
 
