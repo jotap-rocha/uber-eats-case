@@ -1,3 +1,5 @@
 # Dependências de teste do Warehouse Azure (azure/tests). Instalar com: pip install -r azure/requirements-test.txt
 # sqlglot: lint T-SQL dos scripts do Synapse (azure/src/warehouse_tools/sql_lint.py)
 sqlglot>=30,<31
+# pymssql: cliente do container SQL Server do gate pesado (azure/tests/sql/conftest.py); a coleta importa o modulo mesmo sem rodar -m sqlserver
+pymssql>=2.3,<3
