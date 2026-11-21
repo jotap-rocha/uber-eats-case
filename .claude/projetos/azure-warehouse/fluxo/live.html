@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Fluxo live — azure-warehouse</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --panel: #1a2332;
+      --text: #e7ecf3;
+      --muted: #8b9bb4;
+      --accent: #3d8bfd;
+      --active: #f0a500;
+    }
+    body {
+      margin: 0; font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      background: radial-gradient(1200px 600px at 10% -10%, #1e3a5f 0%, var(--bg) 55%);
+      color: var(--text); min-height: 100vh;
+    }
+    header {
+      padding: 1.5rem 2rem 0.5rem; border-bottom: 1px solid #243044;
+    }
+    header h1 { margin: 0; font-size: 1.4rem; letter-spacing: 0.02em; }
+    header .meta { color: var(--muted); margin-top: 0.35rem; font-size: 0.9rem; }
+    main.layout-c {
+      display: grid; grid-template-columns: 1fr 300px; gap: 1.25rem;
+      padding: 1.25rem 2rem 2rem;
+    }
+    @media (max-width: 960px) { main.layout-c { grid-template-columns: 1fr; } }
+    .graph, .resumo, .timeline {
+      background: color-mix(in srgb, var(--panel) 92%, black);
+      border: 1px solid #2a3a52; border-radius: 10px; padding: 0.75rem 1rem 1rem;
+    }
+    .graph-previsto { grid-column: 1 / -1; opacity: 0.92; }
+    .exec-row {
+      grid-column: 1 / -1;
+      display: grid; grid-template-columns: 1fr 300px; gap: 1.25rem;
+    }
+    @media (max-width: 960px) { .exec-row { grid-template-columns: 1fr; } }
+    .graph h2, .resumo h2, .timeline h2 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .graph-sub { color: var(--muted); font-size: 0.82rem; margin: 0 0 0.65rem; }
+    .fluxograma { display: block; min-width: 640px; }
+    .fluxograma text {
+      fill: var(--text); font-size: 13px;
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+    }
+    .fluxograma-previsto { opacity: 0.48; filter: saturate(0.65); }
+    .fluxograma-previsto .node rect { fill: #141c2a; stroke: #2a3548; }
+    .fluxograma-previsto .node-agent rect { fill: #161e2e; stroke: #2a3548; }
+    .fluxograma-previsto .node.done rect { stroke: #3a5080; }
+    .fluxograma-previsto .edge { stroke: #2a3548; }
+    .fluxograma .node rect { fill: #1c2942; stroke: #334860; stroke-width: 1.5; }
+    .fluxograma .node.done rect { stroke: var(--accent); }
+    .fluxograma .node.done text { fill: #cfe0ff; }
+    .fluxograma .node.active rect { fill: #2a2418; stroke: var(--active); stroke-width: 2.5; }
+    .fluxograma .node.active text { fill: var(--active); font-weight: 600; }
+    .fluxograma .node-agent rect { fill: #20293a; stroke: #334860; stroke-width: 1.2; }
+    .fluxograma .node-agent text { font-size: 12px; }
+    .fluxograma .node-agent.active rect { fill: var(--active); stroke: #ffd36a; }
+    .fluxograma .node-agent.active text { fill: #1a1200; font-weight: 600; }
+    .fluxograma .edge { stroke: #3a4a63; stroke-width: 2; }
+    .fluxograma .edge.done { stroke: var(--accent); }
+    .fluxograma .link { stroke: #2c3a52; stroke-width: 1.2; stroke-dasharray: 3 3; }
+    .fluxograma .link.done { stroke: #34558a; }
+    .fluxograma .arrow-fill { fill: #3a4a63; }
+    .fluxograma-execucao .exec-node rect {
+      fill: #1c2942; stroke: #4a6a9a; stroke-width: 2;
+    }
+    .fluxograma-execucao .exec-node.done rect { stroke: var(--accent); }
+    .fluxograma-execucao .exec-node.active rect {
+      fill: #2a2418; stroke: var(--active); stroke-width: 2.5;
+    }
+    .fluxograma-execucao .exec-node.active text { fill: var(--active); font-weight: 700; }
+    .fluxograma-execucao .exec-badge {
+      fill: var(--muted); font-size: 10px; font-weight: 600;
+    }
+    .fluxograma-execucao .exec-edge { stroke: var(--accent); stroke-width: 2.5; }
+    .fluxograma-execucao .exec-arrow-fill { fill: var(--accent); }
+    .fluxograma-execucao .exec-delegate-link {
+      stroke: #3a4a63; stroke-width: 1.2; stroke-dasharray: 3 3;
+    }
+    .fluxograma-execucao .exec-child rect {
+      fill: #182030; stroke: #44556e; stroke-width: 1.2;
+    }
+    .fluxograma-execucao .exec-child.done rect { stroke: var(--accent); }
+    .fluxograma-execucao .exec-child-label {
+      font-size: 11px; fill: #b8c8e0;
+    }
+    .resumo-sub-item.done { color: #8fa8c8; }
+    .resumo-count { margin: 0 0 0.65rem; color: var(--muted); font-size: 0.85rem; }
+    .resumo-list { list-style: none; margin: 0; padding: 0; }
+    .resumo-item {
+      display: grid; grid-template-columns: 1.2rem 1fr auto; gap: 0.35rem;
+      align-items: start; padding: 0.35rem 0; border-bottom: 1px solid #243044;
+      font-size: 0.85rem;
+    }
+    .resumo-sub {
+      list-style: none; margin: 0.35rem 0 0 1.5rem; padding: 0;
+      grid-column: 1 / -1; font-size: 0.8rem; color: var(--muted);
+    }
+    .resumo-sub-item { margin-bottom: 0.2rem; }
+    .resumo-sub-item.done { color: #8fa8c8; }
+    .resumo-item:last-child { border-bottom: none; }
+    .resumo-item.done .resumo-mark { color: #3ecf8e; }
+    .resumo-item.active .resumo-agent { color: var(--active); font-weight: 600; }
+    .resumo-phase {
+      color: var(--muted); font-size: 0.75rem; padding: 0.1rem 0.35rem;
+      border: 1px solid #334860; border-radius: 4px;
+    }
+    .resumo-empty { color: var(--muted); font-size: 0.85rem; margin: 0; }
+    .timeline { grid-column: 1 / -1; }
+    .timeline ol { margin: 0; padding-left: 1.1rem; color: var(--muted); }
+    .summary-event { margin-bottom: 0.45rem; font-size: 0.85rem; }
+    .summary-event.done { color: #a8b8d0; }
+    .summary-event.active { color: var(--active); }
+    .summary-event.meta { font-size: 0.8rem; opacity: 0.85; }
+    .timeline time { color: var(--accent); }
+    .muted { fill: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Visão gráfica do fluxo</h1>
+    <p class="meta">slug: <strong>azure-warehouse</strong> · ativo: fase 2 / adversarial-judge</p>
+  </header>
+  <main class="layout-c">
+    <section class="graph graph-previsto" data-testid="graph">
+      <h2>Mapa previsto — Mapa SDD 0–4</h2>
+      <p class="graph-sub">Referência canônica (todos os agentes possíveis por fase)</p>
+      <svg data-testid="fluxograma" class="fluxograma fluxograma-previsto" viewBox="0 0 1056 258" width="100%" preserveAspectRatio="xMinYMin meet" role="img" aria-label="Fluxograma do fluxo de agentes"><defs><marker id="arrowhead" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L7,3 L0,6 Z" class="arrow-fill"/></marker></defs><line class="edge done" x1="192" y1="56" x2="230" y2="56" marker-end="url(#arrowhead)"/><line class="edge done" x1="402" y1="56" x2="440" y2="56" marker-end="url(#arrowhead)"/><line class="edge" x1="612" y1="56" x2="650" y2="56" marker-end="url(#arrowhead)"/><line class="edge" x1="822" y1="56" x2="860" y2="56" marker-end="url(#arrowhead)"/><g class="node phase done" data-node-phase="0" data-phase="0"><rect x="24" y="32" width="168" height="48" rx="9"/><text x="108" y="61" text-anchor="middle">Fase 0 · IDEIA</text></g><line class="link done" x1="108" y1="98" x2="108" y2="110"/><g class="node-agent" data-node-agent="harness-brainstorm"><rect x="24" y="110" width="168" height="32" rx="7"/><text x="108" y="131" text-anchor="middle">harness-brainstorm</text></g><g class="node phase done" data-node-phase="1" data-phase="1"><rect x="234" y="32" width="168" height="48" rx="9"/><text x="318" y="61" text-anchor="middle">Fase 1 · REQUISITOS</text></g><line class="link done" x1="318" y1="98" x2="318" y2="110"/><g class="node-agent" data-node-agent="grill-me"><rect x="234" y="110" width="168" height="32" rx="7"/><text x="318" y="131" text-anchor="middle">grill-me</text></g><line class="link done" x1="318" y1="142" x2="318" y2="154"/><g class="node-agent" data-node-agent="harness-define"><rect x="234" y="154" width="168" height="32" rx="7"/><text x="318" y="175" text-anchor="middle">harness-define</text></g><g class="node phase active" data-node-phase="2" data-phase="2"><rect x="444" y="32" width="168" height="48" rx="9"/><text x="528" y="61" text-anchor="middle">Fase 2 · PRD_HARNESS</text></g><line class="link done" x1="528" y1="98" x2="528" y2="110"/><g class="node-agent" data-node-agent="harness-design"><rect x="444" y="110" width="168" height="32" rx="7"/><text x="528" y="131" text-anchor="middle">harness-design</text></g><line class="link done" x1="528" y1="142" x2="528" y2="154"/><g class="node-agent" data-node-agent="to-prd"><rect x="444" y="154" width="168" height="32" rx="7"/><text x="528" y="175" text-anchor="middle">to-prd</text></g><line class="link done" x1="528" y1="186" x2="528" y2="198"/><g class="node-agent" data-node-agent="harness-architect"><rect x="444" y="198" width="168" height="32" rx="7"/><text x="528" y="219" text-anchor="middle">harness-architect</text></g><g class="node phase" data-node-phase="3" data-phase="3"><rect x="654" y="32" width="168" height="48" rx="9"/><text x="738" y="61" text-anchor="middle">Fase 3 · IMPLEMENTAR</text></g><line class="link" x1="738" y1="98" x2="738" y2="110"/><g class="node-agent" data-node-agent="to-tasks"><rect x="654" y="110" width="168" height="32" rx="7"/><text x="738" y="131" text-anchor="middle">to-tasks</text></g><line class="link" x1="738" y1="142" x2="738" y2="154"/><g class="node-agent" data-node-agent="harness-build"><rect x="654" y="154" width="168" height="32" rx="7"/><text x="738" y="175" text-anchor="middle">harness-build</text></g><line class="link" x1="738" y1="186" x2="738" y2="198"/><g class="node-agent" data-node-agent="revisor-codigo"><rect x="654" y="198" width="168" height="32" rx="7"/><text x="738" y="219" text-anchor="middle">revisor-codigo</text></g><g class="node phase" data-node-phase="4" data-phase="4"><rect x="864" y="32" width="168" height="48" rx="9"/><text x="948" y="61" text-anchor="middle">Fase 4 · ENCERRAR</text></g><line class="link" x1="948" y1="98" x2="948" y2="110"/><g class="node-agent" data-node-agent="harness-ship"><rect x="864" y="110" width="168" height="32" rx="7"/><text x="948" y="131" text-anchor="middle">harness-ship</text></g><line class="link" x1="948" y1="142" x2="948" y2="154"/><g class="node-agent" data-node-agent="/scorecard"><rect x="864" y="154" width="168" height="32" rx="7"/><text x="948" y="175" text-anchor="middle">/scorecard</text></g></svg>
+    </section>
+    <div class="exec-row">
+      <section class="graph graph-exec" data-testid="graph-execucao">
+        <h2>Execução real</h2>
+        <p class="graph-sub">Agentes utilizados neste fluxo, em ordem, com setas de ligação</p>
+        <svg data-testid="fluxograma-execucao" class="fluxograma fluxograma-execucao" viewBox="0 0 972 126" width="100%" preserveAspectRatio="xMinYMin meet" role="img" aria-label="Trilha de execução real dos agentes"><defs><marker id="exec-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L7,3 L0,6 Z" class="arrow-fill exec-arrow-fill"/></marker></defs><g class="exec-node done" data-exec-agent="harness-brainstorm" data-exec-phase="0"><text x="102" y="38" text-anchor="middle" class="exec-badge">F0</text><rect x="28" y="42" width="148" height="44" rx="10"/><text x="102" y="69" text-anchor="middle">harness-brainstorm</text></g><line class="edge exec-edge" x1="176" y1="64" x2="214" y2="64" marker-end="url(#exec-arrow)"/><g class="exec-node done" data-exec-agent="grill-with-docs" data-exec-phase="1"><text x="294" y="38" text-anchor="middle" class="exec-badge">F1</text><rect x="220" y="42" width="148" height="44" rx="10"/><text x="294" y="69" text-anchor="middle">grill-with-docs</text></g><line class="edge exec-edge" x1="368" y1="64" x2="406" y2="64" marker-end="url(#exec-arrow)"/><g class="exec-node done" data-exec-agent="harness-define" data-exec-phase="1"><text x="486" y="38" text-anchor="middle" class="exec-badge">F1</text><rect x="412" y="42" width="148" height="44" rx="10"/><text x="486" y="69" text-anchor="middle">harness-define</text></g><line class="edge exec-edge" x1="560" y1="64" x2="598" y2="64" marker-end="url(#exec-arrow)"/><g class="exec-node done" data-exec-agent="harness-design" data-exec-phase="2"><text x="678" y="38" text-anchor="middle" class="exec-badge">F2</text><rect x="604" y="42" width="148" height="44" rx="10"/><text x="678" y="69" text-anchor="middle">harness-design</text></g><line class="edge exec-edge" x1="752" y1="64" x2="790" y2="64" marker-end="url(#exec-arrow)"/><g class="exec-node done" data-exec-agent="adversarial-judge" data-exec-phase="2"><text x="870" y="38" text-anchor="middle" class="exec-badge">F2</text><rect x="796" y="42" width="148" height="44" rx="10"/><text x="870" y="69" text-anchor="middle">adversarial-judge</text></g></svg>
+      </section>
+      <aside class="resumo" data-testid="resumo-execucao">
+        <h2>Resumo</h2>
+        <p class="resumo-count">5 agentes utilizados</p><ul class="resumo-list"><li class="resumo-item done" data-phase="0" data-agent="harness-brainstorm"><span class="resumo-mark" aria-hidden="true">✓</span><span class="resumo-agent">harness-brainstorm</span><span class="resumo-phase">F0</span></li><li class="resumo-item done" data-phase="1" data-agent="grill-with-docs"><span class="resumo-mark" aria-hidden="true">✓</span><span class="resumo-agent">grill-with-docs</span><span class="resumo-phase">F1</span></li><li class="resumo-item done" data-phase="1" data-agent="harness-define"><span class="resumo-mark" aria-hidden="true">✓</span><span class="resumo-agent">harness-define</span><span class="resumo-phase">F1</span></li><li class="resumo-item done" data-phase="2" data-agent="harness-design"><span class="resumo-mark" aria-hidden="true">✓</span><span class="resumo-agent">harness-design</span><span class="resumo-phase">F2</span></li><li class="resumo-item done" data-phase="2" data-agent="adversarial-judge"><span class="resumo-mark" aria-hidden="true">✓</span><span class="resumo-agent">adversarial-judge</span><span class="resumo-phase">F2</span></li></ul>
+      </aside>
+    </div>
+    <aside class="timeline" data-testid="timeline">
+      <h2>Atividade</h2>
+      <ol><li class="summary-event done" data-phase="0"><time>03:26</time> · F0 · <strong>harness-brainstorm</strong> · concluído</li><li class="summary-event done" data-phase="1"><time>14:41</time> · F1 · <strong>grill-with-docs</strong> · concluído</li><li class="summary-event done" data-phase="1"><time>15:22</time> · F1 · <strong>harness-define</strong> · concluído · 510 min</li><li class="summary-event done" data-phase="2"><time>13:24</time> · F2 · <strong>harness-design</strong> · concluído · 1 min</li><li class="summary-event done" data-phase="2"><time>13:38</time> · F2 · <strong>adversarial-judge</strong> · concluído · 48 min</li></ol>
+    </aside>
+  </main>
+</body>
+</html>

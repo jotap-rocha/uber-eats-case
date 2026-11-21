@@ -31,6 +31,16 @@ Pipeline completo de engenharia de dados construido como portfolio profissional,
 
 # Validar o projeto
 python3 scripts/tooling/validate-agent-router.py
+
+# Testes do Warehouse Azure (azure/tests): dependencias e gate leve; o gate pesado (container SQL Server) e explicito
+pip install -r azure/requirements-test.txt               # sqlglot (lint T-SQL) e pymssql (gate pesado)
+python -m ruff check azure/ && python -m mypy azure/src && python -m pytest -q azure/tests
+python -m pytest -q -m sqlserver azure/tests/sql        # gate pesado: sobe SQL Server descartavel (--rm, sem volume, ~2 GB);
+                                                        # recusa com Airbyte, gerador ou simulador ligados. ~2 min
+# O gate leve roda terraform fmt/validate/test (sem conta, sem backend, provider simulado): precisa do Terraform no PATH,
+# em TERRAFORM_BIN ou em ~/tools/terraform/<versao>/. O helper recusa plan/apply/destroy.
+PYTHONPATH=azure/src python -m warehouse_tools.volume_report --write azure/docs/MEDICAO_DE_VOLUME.md   # mede os bancos locais (so leitura)
+PYTHONPATH=azure/src python -m warehouse_tools.pool_state --env dsv --workspace <ws> --pool <pool> --resource-group <rg>   # estado do pool (so leitura)
 ```
 
 ## Simulador (F5.2)
@@ -65,6 +75,9 @@ Variaveis: as do `shared/gen/.env` mais `TRACKING_SALT_ORDER` e `TRACKING_SALT_P
 | `.cursor/sdd/architecture/PIPELINE_MANDATORY_PRACTICES.yaml` | **Mandatos pipeline** — Teams, drift, quarentena, sentinela |
 | `shared/docs/MANDATOS_PIPELINE_DADOS.md` | Guia humano dos mandatos |
 | `.cursor/agents/domain/uber-eats-case-expert.md` | Agente especialista deste projeto |
+| `.cursor/agents/domain/cliente-{financeiro,retencao,operacao}.md` | Agentes-cliente (somente leitura): veredito de negócio por arquitetura; no azure-warehouse só o `cliente-financeiro` atua (matriz em `azure/docs/MATRIZ_VEREDITO_FINANCEIRO.md`) |
+| `.claude/rules/azure-warehouse-{sql,infra}.md` e skill `azure-warehouse-encerrar-sessao` | Regras do SQL/Terraform do Warehouse Azure e o procedimento de fim de sessão com recurso pago |
+| `agent-policies.yaml` (família `azure-cli`, `terraform apply`, PRD) | Freio mecânico: `apply` e pausa pedem ok; resume do pool, disparo do ADF e escrita em PRD são bloqueados |
 | `get_started/DEV_LOOP_Guia_Comandos.md` | Guia passo a passo do Dev Loop (L2): requirements → design → `/dev` |
 | `.cursor/commands/workflow-dev-loop/` | Workflow estruturado: `/devloop-init`, `/devloop-phase`, `/devloop-execute` |
 | `get_started/SDD_Guia_Comandos.md` | Guia dos comandos SDD (L3) |
