@@ -1,0 +1,11 @@
+# Exemplo de variáveis do ambiente dsv. Copie para dsv.tfvars (ignorado pelo git) e preencha com valores reais.
+# O código é o mesmo em prd: muda só este arquivo (prd.tfvars) e o state.
+
+env               = "dsv"
+subscription_id   = "<SUBSCRIPTION_ID>"
+alert_emails      = ["<SEU_EMAIL>"]
+budget_start_date = "2026-12-01T00:00:00Z" # primeiro dia do mês do cadastro
+
+# Budget do crédito inteiro (assinatura compartilhada): ligue em UM só lugar.
+# create_credit_budget = true
+# credit_amount_usd    = <CRÉDITO: valor lido no cadastro, na moeda de cobrança>

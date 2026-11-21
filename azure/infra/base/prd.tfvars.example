@@ -1,0 +1,8 @@
+# Exemplo de variáveis do ambiente prd. Só a esteira aplica em prd (tag vX.Y.Z + aprovação); o agente nunca aplica.
+
+env               = "prd"
+subscription_id   = "<SUBSCRIPTION_ID>"
+alert_emails      = ["<SEU_EMAIL>"]
+budget_start_date = "2026-12-01T00:00:00Z"
+
+# O budget do crédito (create_credit_budget) fica só no dsv: a assinatura é a mesma.

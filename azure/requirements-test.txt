@@ -1,0 +1,3 @@
+# Dependências de teste do Warehouse Azure (azure/tests). Instalar com: pip install -r azure/requirements-test.txt
+# sqlglot: lint T-SQL dos scripts do Synapse (azure/src/warehouse_tools/sql_lint.py)
+sqlglot>=30,<31

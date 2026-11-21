@@ -1,0 +1,34 @@
+task_id: "03"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_terraform_modules.py"
+    test_paths:
+      - "azure/tests/test_terraform_modules.py"
+      - "azure/infra/warehouse/tests/naming.tftest.hcl"
+    exit_code: 0
+    log_path: "logs/03/ac1.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_infra_hygiene.py azure/tests/test_terraform_modules.py"
+    test_paths:
+      - "azure/tests/test_infra_hygiene.py"
+      - "azure/infra/warehouse/tests/naming.tftest.hcl"
+    exit_code: 0
+    log_path: "logs/03/ac2.log"
+  ac3:
+    id: ac3
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_terraform_modules.py"
+    test_paths:
+      - "azure/tests/test_terraform_modules.py"
+      - "azure/infra/warehouse/tests/rbac.tftest.hcl"
+    exit_code: 0
+    log_path: "logs/03/ac3.log"
+  ac4:
+    id: ac4
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_infra_hygiene.py"
+    test_paths:
+      - "azure/tests/test_infra_hygiene.py"
+      - "azure/infra/warehouse/tests/naming.tftest.hcl"
+    exit_code: 0
+    log_path: "logs/03/ac4.log"

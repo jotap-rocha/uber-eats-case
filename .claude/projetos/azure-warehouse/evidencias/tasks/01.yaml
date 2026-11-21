@@ -1,0 +1,37 @@
+task_id: "01"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m ruff check azure/"
+    test_paths:
+      - "pyproject.toml"
+    exit_code: 0
+    log_path: "logs/01/ac1.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_pytest_config.py"
+    test_paths:
+      - "azure/tests/test_pytest_config.py"
+    exit_code: 0
+    log_path: "logs/01/ac2.log"
+  ac3:
+    id: ac3
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_sqlglot_lint.py"
+    test_paths:
+      - "azure/tests/test_sqlglot_lint.py"
+    exit_code: 0
+    log_path: "logs/01/ac3.log"
+  ac4:
+    id: ac4
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_agent_policies.py"
+    test_paths:
+      - "azure/tests/test_agent_policies.py"
+    exit_code: 0
+    log_path: "logs/01/ac4.log"
+  ac5:
+    id: ac5
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_sqlserver_fixture.py"
+    test_paths:
+      - "azure/tests/test_sqlserver_fixture.py"
+    exit_code: 0
+    log_path: "logs/01/ac5.log"

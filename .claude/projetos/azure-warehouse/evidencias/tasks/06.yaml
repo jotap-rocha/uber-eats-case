@@ -1,0 +1,16 @@
+task_id: "06"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_simulator_deletes.py"
+    test_paths:
+      - "azure/tests/test_simulator_deletes.py"
+    exit_code: 0
+    log_path: "logs/06/ac1.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_simulator_deletes.py"
+    test_paths:
+      - "azure/tests/test_simulator_deletes.py"
+    exit_code: 0
+    log_path: "logs/06/ac2.log"

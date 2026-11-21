@@ -1,0 +1,5 @@
+# Exemplo de variáveis do ambiente prd. Só a esteira aplica em prd (tag vX.Y.Z + aprovação); o agente nunca aplica.
+
+env               = "prd"
+subscription_id   = "<SUBSCRIPTION_ID>"
+entra_admin_login = "<SEU_UPN_ENTRA>"

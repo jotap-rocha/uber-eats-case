@@ -1,0 +1,194 @@
+[
+  {
+    "name": "VerificarLoteNovo",
+    "type": "WebActivity",
+    "dependsOn": [],
+    "policy": { "timeout": "0.00:05:00", "retry": 0, "retryIntervalInSeconds": 30, "secureOutput": false, "secureInput": false },
+    "typeProperties": {
+      "url": "@concat('https://${storage_account}.blob.core.windows.net/landing?restype=container&comp=list&maxresults=1&prefix=', encodeUriComponent(pipeline().parameters.landing_prefix))",
+      "method": "GET",
+      "headers": { "x-ms-version": "2023-11-03" },
+      "authentication": { "type": "MSI", "resource": "https://storage.azure.com/" }
+    }
+  },
+  {
+    "name": "FalhaVerificacao",
+    "type": "Fail",
+    "dependsOn": [
+      { "activity": "VerificarLoteNovo", "dependencyConditions": ["Failed"] }
+    ],
+    "typeProperties": {
+      "message": "Nao foi possivel verificar a landing; o pool nao foi ligado.",
+      "errorCode": "VERIFICACAO_LANDING"
+    }
+  },
+  {
+    "name": "SeHaLoteNovo",
+    "type": "IfCondition",
+    "dependsOn": [
+      { "activity": "VerificarLoteNovo", "dependencyConditions": ["Succeeded"] }
+    ],
+    "typeProperties": {
+      "expression": {
+        "value": "@and(greater(length(pipeline().parameters.landing_prefix), 0), contains(string(activity('VerificarLoteNovo').output.Response), '<Blob>'))",
+        "type": "Expression"
+      },
+      "ifTrueActivities": [
+        {
+          "name": "LigarPool",
+          "type": "WebActivity",
+          "dependsOn": [],
+          "policy": { "timeout": "0.00:05:00", "retry": 0, "retryIntervalInSeconds": 30, "secureOutput": false, "secureInput": false },
+          "typeProperties": {
+            "url": "https://management.azure.com/subscriptions/${subscription_id}/resourceGroups/${resource_group}/providers/Microsoft.Synapse/workspaces/${workspace}/sqlPools/${pool}/resume?api-version=2021-06-01",
+            "method": "POST",
+            "body": "{}",
+            "authentication": { "type": "MSI", "resource": "https://management.azure.com/" }
+          }
+        },
+        {
+          "name": "AguardarOnline",
+          "type": "Until",
+          "dependsOn": [
+            { "activity": "LigarPool", "dependencyConditions": ["Succeeded"] }
+          ],
+          "typeProperties": {
+            "expression": {
+              "value": "@equals(activity('ConsultarEstadoOnline').output.properties.status, 'Online')",
+              "type": "Expression"
+            },
+            "timeout": "0.00:20:00",
+            "activities": [
+              {
+                "name": "ConsultarEstadoOnline",
+                "type": "WebActivity",
+                "dependsOn": [],
+                "policy": { "timeout": "0.00:02:00", "retry": 2, "retryIntervalInSeconds": 30, "secureOutput": false, "secureInput": false },
+                "typeProperties": {
+                  "url": "https://management.azure.com/subscriptions/${subscription_id}/resourceGroups/${resource_group}/providers/Microsoft.Synapse/workspaces/${workspace}/sqlPools/${pool}?api-version=2021-06-01",
+                  "method": "GET",
+                  "authentication": { "type": "MSI", "resource": "https://management.azure.com/" }
+                }
+              },
+              {
+                "name": "EsperarOnline",
+                "type": "Wait",
+                "dependsOn": [
+                  { "activity": "ConsultarEstadoOnline", "dependencyConditions": ["Succeeded"] }
+                ],
+                "typeProperties": { "waitTimeInSeconds": 30 }
+              }
+            ]
+          }
+        },
+        {
+          "name": "ExecutarCarga",
+          "type": "SqlServerStoredProcedure",
+          "dependsOn": [
+            { "activity": "AguardarOnline", "dependencyConditions": ["Succeeded"] }
+          ],
+          "policy": { "timeout": "0.02:00:00", "retry": 0, "retryIntervalInSeconds": 30, "secureOutput": false, "secureInput": false },
+          "typeProperties": {
+            "storedProcedureName": "${load_procedure}",
+            "storedProcedureParameters": {
+              "batch_id": { "value": "@pipeline().parameters.batch_id", "type": "String" }
+            }
+          },
+          "linkedServiceName": { "referenceName": "${linked_service}", "type": "LinkedServiceReference" }
+        },
+        {
+          "name": "DesligarPool",
+          "type": "WebActivity",
+          "dependsOn": [
+            { "activity": "ExecutarCarga", "dependencyConditions": ["Succeeded", "Failed", "Skipped"] }
+          ],
+          "policy": { "timeout": "0.00:05:00", "retry": 3, "retryIntervalInSeconds": 60, "secureOutput": false, "secureInput": false },
+          "typeProperties": {
+            "url": "https://management.azure.com/subscriptions/${subscription_id}/resourceGroups/${resource_group}/providers/Microsoft.Synapse/workspaces/${workspace}/sqlPools/${pool}/pause?api-version=2021-06-01",
+            "method": "POST",
+            "body": "{}",
+            "authentication": { "type": "MSI", "resource": "https://management.azure.com/" }
+          }
+        },
+        {
+          "name": "AguardarPausado",
+          "type": "Until",
+          "dependsOn": [
+            { "activity": "DesligarPool", "dependencyConditions": ["Succeeded"] }
+          ],
+          "typeProperties": {
+            "expression": {
+              "value": "@equals(activity('ConsultarEstadoPausa').output.properties.status, 'Paused')",
+              "type": "Expression"
+            },
+            "timeout": "0.00:20:00",
+            "activities": [
+              {
+                "name": "ConsultarEstadoPausa",
+                "type": "WebActivity",
+                "dependsOn": [],
+                "policy": { "timeout": "0.00:02:00", "retry": 2, "retryIntervalInSeconds": 30, "secureOutput": false, "secureInput": false },
+                "typeProperties": {
+                  "url": "https://management.azure.com/subscriptions/${subscription_id}/resourceGroups/${resource_group}/providers/Microsoft.Synapse/workspaces/${workspace}/sqlPools/${pool}?api-version=2021-06-01",
+                  "method": "GET",
+                  "authentication": { "type": "MSI", "resource": "https://management.azure.com/" }
+                }
+              },
+              {
+                "name": "EsperarPausa",
+                "type": "Wait",
+                "dependsOn": [
+                  { "activity": "ConsultarEstadoPausa", "dependencyConditions": ["Succeeded"] }
+                ],
+                "typeProperties": { "waitTimeInSeconds": 30 }
+              }
+            ]
+          }
+        },
+        {
+          "name": "FalhaResume",
+          "type": "Fail",
+          "dependsOn": [
+            { "activity": "LigarPool", "dependencyConditions": ["Failed"] },
+            { "activity": "AguardarPausado", "dependencyConditions": ["Succeeded"] }
+          ],
+          "typeProperties": { "message": "O resume do pool falhou; o pool foi pausado.", "errorCode": "RESUME_FALHOU" }
+        },
+        {
+          "name": "FalhaOnline",
+          "type": "Fail",
+          "dependsOn": [
+            { "activity": "AguardarOnline", "dependencyConditions": ["Failed"] },
+            { "activity": "AguardarPausado", "dependencyConditions": ["Succeeded"] }
+          ],
+          "typeProperties": { "message": "O pool nao ficou Online a tempo; o pool foi pausado.", "errorCode": "ONLINE_TIMEOUT" }
+        },
+        {
+          "name": "FalhaCarga",
+          "type": "Fail",
+          "dependsOn": [
+            { "activity": "ExecutarCarga", "dependencyConditions": ["Failed"] },
+            { "activity": "AguardarPausado", "dependencyConditions": ["Succeeded"] }
+          ],
+          "typeProperties": { "message": "A carga falhou; o ctl nao foi marcado e o pool foi pausado.", "errorCode": "CARGA_FALHOU" }
+        },
+        {
+          "name": "FalhaPausa",
+          "type": "Fail",
+          "dependsOn": [
+            { "activity": "DesligarPool", "dependencyConditions": ["Failed"] }
+          ],
+          "typeProperties": { "message": "A pausa do pool FALHOU: pause manualmente (azure/docs/PAUSA_DE_EMERGENCIA.md).", "errorCode": "PAUSA_FALHOU" }
+        },
+        {
+          "name": "FalhaConfirmacaoPausa",
+          "type": "Fail",
+          "dependsOn": [
+            { "activity": "AguardarPausado", "dependencyConditions": ["Failed"] }
+          ],
+          "typeProperties": { "message": "O estado Paused nao foi confirmado a tempo: confira o pool (azure/docs/PAUSA_DE_EMERGENCIA.md).", "errorCode": "PAUSA_NAO_CONFIRMADA" }
+        }
+      ]
+    }
+  }
+]

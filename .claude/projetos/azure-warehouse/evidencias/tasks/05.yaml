@@ -1,0 +1,30 @@
+task_id: "05"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_pool_state.py"
+    test_paths:
+      - "azure/tests/test_pool_state.py"
+    exit_code: 0
+    log_path: "logs/05/ac1.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_pool_state.py"
+    test_paths:
+      - "azure/tests/test_pool_state.py"
+    exit_code: 0
+    log_path: "logs/05/ac2.log"
+  ac3:
+    id: ac3
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_pool_state.py"
+    test_paths:
+      - "azure/tests/test_pool_state.py"
+    exit_code: 0
+    log_path: "logs/05/ac3.log"
+  ac4:
+    id: ac4
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_pool_state.py"
+    test_paths:
+      - "azure/tests/test_pool_state.py"
+    exit_code: 0
+    log_path: "logs/05/ac4.log"

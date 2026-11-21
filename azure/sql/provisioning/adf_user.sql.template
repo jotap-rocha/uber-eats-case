@@ -1,0 +1,14 @@
+-- adf_user.sql.template
+-- Pergunta que responde: "como o ADF vira usuário do banco do pool, com o mínimo de poder?" (US 20)
+-- Executar UMA vez por ambiente, como administrador SQL Entra do workspace, no banco do pool, com o sqlcmd:
+--   sqlcmd -S <ENDPOINT_SQL_DO_WORKSPACE> -d dw -G -i adf_user.sql.template -v adf_name="adf-ubereats-wh-<env>"
+-- Fica FORA da série numerada (NNN_*.sql): usa `FROM EXTERNAL PROVIDER`, que só existe no Synapse, e roda uma vez
+-- na abertura da conta, não a cada deploy. Idempotente: se o usuário já existe, só reaplica o GRANT.
+-- Mínimo: executar procedures do schema ctl. Nenhum acesso direto a tabelas, nenhum papel de banco.
+
+IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = N'$(adf_name)')
+    CREATE USER [$(adf_name)] FROM EXTERNAL PROVIDER;
+GO
+
+GRANT EXECUTE ON SCHEMA::ctl TO [$(adf_name)];
+GO
