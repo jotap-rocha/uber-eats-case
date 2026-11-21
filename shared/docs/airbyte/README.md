@@ -128,6 +128,11 @@ Syncs executam automaticamente conforme frequencia configurada.
 
 ---
 
+## Convenção de nomes
+
+Sources, destinations, connections, slot e publicação seguem [CONVENCAO_DE_NOMES.md](CONVENCAO_DE_NOMES.md)
+(ex.: `src-pg-pedido__dst-local-prova`).
+
 ## Ligar/Desligar sob demanda
 
 O Airbyte **nao** faz parte do `docker-compose.yml` deste projeto nem do `scripts/all/start-all.ps1` — e um cluster `abctl` (kind/k8s) a parte, e o container `airbyte-abctl-control-plane` sozinho costuma consumir alguns GB de RAM e CPU relevante. Mantenha-o desligado por padrao e ligue so quando for configurar ou rodar um sync:
