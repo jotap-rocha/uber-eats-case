@@ -6,8 +6,9 @@ Nada disso é impresso: toda saída passa por `mask`, inclusive mensagens de err
 
 Convenção de nomes: shared/docs/airbyte/CONVENCAO_DE_NOMES.md. Este módulo:
   - cria ou atualiza `dst-local-prova`, `src-ora-pessoas` e `src-pg-pedido` (idempotente, por nome);
-  - NÃO cria connection, slot nem publicação do Postgres (passos à parte, com "ok" do usuário);
-  - NÃO apaga nada no Airbyte nem nos bancos.
+  - cria ou atualiza as connections `<source>__<destination>` da rodada de amostras (manuais, sem agenda);
+  - NÃO cria slot nem publicação do Postgres (passos à parte, com "ok" do usuário);
+  - NÃO dispara sync nem reset e NÃO apaga nada no Airbyte nem nos bancos.
 
 Oracle é sempre por cursor (`UPDATED_AT`): o conector gratuito `airbyte/source-oracle` não tem CDC; o CDC do
 Oracle fica com o Debezium do Kappa (ADR 014). O `src-pg-pedido` já nasce configurado para CDC, então o slot
@@ -30,6 +31,7 @@ import sys
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -39,6 +41,57 @@ DST_LOCAL = "dst-local-prova"
 
 DEFAULT_TARGETS = (DST_LOCAL, SRC_ORA)
 ALL_TARGETS = (DST_LOCAL, SRC_ORA, SRC_PG)
+
+
+def connection_name(source: str, destination: str) -> str:
+    """Convenção: `<source>__<destination>` (shared/docs/airbyte/CONVENCAO_DE_NOMES.md)."""
+    return f"{source}__{destination}"
+
+
+@dataclass(frozen=True)
+class StreamPick:
+    """Um stream escolhido da amostra e como ele é lido. `cursor` é None quando a fonte define o cursor (CDC)."""
+
+    name: str
+    cursor: tuple[str, ...] | None
+
+
+@dataclass(frozen=True)
+class ConnectionSpec:
+    source: str
+    destination: str
+    streams: tuple[StreamPick, ...]
+
+    @property
+    def name(self) -> str:
+        return connection_name(self.source, self.destination)
+
+
+# Rodada de AMOSTRAS pequenas (task 09, AC2 pendente para a ingestão de produção).
+# Postgres: CDC define o cursor (`_ab_cdc_lsn`). Oracle: o conector gratuito não tem CDC, então o cursor é
+# `UPDATED_AT`, escolhido por nós. O destino Local JSON só aceita `append`/`overwrite` (sem dedup): a dedup
+# acontece depois, no dw, pela chave do evento.
+CONNECTIONS = (
+    ConnectionSpec(
+        SRC_PG,
+        DST_LOCAL,
+        (
+            StreamPick("cities", None),
+            StreamPick("restaurants", None),
+            StreamPick("products", None),
+        ),
+    ),
+    ConnectionSpec(
+        SRC_ORA,
+        DST_LOCAL,
+        (
+            StreamPick("CITIES", ("UPDATED_AT",)),
+            StreamPick("DRIVERS", ("UPDATED_AT",)),
+        ),
+    ),
+)
+CONNECTION_NAMES = tuple(c.name for c in CONNECTIONS)
+ALL_CHOICES = ALL_TARGETS + CONNECTION_NAMES
 
 PG_SLOT = "ab_pedido_slot"
 PG_PUBLICATION = "ab_pedido_pub"
@@ -224,6 +277,96 @@ def provision(
     return result
 
 
+def build_sync_catalog(
+    discovered: list[dict[str, Any]], picks: tuple[StreamPick, ...]
+) -> dict[str, Any]:
+    """Só os streams da amostra, com o modo de leitura definido (sem dedup no destino Local JSON)."""
+    by_name = {s["stream"]["name"]: s for s in discovered}
+    missing = [p.name for p in picks if p.name not in by_name]
+    if missing:
+        raise AirbyteApiError(f"Streams ausentes no catálogo descoberto: {', '.join(missing)}")
+    streams = []
+    for pick in picks:
+        entry = by_name[pick.name]
+        config = dict(entry["config"])
+        config.update(
+            {
+                "syncMode": "incremental",
+                "destinationSyncMode": "append",
+                "primaryKey": entry["stream"].get("sourceDefinedPrimaryKey") or [],
+                "selected": True,
+            }
+        )
+        if pick.cursor is not None:
+            config["cursorField"] = list(pick.cursor)
+        streams.append({"stream": entry["stream"], "config": config})
+    return {"streams": streams}
+
+
+def provision_connections(post: Post, workspace_id: str, names: tuple[str, ...]) -> dict[str, str]:
+    """Cria ou atualiza as connections pelo nome. Manual, sem agendamento: nada roda sozinho.
+
+    Não dispara sync, não reseta e não apaga. Source e destination precisam existir.
+    """
+    specs = {c.name: c for c in CONNECTIONS}
+    unknown = [n for n in names if n not in specs]
+    if unknown:
+        raise ValueError(f"Connections desconhecidas: {', '.join(unknown)}")
+
+    sources = {
+        s["name"]: s["sourceId"]
+        for s in post("/api/v1/sources/list", {"workspaceId": workspace_id}).get("sources", [])
+    }
+    destinations = {
+        d["name"]: d["destinationId"]
+        for d in post("/api/v1/destinations/list", {"workspaceId": workspace_id}).get(
+            "destinations", []
+        )
+    }
+    existing = {
+        c["name"]: c["connectionId"]
+        for c in post("/api/v1/connections/list", {"workspaceId": workspace_id}).get(
+            "connections", []
+        )
+    }
+
+    result: dict[str, str] = {}
+    for name in names:
+        spec = specs[name]
+        if spec.source not in sources or spec.destination not in destinations:
+            raise AirbyteApiError(
+                f"{name}: source ou destination não existem; rode o provisionamento dos objetos antes."
+            )
+        discovered = post(
+            "/api/v1/sources/discover_schema",
+            {"sourceId": sources[spec.source], "disable_cache": True},
+        )
+        body: dict[str, Any] = {
+            "name": name,
+            "syncCatalog": build_sync_catalog(discovered["catalog"]["streams"], spec.streams),
+            "sourceCatalogId": discovered.get("catalogId"),
+            "scheduleType": "manual",
+            "status": "active",
+            "namespaceDefinition": "destination",
+            "prefix": "",
+            "nonBreakingChangesPreference": "ignore",
+        }
+        if name in existing:
+            post("/api/v1/connections/update", {**body, "connectionId": existing[name]})
+            result[name] = "atualizada"
+        else:
+            post(
+                "/api/v1/connections/create",
+                {
+                    **body,
+                    "sourceId": sources[spec.source],
+                    "destinationId": destinations[spec.destination],
+                },
+            )
+            result[name] = "criada"
+    return result
+
+
 # --- Camada HTTP / cluster (não exercitada nos testes; os testes injetam `post`) ----------------------------
 
 
@@ -274,7 +417,10 @@ def main(argv: list[str] | None = None) -> int:
         description="Provisiona os objetos do Airbyte local (task 09)."
     )
     parser.add_argument(
-        "--only", action="append", choices=ALL_TARGETS, help="alvo(s); padrão: dst + oracle"
+        "--only",
+        action="append",
+        choices=ALL_CHOICES,
+        help="objeto(s) ou connection(s); padrão: dst + source Oracle",
     )
     parser.add_argument(
         "--dry-run", action="store_true", help="mostra os payloads mascarados e não chama a API"
@@ -286,7 +432,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--url", default=AIRBYTE_URL)
     args = parser.parse_args(argv)
 
-    targets = tuple(args.only) if args.only else DEFAULT_TARGETS
+    chosen = tuple(args.only) if args.only else DEFAULT_TARGETS
+    targets = tuple(t for t in chosen if t in ALL_TARGETS)
+    connection_targets = tuple(t for t in chosen if t in CONNECTION_NAMES)
     env = load_env(Path(args.env_file))
     secrets = secret_values(env)
     try:
@@ -296,6 +444,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.dry_run:
             for name in targets:
                 print(f"[dry-run] {name}: {mask(json.dumps(configs[name], indent=2), secrets)}")
+            specs = {c.name: c for c in CONNECTIONS}
+            for name in connection_targets:
+                streams = ", ".join(p.name for p in specs[name].streams)
+                print(f"[dry-run] {name}: streams = {streams} (manual, append)")
             return 0
 
         client_id, client_secret = fetch_admin_credentials()
@@ -310,7 +462,10 @@ def main(argv: list[str] | None = None) -> int:
         )["access_token"]
         secrets.append(token)
         post = make_post(args.url, token, secrets)
-        result = provision(post, get_workspace_id(args.url, token), targets, configs)
+        workspace_id = get_workspace_id(args.url, token)
+        result = provision(post, workspace_id, targets, configs) if targets else {}
+        if connection_targets:
+            result.update(provision_connections(post, workspace_id, connection_targets))
     except (MissingEnvError, AirbyteApiError, subprocess.CalledProcessError) as exc:
         print(f"[ERRO] {mask(str(exc), secrets)}", file=sys.stderr)
         return 1

@@ -170,3 +170,147 @@ def test_conector_ausente_na_instalacao_falha_com_mensagem_clara() -> None:
 
     with pytest.raises(ap.AirbyteApiError, match="airbyte/source-oracle"):
         ap.provision(SemOracle(), "ws-1", (ap.SRC_ORA,), ap.build_configs(ENV))
+
+
+# --- connections ---------------------------------------------------------------------------------------
+
+
+def _stream(name: str, pk: str) -> dict[str, Any]:
+    return {
+        "stream": {
+            "name": name,
+            "supportedSyncModes": ["full_refresh", "incremental"],
+            "sourceDefinedPrimaryKey": [[pk]],
+        },
+        "config": {"syncMode": "full_refresh", "selected": False, "aliasName": name},
+    }
+
+
+class FakeAirbyteConnections:
+    """Simula sources, destination, discover e connections; registra só as escritas."""
+
+    def __init__(self, existing: dict[str, str] | None = None, with_dst: bool = True) -> None:
+        self.existing = existing or {}
+        self.with_dst = with_dst
+        self.writes: list[tuple[str, dict[str, Any]]] = []
+
+    def __call__(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
+        if path == "/api/v1/sources/list":
+            return {
+                "sources": [
+                    {"name": "src-pg-pedido", "sourceId": "id-pg"},
+                    {"name": "src-ora-pessoas", "sourceId": "id-ora"},
+                ]
+            }
+        if path == "/api/v1/destinations/list":
+            dsts = [{"name": "dst-local-prova", "destinationId": "id-dst"}] if self.with_dst else []
+            return {"destinations": dsts}
+        if path == "/api/v1/connections/list":
+            return {
+                "connections": [{"name": n, "connectionId": i} for n, i in self.existing.items()]
+            }
+        if path == "/api/v1/sources/discover_schema":
+            if body["sourceId"] == "id-pg":
+                names = [
+                    (n, f"{n[:-1]}_id") for n in ("cities", "restaurants", "products", "orders")
+                ]
+            else:
+                names = [
+                    ("CITIES", "CITY_ID"),
+                    ("CUSTOMERS", "CUSTOMER_ID"),
+                    ("DRIVERS", "DRIVER_ID"),
+                ]
+            return {
+                "catalog": {"streams": [_stream(n, pk) for n, pk in names]},
+                "catalogId": "cat-1",
+            }
+        self.writes.append((path, body))
+        return {}
+
+
+def test_nome_da_connection_segue_a_convencao() -> None:
+    assert ap.connection_name(ap.SRC_PG, ap.DST_LOCAL) == "src-pg-pedido__dst-local-prova"
+    assert set(ap.CONNECTION_NAMES) == {
+        "src-pg-pedido__dst-local-prova",
+        "src-ora-pessoas__dst-local-prova",
+    }
+    for name in ap.CONNECTION_NAMES:
+        assert re.fullmatch(r"src-[a-z]+-[a-z]+__dst-[a-z]+(-[a-z]+)+", name)
+
+
+def test_connection_leva_so_os_streams_da_amostra() -> None:
+    fake = FakeAirbyteConnections()
+    ap.provision_connections(fake, "ws-1", ("src-pg-pedido__dst-local-prova",))
+    body = dict(fake.writes)["/api/v1/connections/create"]
+    nomes = [s["stream"]["name"] for s in body["syncCatalog"]["streams"]]
+    assert nomes == [
+        "cities",
+        "restaurants",
+        "products",
+    ]  # "orders" descoberto, mas fora da amostra
+    assert body["sourceId"] == "id-pg" and body["destinationId"] == "id-dst"
+
+
+def test_connection_e_manual_e_sem_dedup_no_destino() -> None:
+    fake = FakeAirbyteConnections()
+    ap.provision_connections(fake, "ws-1", ap.CONNECTION_NAMES)
+    for path, body in fake.writes:
+        assert body["scheduleType"] == "manual"
+        for s in body["syncCatalog"]["streams"]:
+            assert s["config"]["selected"] is True
+            assert s["config"]["syncMode"] == "incremental"
+            # Local JSON só aceita append/overwrite: dedup fica para o dw
+            assert s["config"]["destinationSyncMode"] == "append"
+
+
+def test_oracle_usa_updated_at_como_cursor_e_postgres_deixa_o_cdc_definir() -> None:
+    fake = FakeAirbyteConnections()
+    ap.provision_connections(fake, "ws-1", ap.CONNECTION_NAMES)
+    bodies = {b["name"]: b for _, b in fake.writes}
+    ora = bodies["src-ora-pessoas__dst-local-prova"]["syncCatalog"]["streams"]
+    assert [s["stream"]["name"] for s in ora] == ["CITIES", "DRIVERS"]
+    assert all(s["config"]["cursorField"] == ["UPDATED_AT"] for s in ora)
+    pg = bodies["src-pg-pedido__dst-local-prova"]["syncCatalog"]["streams"]
+    assert all("cursorField" not in s["config"] for s in pg)  # vem do CDC (_ab_cdc_lsn)
+
+
+def test_connection_guarda_a_chave_primaria_descoberta() -> None:
+    fake = FakeAirbyteConnections()
+    ap.provision_connections(fake, "ws-1", ("src-ora-pessoas__dst-local-prova",))
+    streams = dict(fake.writes)["/api/v1/connections/create"]["syncCatalog"]["streams"]
+    assert streams[0]["config"]["primaryKey"] == [["CITY_ID"]]
+
+
+def test_connection_existente_e_atualizada_sem_duplicar() -> None:
+    fake = FakeAirbyteConnections(existing={"src-ora-pessoas__dst-local-prova": "conn-7"})
+    res = ap.provision_connections(fake, "ws-1", ("src-ora-pessoas__dst-local-prova",))
+    assert res == {"src-ora-pessoas__dst-local-prova": "atualizada"}
+    path, body = fake.writes[0]
+    assert path == "/api/v1/connections/update" and body["connectionId"] == "conn-7"
+    assert all("create" not in p for p, _ in fake.writes)
+
+
+def test_connection_nunca_dispara_sync_reset_nem_delete() -> None:
+    fake = FakeAirbyteConnections(existing={"src-pg-pedido__dst-local-prova": "c1"})
+    ap.provision_connections(fake, "ws-1", ap.CONNECTION_NAMES)
+    for path, _ in fake.writes:
+        assert path in {"/api/v1/connections/create", "/api/v1/connections/update"}
+
+
+def test_connection_sem_destination_falha_com_mensagem_clara() -> None:
+    with pytest.raises(ap.AirbyteApiError, match="não existem"):
+        ap.provision_connections(
+            FakeAirbyteConnections(with_dst=False), "ws-1", ("src-pg-pedido__dst-local-prova",)
+        )
+
+
+def test_stream_da_amostra_ausente_no_catalogo_falha() -> None:
+    discovered = [_stream("cities", "city_id")]
+    picks = (ap.StreamPick("cities", None), ap.StreamPick("restaurants", None))
+    with pytest.raises(ap.AirbyteApiError, match="restaurants"):
+        ap.build_sync_catalog(discovered, picks)
+
+
+def test_connection_desconhecida_falha() -> None:
+    with pytest.raises(ValueError, match="desconhecidas"):
+        ap.provision_connections(FakeAirbyteConnections(), "ws-1", ("src-x__dst-y",))
