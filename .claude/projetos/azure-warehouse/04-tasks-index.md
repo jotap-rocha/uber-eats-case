@@ -4,7 +4,7 @@ Arquivos em [tasks/azure-warehouse/](../../../tasks/azure-warehouse/). Ordem de 
 Criadas em 2026-11-20 pelo `/to-tasks` a partir do [PRD](02-prd.md) e do [harness](03-harness.md). Dashboard:
 [tasks/README.md](../../../tasks/README.md).
 
-**Progresso:** 01 a 08 feitas (02 a 05 e 07 com um critério pendente com a conta). Tudo o que não depende de você está feito. Próxima, com você: 09 (prova local do Airbyte).
+**Progresso:** 01 a 09 feitas (02 a 05 e 07 com um critério pendente com a conta; 09 com o ac2 pendente da ingestão de produção). Próximas: 10 a 12 e 14 a 16, que a 09 desbloqueou.
 
 Regra: o que depende da conta Azure é **pendente com a conta**, nunca verde. A conta só abre depois da task 17.
 

@@ -27,7 +27,7 @@ task 17.
 | 06 | [Confirmar DELETE no simulador](azure-warehouse/06-confirmar-delete-simulador.md) | done (2026-11-21) | none |
 | 07 | [Pipeline do ADF no Terraform](azure-warehouse/07-pipeline-adf-terraform.md) | done, ac6 pendente com a conta (2026-11-21) | 03, 04 |
 | 08 | [Medição de volume do histórico](azure-warehouse/08-medicao-de-volume.md) | done (2026-11-21) | 01 |
-| 09 | [Prova local do Airbyte](azure-warehouse/09-prova-local-airbyte.md) | not started | 08 |
+| 09 | [Prova local do Airbyte](azure-warehouse/09-prova-local-airbyte.md) | done (ac2 pendente) | 08 |
 | 10 | [Carga da stg (COPY, rejeitadas, limite)](azure-warehouse/10-carga-da-stg.md) | not started | 04, 09 |
 | 11 | [Contrato CDC e deduplicação](azure-warehouse/11-contrato-cdc-e-dedup.md) | not started | 10 |
 | 12 | [Reconciliação monetária](azure-warehouse/12-reconciliacao-monetaria.md) | not started | 10 |

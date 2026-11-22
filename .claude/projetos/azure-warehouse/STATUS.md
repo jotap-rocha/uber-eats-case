@@ -6,7 +6,7 @@ Synapse Dedicated, com ingestão pelo Airbyte até o ADLS. Um dos 9 projetos `{c
 **Slug:** azure-warehouse (era `azure-fase1`; renomeado em 2026-11-12)  
 **Iniciado em:** 2026-11-11  
 **Tipo:** pipeline cloud (Synapse Dedicated SQL Pool + ADLS; Airbyte local)  
-**Fase atual:** 5 (build) em andamento. Tasks 01 a 08 feitas em 2026-11-21 (02 a 05 e 07 com um critério pendente com a conta). Próxima, com o usuário acompanhando: 09 (prova local do Airbyte); depois 10 a 12 e 14 a 16, que ela desbloqueia
+**Fase atual:** 5 (build) em andamento. Tasks 01 a 09 feitas em 2026-11-21 (02 a 05 e 07 com um critério pendente com a conta; 09 com o ac2 pendente da ingestão de produção). Próximas: 10 a 12 e 14 a 16, que a 09 desbloqueou
 
 ## SI assessment
 
@@ -47,5 +47,5 @@ Detalhes em [PENDENCIA-REGERACAO.md](PENDENCIA-REGERACAO.md). O essencial:
 | 2 | [02-prd.md](02-prd.md) | ok (2026-11-13); revisão adversarial feita ([triagem](02b-triagem.md)); issue #24 atualizada |
 | 3 | [03-harness.md](03-harness.md) | ok (2026-11-13); revisão adversarial a decidir |
 | 4 | [04-tasks-index.md](04-tasks-index.md) + `tasks/azure-warehouse/` (22 tasks) | ok (2026-11-20); revisão adversarial do harness dispensada pelo usuário |
-| 5 | build (`tasks/azure-warehouse/`) | em andamento: 01 a 08 feitas; 09 espera o usuário; sem commit ainda |
+| 5 | build (`tasks/azure-warehouse/`) | em andamento: 01 a 09 feitas; sem commit ainda |
 | 6 | 05-retro.md | ao fim (`harness-ship`) |

@@ -10,7 +10,8 @@
 # O que faz (idempotente; nunca toca em dados, volumes ou credenciais):
 #   1. Confere que o container airbyte-abctl-control-plane existe.
 #   2. Fixa a politica de reinicio em "no" (o Airbyte so sobe por este script).
-#   3. docker start e espera o kubectl responder dentro do no.
+#   3. docker start; se o Avast estiver instalado, confia na CA dele dentro do no (so se faltar).
+#      Espera o kubectl responder dentro do no.
 #   4. Escala a 0 os deployments que NAO estao prontos (os prontos ficam como estao).
 #   5. Religa um por vez, na ordem server -> workload-api-server -> workload-launcher
 #      -> worker -> cron -> connector-builder-server, esperando cada rollout.
@@ -28,6 +29,11 @@ $HealthUrl   = "$UiUrl/api/v1/health"
 $RolloutSecs = 240
 $KubectlSecs = 180
 $HealthSecs  = 120
+
+# Raiz publica do Avast Web/Mail Shield (SHA-1). O Avast re-assina o HTTPS: o Windows confia,
+# o containerd do no kind nao, e o pull de imagens de conector falha com erro x509.
+$AvastThumbprint = "EC7F768D797BA0BD96440AC4CA52E9F53138E402"
+$AvastNodeCert   = "/usr/local/share/ca-certificates/avast-web-mail-shield-root.crt"
 
 # Ordem de partida (sufixo do deployment; prefixo abctl = "airbyte-abctl-").
 $Deployments = @(
@@ -62,6 +68,21 @@ function Test-AirbyteHealth {
     }
 }
 
+function Install-AvastCa {
+    # Idempotente: sem Avast no Windows, ou CA ja no no, nao faz nada (e nao reinicia o containerd).
+    $cert = Get-ChildItem Cert:\CurrentUser\Root, Cert:\LocalMachine\Root -ErrorAction SilentlyContinue |
+        Where-Object Thumbprint -eq $AvastThumbprint | Select-Object -First 1
+    if (-not $cert) { return }
+    $null = & docker exec $Container test -f $AvastNodeCert 2>&1
+    if ($LASTEXITCODE -eq 0) { return }
+    Write-Host "[INFO] Avast detectado: instalando a CA dele no no (containerd reinicia uma vez)..." -ForegroundColor Cyan
+    $b64 = [Convert]::ToBase64String($cert.RawData)
+    $cmd = "echo $b64 | base64 -d | openssl x509 -inform DER -out $AvastNodeCert && update-ca-certificates && systemctl restart containerd"
+    $null = & docker exec $Container sh -c $cmd 2>&1
+    if ($LASTEXITCODE -ne 0) { Stop-WithError "Nao consegui instalar a CA do Avast no no." }
+    Write-Host "   -> CA do Avast instalada no no." -ForegroundColor Green
+}
+
 function Stop-WithError {
     param([string]$Message)
     Write-Host "[ERRO] $Message" -ForegroundColor Red
@@ -84,6 +105,8 @@ docker update --restart=no $Container | Out-Null
 # 3. Liga o container e espera o kubectl responder.
 docker start $Container | Out-Null
 if ($LASTEXITCODE -ne 0) { Stop-WithError "docker start $Container falhou." }
+
+Install-AvastCa
 
 Write-Host "[INFO] Esperando o Kubernetes interno responder (ate ${KubectlSecs}s)..." -ForegroundColor Cyan
 $t0 = Get-Date
