@@ -15,6 +15,7 @@ from warehouse_tools import airbyte_provision as ap
 
 PG_PASS = "pgSenha#Secreta1"
 ORA_PASS = "oraSenha#Secreta2"
+MINIO_PASS = "minioSenha#Secreta3"
 
 ENV = {
     "POSTGRES_PORT": "5432",
@@ -27,6 +28,8 @@ ENV = {
     "ORACLE_HOST": "oracle-ubereats",
     "ORACLE_AIRBYTE_USER": "airbyte_user",
     "ORACLE_AIRBYTE_PASSWORD": ORA_PASS,
+    "MINIO_AIRBYTE_USER": "airbyte_user",
+    "MINIO_AIRBYTE_PASSWORD": MINIO_PASS,
 }
 
 
@@ -49,14 +52,17 @@ class FakeAirbyte:
             return {
                 "destinationDefinitions": [
                     {
-                        "dockerRepository": "airbyte/destination-local-json",
+                        "dockerRepository": "airbyte/destination-s3",
                         "destinationDefinitionId": "def-dst",
                     }
                 ]
             }
         if path == "/api/v1/sources/list":
             return {
-                "sources": [{"name": n, "sourceId": i} for n, i in self.existing_sources.items()]
+                "sources": [
+                    {"name": n, "sourceId": i, "sourceDefinitionId": "def-ora"}
+                    for n, i in self.existing_sources.items()
+                ]
             }
         if path == "/api/v1/destinations/list":
             return {"destinations": []}
@@ -259,7 +265,7 @@ def test_connection_e_manual_e_sem_dedup_no_destino() -> None:
         for s in body["syncCatalog"]["streams"]:
             assert s["config"]["selected"] is True
             assert s["config"]["syncMode"] == "incremental"
-            # Local JSON só aceita append/overwrite: dedup fica para o dw
+            # S3 só aceita append/overwrite: dedup fica para o dw
             assert s["config"]["destinationSyncMode"] == "append"
 
 
@@ -314,3 +320,101 @@ def test_stream_da_amostra_ausente_no_catalogo_falha() -> None:
 def test_connection_desconhecida_falha() -> None:
     with pytest.raises(ValueError, match="desconhecidas"):
         ap.provision_connections(FakeAirbyteConnections(), "ws-1", ("src-x__dst-y",))
+
+
+# --- destino S3 no MinIO e recriação -------------------------------------------------------------------
+
+
+def test_destino_e_s3_no_minio_com_jsonl_sem_achatar() -> None:
+    cfg = ap.build_configs(ENV)[ap.DST_LOCAL]
+    assert cfg["s3_endpoint"] == "http://host.docker.internal:9000"
+    assert (
+        cfg["s3_bucket_name"] == "airbyte-prova"
+    )  # o bucket `uber-eats` do compose é público: não usar
+    assert cfg["format"] == {"format_type": "JSONL", "flattening": "No flattening"}
+    assert ap.DEFINITION_REPO[ap.DST_LOCAL] == ("destination", "airbyte/destination-s3")
+
+
+def test_senha_do_minio_e_mascarada() -> None:
+    secrets = ap.secret_values(ENV)
+    assert MINIO_PASS in secrets
+    assert MINIO_PASS not in ap.mask(json.dumps(ap.build_configs(ENV)), secrets)
+
+
+def test_variaveis_do_minio_sao_obrigatorias() -> None:
+    env = {k: v for k, v in ENV.items() if k != "MINIO_AIRBYTE_PASSWORD"}
+    with pytest.raises(ap.MissingEnvError, match="MINIO_AIRBYTE_PASSWORD"):
+        ap.require_env(env)
+
+
+class FakeComDestinoAntigo(FakeAirbyte):
+    """O destino já existe, mas com o conector antigo (Local JSON)."""
+
+    def __call__(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
+        if path == "/api/v1/destinations/list":
+            return {
+                "destinations": [
+                    {
+                        "name": "dst-local-prova",
+                        "destinationId": "dst-velho",
+                        "destinationDefinitionId": "def-local-json",
+                    }
+                ]
+            }
+        if path == "/api/v1/connections/list":
+            return {
+                "connections": [
+                    {"connectionId": "c1", "destinationId": "dst-velho"},
+                    {"connectionId": "c2", "destinationId": "dst-velho"},
+                    {"connectionId": "c3", "destinationId": "outro-destino"},
+                ]
+            }
+        return super().__call__(path, body)
+
+
+def test_destino_com_outro_conector_nao_e_apagado_sem_a_flag() -> None:
+    fake = FakeComDestinoAntigo()
+    with pytest.raises(ap.AirbyteApiError, match="--recreate-mismatched"):
+        ap.provision(fake, "ws-1", (ap.DST_LOCAL,), ap.build_configs(ENV))
+    assert fake.writes == []  # nada foi apagado nem criado
+
+
+def test_recria_o_destino_e_apaga_so_as_connections_que_dependem_dele() -> None:
+    fake = FakeComDestinoAntigo()
+    res = ap.provision(
+        fake, "ws-1", (ap.DST_LOCAL,), ap.build_configs(ENV), recreate_mismatched=True
+    )
+    assert res == {ap.DST_LOCAL: "recriado"}
+    apagadas = [b["connectionId"] for p, b in fake.writes if p == "/api/v1/connections/delete"]
+    assert apagadas == ["c1", "c2"]  # a connection de outro destino não é tocada
+    paths = [p for p, _ in fake.writes]
+    assert paths.index("/api/v1/destinations/delete") < paths.index("/api/v1/destinations/create")
+    assert dict(fake.writes)["/api/v1/destinations/delete"] == {"destinationId": "dst-velho"}
+
+
+def test_flag_de_recriar_nao_apaga_objeto_com_o_conector_certo() -> None:
+    class Igual(FakeAirbyte):
+        def __call__(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
+            if path == "/api/v1/destinations/list":
+                return {
+                    "destinations": [
+                        {
+                            "name": "dst-local-prova",
+                            "destinationId": "d1",
+                            "destinationDefinitionId": "def-dst",
+                        }
+                    ]
+                }
+            return super().__call__(path, body)
+
+    fake = Igual()
+    res = ap.provision(
+        fake, "ws-1", (ap.DST_LOCAL,), ap.build_configs(ENV), recreate_mismatched=True
+    )
+    assert res == {ap.DST_LOCAL: "atualizado"}
+    assert all("delete" not in p for p, _ in fake.writes)
+
+
+def test_cdc_do_postgres_nao_espera_a_janela_padrao_de_20_minutos() -> None:
+    rep = ap.build_configs(ENV)[ap.SRC_PG]["replication_method"]
+    assert rep["initial_waiting_seconds"] == ap.PG_INITIAL_WAITING_SECONDS == 120

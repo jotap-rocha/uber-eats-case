@@ -69,7 +69,7 @@ class ConnectionSpec:
 
 # Rodada de AMOSTRAS pequenas (task 09, AC2 pendente para a ingestão de produção).
 # Postgres: CDC define o cursor (`_ab_cdc_lsn`). Oracle: o conector gratuito não tem CDC, então o cursor é
-# `UPDATED_AT`, escolhido por nós. O destino Local JSON só aceita `append`/`overwrite` (sem dedup): a dedup
+# `UPDATED_AT`, escolhido por nós. O destino S3 só aceita `append`/`overwrite` (sem dedup): a dedup
 # acontece depois, no dw, pela chave do evento.
 CONNECTIONS = (
     ConnectionSpec(
@@ -95,6 +95,7 @@ ALL_CHOICES = ALL_TARGETS + CONNECTION_NAMES
 
 PG_SLOT = "ab_pedido_slot"
 PG_PUBLICATION = "ab_pedido_pub"
+PG_INITIAL_WAITING_SECONDS = 120
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 AIRBYTE_URL = "http://localhost:8000"
@@ -110,11 +111,21 @@ REQUIRED_ENV = (
     "ORACLE_SERVICE",
     "ORACLE_AIRBYTE_USER",
     "ORACLE_AIRBYTE_PASSWORD",
+    "MINIO_AIRBYTE_USER",
+    "MINIO_AIRBYTE_PASSWORD",
 )
+
+# Destino da prova: o Local JSON/CSV não funciona no Airbyte do abctl (Kubernetes: não há volume /local no pod).
+# O MinIO local (S3, JSONL) imita a landing JSONL do ADLS da produção. Bucket privado e exclusivo do Airbyte:
+# o `uber-eats` do compose tem política pública e não deve ser usado.
+MINIO_BUCKET = "airbyte-prova"
+MINIO_BUCKET_PATH = "prova"
+MINIO_PORT = 9000
+MINIO_REGION = "us-east-1"
 
 # Definições dos conectores pelo repositório da imagem (o ID muda entre instalações).
 DEFINITION_REPO = {
-    DST_LOCAL: ("destination", "airbyte/destination-local-json"),
+    DST_LOCAL: ("destination", "airbyte/destination-s3"),
     SRC_ORA: ("source", "airbyte/source-oracle"),
     SRC_PG: ("source", "airbyte/source-postgres"),
 }
@@ -161,9 +172,17 @@ def mask(text: str, secrets: list[str]) -> str:
     return text
 
 
-def build_destination_local() -> dict[str, Any]:
-    """Local JSON: grava JSONL no volume do cluster. A prova usa só amostras pequenas."""
-    return {"destination_path": "/local/prova"}
+def build_destination_minio(env: Mapping[str, str], host: str = CLUSTER_HOST) -> dict[str, Any]:
+    """S3 no MinIO local, JSONL sem achatar (mantém o envelope `_airbyte_data`). Só amostras pequenas."""
+    return {
+        "access_key_id": env["MINIO_AIRBYTE_USER"],
+        "secret_access_key": env["MINIO_AIRBYTE_PASSWORD"],
+        "s3_endpoint": f"http://{host}:{MINIO_PORT}",
+        "s3_bucket_name": MINIO_BUCKET,
+        "s3_bucket_path": MINIO_BUCKET_PATH,
+        "s3_bucket_region": MINIO_REGION,
+        "format": {"format_type": "JSONL", "flattening": "No flattening"},
+    }
 
 
 def build_source_oracle(env: Mapping[str, str], host: str = CLUSTER_HOST) -> dict[str, Any]:
@@ -199,13 +218,16 @@ def build_source_postgres(env: Mapping[str, str], host: str = CLUSTER_HOST) -> d
             "plugin": "pgoutput",
             "replication_slot": PG_SLOT,
             "publication": PG_PUBLICATION,
+            # Sem mudanças novas no WAL o conector espera esta janela antes de encerrar (padrão 1200 s):
+            # 120 s mantém a prova rápida sem cortar a leitura de mudanças já registradas.
+            "initial_waiting_seconds": PG_INITIAL_WAITING_SECONDS,
         },
     }
 
 
 def build_configs(env: Mapping[str, str], host: str = CLUSTER_HOST) -> dict[str, dict[str, Any]]:
     return {
-        DST_LOCAL: build_destination_local(),
+        DST_LOCAL: build_destination_minio(env, host),
         SRC_ORA: build_source_oracle(env, host),
         SRC_PG: build_source_postgres(env, host),
     }
@@ -216,8 +238,13 @@ def provision(
     workspace_id: str,
     targets: tuple[str, ...],
     configs: Mapping[str, dict[str, Any]],
+    recreate_mismatched: bool = False,
 ) -> dict[str, str]:
-    """Cria o que não existe e atualiza o que existe (por nome). Devolve {nome: 'criado'|'atualizado'}."""
+    """Cria o que não existe e atualiza o que existe (por nome). Devolve {nome: estado}.
+
+    Um objeto existente com OUTRO conector (ex.: o destino que era Local JSON e virou S3) não pode ser
+    atualizado: só é apagado e recriado com `recreate_mismatched=True`, junto com as connections que o usam.
+    """
     unknown = [t for t in targets if t not in DEFINITION_REPO]
     if unknown:
         raise ValueError(f"Alvos desconhecidos: {', '.join(unknown)}")
@@ -234,13 +261,14 @@ def provision(
             )
         },
     }
+    # {tipo: {nome: (id do objeto, id da definição do conector)}}
     existing = {
         "source": {
-            s["name"]: s["sourceId"]
+            s["name"]: (s["sourceId"], s.get("sourceDefinitionId"))
             for s in post("/api/v1/sources/list", {"workspaceId": workspace_id}).get("sources", [])
         },
         "destination": {
-            d["name"]: d["destinationId"]
+            d["name"]: (d["destinationId"], d.get("destinationDefinitionId"))
             for d in post("/api/v1/destinations/list", {"workspaceId": workspace_id}).get(
                 "destinations", []
             )
@@ -253,34 +281,50 @@ def provision(
         if repo not in defs[kind]:
             raise AirbyteApiError(f"Conector {repo} não existe nesta instalação do Airbyte.")
         id_key = f"{kind}Id"
-        if name in existing[kind]:
+        create_body = {
+            "workspaceId": workspace_id,
+            "name": name,
+            f"{kind}DefinitionId": defs[kind][repo],
+            "connectionConfiguration": configs[name],
+        }
+        if name not in existing[kind]:
+            post(f"/api/v1/{kind}s/create", create_body)
+            result[name] = "criado"
+            continue
+        object_id, definition_id = existing[kind][name]
+        if definition_id == defs[kind][repo]:
             post(
                 f"/api/v1/{kind}s/update",
-                {
-                    id_key: existing[kind][name],
-                    "name": name,
-                    "connectionConfiguration": configs[name],
-                },
+                {id_key: object_id, "name": name, "connectionConfiguration": configs[name]},
             )
             result[name] = "atualizado"
+        elif recreate_mismatched:
+            _delete_with_connections(post, workspace_id, kind, object_id)
+            post(f"/api/v1/{kind}s/create", create_body)
+            result[name] = "recriado"
         else:
-            post(
-                f"/api/v1/{kind}s/create",
-                {
-                    "workspaceId": workspace_id,
-                    "name": name,
-                    f"{kind}DefinitionId": defs[kind][repo],
-                    "connectionConfiguration": configs[name],
-                },
+            raise AirbyteApiError(
+                f"{name} existe com outro conector; para apagar e recriar use --recreate-mismatched."
             )
-            result[name] = "criado"
     return result
+
+
+def _delete_with_connections(post: Post, workspace_id: str, kind: str, object_id: str) -> None:
+    """Apaga o objeto e as connections que dependem dele (necessário para trocar o tipo de conector)."""
+    id_key = f"{kind}Id"
+    connections = post("/api/v1/connections/list", {"workspaceId": workspace_id}).get(
+        "connections", []
+    )
+    for conn in connections:
+        if conn.get(id_key) == object_id:
+            post("/api/v1/connections/delete", {"connectionId": conn["connectionId"]})
+    post(f"/api/v1/{kind}s/delete", {id_key: object_id})
 
 
 def build_sync_catalog(
     discovered: list[dict[str, Any]], picks: tuple[StreamPick, ...]
 ) -> dict[str, Any]:
-    """Só os streams da amostra, com o modo de leitura definido (sem dedup no destino Local JSON)."""
+    """Só os streams da amostra, com o modo de leitura definido (sem dedup no destino S3)."""
     by_name = {s["stream"]["name"]: s for s in discovered}
     missing = [p.name for p in picks if p.name not in by_name]
     if missing:
@@ -425,6 +469,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--dry-run", action="store_true", help="mostra os payloads mascarados e não chama a API"
     )
+    parser.add_argument(
+        "--recreate-mismatched",
+        action="store_true",
+        help="apaga e recria objeto existente com OUTRO conector (e as connections que o usam)",
+    )
     parser.add_argument("--env-file", default=str(REPO_ROOT / ".env"))
     parser.add_argument(
         "--host", default=CLUSTER_HOST, help="host das fontes visto de dentro do cluster"
@@ -463,7 +512,11 @@ def main(argv: list[str] | None = None) -> int:
         secrets.append(token)
         post = make_post(args.url, token, secrets)
         workspace_id = get_workspace_id(args.url, token)
-        result = provision(post, workspace_id, targets, configs) if targets else {}
+        result = (
+            provision(post, workspace_id, targets, configs, args.recreate_mismatched)
+            if targets
+            else {}
+        )
         if connection_targets:
             result.update(provision_connections(post, workspace_id, connection_targets))
     except (MissingEnvError, AirbyteApiError, subprocess.CalledProcessError) as exc:
