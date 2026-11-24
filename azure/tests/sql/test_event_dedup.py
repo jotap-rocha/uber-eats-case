@@ -12,12 +12,14 @@ import random
 import pymssql
 import pytest
 from stg_support import (
+    ORA_CITIES,
     PG_CITIES,
     apply_batch,
     dump,
     ledger_count,
     load,
     new_batch,
+    ora_city,
     pg_city,
     scalar,
 )
@@ -136,3 +138,35 @@ def test_evento_fora_de_ordem_respeita_a_sequencia(ctl_conn: pymssql.Connection)
 
     assert ledger_count(ctl_conn, PG_CITIES, str(pk)) == 2
     assert _name_in_current_state(ctl_conn, pk) == "novo"
+
+
+def test_reentrega_de_registro_do_oracle_em_dois_lotes_conta_uma_vez(
+    ctl_conn: pymssql.Connection,
+) -> None:
+    """O cursor incremental relê o último registro (comparação inclusiva): mesmo UPDATED_AT, um só efeito."""
+    pk = random.randint(1_000_000, 5_999_999)
+    registro = dump(ora_city(pk, updated="2026-11-10T10:00:00.000000", name="UNICO"))
+    a, b = new_batch(), new_batch()
+    load(ctl_conn, a, ORA_CITIES, [registro], file="prova/CITIES/a.jsonl.gz")
+    load(ctl_conn, b, ORA_CITIES, [registro], file="prova/CITIES/b.jsonl.gz")
+    apply_batch(ctl_conn, a)
+    apply_batch(ctl_conn, b)
+
+    assert ledger_count(ctl_conn, ORA_CITIES, str(pk)) == 1
+
+
+def test_oracle_com_updated_at_diferente_e_outro_evento(ctl_conn: pymssql.Connection) -> None:
+    pk = random.randint(1_000_000, 5_999_999)
+    batch = new_batch()
+    load(
+        ctl_conn,
+        batch,
+        ORA_CITIES,
+        [
+            dump(ora_city(pk, updated="2026-11-10T10:00:00.000000")),
+            dump(ora_city(pk, updated="2026-11-10T10:00:00.000001")),
+        ],
+    )
+    apply_batch(ctl_conn, batch)
+
+    assert ledger_count(ctl_conn, ORA_CITIES, str(pk)) == 2

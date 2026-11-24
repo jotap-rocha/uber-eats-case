@@ -240,3 +240,35 @@ def test_depois_de_corrigir_a_origem_a_reexecucao_confere_de_novo(
     apply_batch(ctl_conn, batch)
 
     assert status(ctl_conn, batch, PG_PRODUCTS)["state"] == "aplicado"
+
+
+def test_eventos_de_arquivo_que_falhou_nao_entram_na_soma(ctl_conn: pymssql.Connection) -> None:
+    """Só arquivos `carregado`/`aplicado` contam: o resíduo de um arquivo `falhou` não pode inflar a soma."""
+    batch = new_batch()
+    load(
+        ctl_conn,
+        batch,
+        PG_PRODUCTS,
+        [dump(pg_product(_pk(), "10.00"))],
+        file="prova/products/ok.jsonl.gz",
+    )
+    ruim = "prova/products/falhou.jsonl.gz"
+    cur = ctl_conn.cursor()
+    cur.execute("EXEC ctl.sp_discover_file %s, %s, %s", (batch, PG_PRODUCTS, ruim))
+    cur.execute(
+        "EXEC ctl.sp_set_state %s, %s, %s, 'falhou', @error_message = 'sentinela'",
+        (batch, PG_PRODUCTS, ruim),
+    )
+    cur.execute(
+        "INSERT INTO stg.event (batch_id, table_name, file_name, cdc_source_system, cdc_operation, cdc_commit_ts, "
+        "cdc_sequence, pk_value, payload, loaded_at) VALUES (%s, %s, %s, 'postgres-ubereats', 'u', "
+        "SYSUTCDATETIME(), 99, '999', '{\"price\": 999.00}', SYSUTCDATETIME())",
+        (batch, PG_PRODUCTS, ruim),
+    )
+    _register(ctl_conn, batch, PG_PRODUCTS, "10.00")
+
+    _reconcile(ctl_conn, batch)
+
+    assert (
+        status(ctl_conn, batch, PG_PRODUCTS, "prova/products/ok.jsonl.gz")["state"] == "carregado"
+    )

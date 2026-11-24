@@ -9,7 +9,7 @@ import random
 
 import pymssql
 import pytest
-from stg_support import ORA_CITIES, apply_batch, dump, load, new_batch, ora_city
+from stg_support import ORA_CITIES, PG_CITIES, apply_batch, dump, load, new_batch, ora_city, pg_city
 
 pytestmark = pytest.mark.sqlserver
 
@@ -83,3 +83,22 @@ def test_versao_vale_entre_lotes_diferentes(ctl_conn: pymssql.Connection) -> Non
     apply_batch(ctl_conn, b)
 
     assert _versions(ctl_conn, pk) == [1, 0]
+
+
+def test_linha_que_volta_depois_de_um_delete_abre_versao(ctl_conn: pymssql.Connection) -> None:
+    """Ressurreição: u(A), d, u(A com os mesmos atributos) -> a volta é versão nova, mesmo com hash igual ao de antes."""
+    pk = random.randint(10_000_000, 900_000_000)
+    batch = new_batch()
+    base = pg_city(pk, lsn=100)
+    apagado = pg_city(pk, lsn=200, deleted="2026-11-21T16:00:00Z")
+    volta = pg_city(pk, lsn=300)
+    load(ctl_conn, batch, PG_CITIES, [dump(base), dump(apagado), dump(volta)])
+    apply_batch(ctl_conn, batch)
+
+    cur = ctl_conn.cursor()
+    cur.execute(
+        "SELECT is_new_version FROM dw.v_event_version WHERE table_name = %s AND pk_value = %s "
+        "ORDER BY cdc_sequence",
+        (PG_CITIES, str(pk)),
+    )
+    assert [int(r[0]) for r in cur.fetchall()] == [1, 1, 1]

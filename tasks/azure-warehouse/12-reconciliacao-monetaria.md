@@ -14,6 +14,10 @@ Conferência de soma monetária por tabela e por lote: reduzir a `stg` à últim
 - [x] `ac3` Nenhum campo monetário usa `FLOAT` nos scripts (lint). — tested by: azure/tests/test_sqlglot_lint.py::test_no_float_money
 - [ ] `ac4` Conferência de soma contra os dados reais carregados no Synapse: **pendente com a conta**. — tested by: teste com a conta (task 21)
 
+### Revisão
+
+**Revisor (2026-11-24):** aprovado com ressalvas, sem bloqueante. Tratado depois do parecer: teste de que arquivo `falhou` não entra na soma; premissas de retenção da `stg` e de origem congelada escritas no script. Fica para a task 15: `dw.sp_apply_batch` só pode rodar depois da conferência (critério da 15) e o orquestrador deve garantir desligar → sync → soma.
+
 ### Fechamento (2026-11-24)
 
 - **Script:** `azure/sql/008_dw_reconcile.sql`. `ctl.source_sum` + `ctl.sp_register_source_sum` (soma da origem congelada, por lote e tabela; repetir atualiza) e `dw.sp_reconcile_batch`, que reduz a `stg` à **última versão de cada PK** (todos os arquivos `carregado`/`aplicado` da tabela, porque o sync incremental traz só mudanças e a origem é a tabela inteira), descarta os deletes, soma a coluna monetária do contrato em `DECIMAL(38,2)` e compara. Diferença de 1 centavo já falha: os arquivos da tabela no lote vão para `falhou` (mensagem com as duas somas) e a procedure faz `THROW 50031`. Tabela monetária do lote sem soma da origem registrada falha (`50032`); não se pula por esquecimento.

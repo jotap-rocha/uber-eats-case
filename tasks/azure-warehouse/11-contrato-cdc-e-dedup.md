@@ -15,6 +15,10 @@ Contrato canônico de CDC na `stg` (`cdc_operation`, `cdc_commit_ts`, `cdc_seque
 - [x] `ac4` Lote incompleto (stream ausente) não é aplicado ao `dw`. — tested by: azure/tests/sql/test_incomplete_batch.py
 - [x] `ac5` Falha injetada entre COPY, validação, aplicação no `dw` e `ctl`: a reexecução chega ao mesmo estado final. — tested by: azure/tests/sql/test_failure_injection.py
 
+### Revisão
+
+**Revisor (2026-11-24):** aprovado com ressalvas, sem bloqueante. Tratado depois do parecer: lote sem arquivo e sem stream declarado falha; ressurreição após delete abre versão; atribuição por `SET` no lugar de `SELECT @v = ...`; testes de reentrega do Oracle e de queda no meio do `mark_applied`. Fica para a task 15: decidir `LAST_LOGIN` do `DRIVERS`.
+
 ### Fechamento (2026-11-24)
 
 - **Script:** `azure/sql/007_dw_events.sql`. `dw.event_ledger` (um registro por evento; chave `cdc_source_system` + tabela + PK + `cdc_sequence`), `dw.v_event_version` (marca `is_new_version` quando o hash dos atributos de negócio muda em relação à versão anterior da mesma PK), `dw.v_current_state` (última versão por PK, sem as apagadas), `ctl.batch_expected_table` + `ctl.sp_expect_table`, `ctl.table_hash_exclusion` (colunas de controle fora do hash), e a cadeia `dw.sp_load_ledger` → `ctl.sp_mark_applied` (ou as duas por `dw.sp_apply_batch`).

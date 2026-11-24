@@ -123,3 +123,26 @@ def test_repetir_a_cadeia_inteira_nao_muda_o_estado(
     _run(ctl_conn, batch, _lines(pks), stop_after=None)
 
     assert _final_state(ctl_conn, batch) == antes
+
+
+def test_queda_no_meio_do_mark_applied_com_varios_arquivos(
+    ctl_conn: pymssql.Connection, pks: list[int]
+) -> None:
+    """Um arquivo já `aplicado` e outro ainda `carregado`: a reexecução termina o lote sem duplicar o ledger."""
+    batch = new_batch()
+    cur = ctl_conn.cursor()
+    for i, file in enumerate(("prova/cities/a.jsonl.gz", "prova/cities/b.jsonl.gz")):
+        discover(ctl_conn, batch, PG_CITIES, file)
+        insert_lines(ctl_conn, _lines(pks[i * 2 : i * 2 + 2]))
+        cur.execute("EXEC stg.sp_load_file %s, %s, %s", (batch, PG_CITIES, file))
+    cur.execute("EXEC dw.sp_load_ledger %s", (batch,))
+    cur.execute(
+        "EXEC ctl.sp_set_state %s, %s, %s, 'aplicado'",
+        (batch, PG_CITIES, "prova/cities/a.jsonl.gz"),
+    )
+
+    cur.execute("EXEC dw.sp_apply_batch %s", (batch,))
+
+    cur.execute("SELECT state FROM ctl.load_file WHERE batch_id = %s", (batch,))
+    assert {r[0] for r in cur.fetchall()} == {"aplicado"}
+    assert scalar(ctl_conn, "SELECT COUNT(*) FROM dw.event_ledger WHERE batch_id = %s", batch) == 4

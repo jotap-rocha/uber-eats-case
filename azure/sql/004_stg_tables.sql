@@ -7,6 +7,8 @@
 --   ctl.table_contract / ctl.table_column = o que se espera de cada tabela (colunas, tipo JSON, PK, valor monetário).
 -- Nome de tabela no contrato e no ctl = `<source_system>.<stream>` (ex.: postgres-ubereats.cities), porque
 -- `cities` (Postgres) e `CITIES` (Oracle) são o mesmo nome na collation padrão.
+-- stg.rejected.raw_json guarda a linha inteira rejeitada (em customers/drivers isso é dado de pessoa, sintético):
+-- a tabela nunca é impressa nem sai em relatório; só `rows_rejected` (contagem) sai.
 -- Idempotente: só cria o que não existe e nunca apaga dado.
 
 IF OBJECT_ID('stg.raw_line', 'U') IS NULL

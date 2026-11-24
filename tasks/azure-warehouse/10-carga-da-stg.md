@@ -16,6 +16,10 @@ Scripts da `stg` em HEAP com `ROUND_ROBIN`, `COPY INTO` do JSONL como texto, `IS
 - [x] `ac5` Tudo está em UTC na `stg`; a `stg` é HEAP com `ROUND_ROBIN` (lint e teste de DDL). — tested by: azure/tests/sql/test_stg_ddl.py
 - [ ] `ac6` `COPY INTO` real de JSONL como texto, comparado com `FILE_TYPE = 'JSONL'` nativo: **pendente com a conta**. — tested by: teste do Synapse (task 18)
 
+### Revisão
+
+**Revisor (2026-11-24):** aprovado com ressalvas, sem bloqueante. Pendente: fixar a conta do ADLS no `sp_copy_file` quando a conta existir; `OPENJSON` correlacionado no Dedicated é a premissa mais cara (plano B só depois do teste do Synapse, task 18).
+
 ### Fechamento (2026-11-23)
 
 - **Scripts:** `azure/sql/004_stg_tables.sql` (`stg.raw_line`, `stg.event`, `stg.rejected` em HEAP + ROUND_ROBIN; `ctl.table_contract` e `ctl.table_column`), `005_stg_load.sql` (`stg.sp_copy_file` e `stg.sp_load_file`) e `006_stg_contract_seed.sql` (5 tabelas da prova, com colunas e tipos JSON lidos dos arquivos reais da task 09).

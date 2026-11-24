@@ -125,3 +125,11 @@ def test_lote_completo_depois_de_corrigir_e_aplicado(ctl_conn: pymssql.Connectio
 
     assert _ledger_for_batch(ctl_conn, batch) == 1
     assert _applied_files(ctl_conn, batch) == 1
+
+
+def test_lote_sem_arquivo_e_sem_stream_declarado_nao_vira_sucesso_silencioso(
+    ctl_conn: pymssql.Connection,
+) -> None:
+    """Erro de digitação no id do lote: nada descoberto, nada declarado -> falha, não 'aplica zero linhas'."""
+    with pytest.raises(pymssql.Error, match="lote incompleto"):
+        apply_batch(ctl_conn, new_batch())

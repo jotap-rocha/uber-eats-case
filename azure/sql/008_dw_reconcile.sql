@@ -12,6 +12,12 @@
 -- pula a conferência por esquecimento). A reexecução recarrega os arquivos (falhou -> carregando) e confere de novo.
 -- Ordem da cadeia por lote (a procedure que orquestra é a task 15): sp_load_file -> dw.sp_reconcile_batch ->
 -- dw.sp_apply_batch. Tabela do contrato sem `amount_column` (ex.: cidades) não entra na conferência.
+-- Premissa de retencao: a soma usa os eventos que a stg RETEM (todos os lotes carregados/aplicados). Expurgar a stg
+-- depois de `aplicado` faria a proxima conferencia divergir sem erro real; se a retencao mudar, a base da soma deve
+-- passar a ser dw.event_ledger. O desempate de ROW_NUMBER (mesma PK e mesma sequencia) e arbitrario e so importa se
+-- houver payloads diferentes com a mesma sequencia.
+-- Origem congelada = simulador e gerador desligados durante o sync E na leitura da soma (ordem do orquestrador:
+-- desligar -> sync -> soma); warehouse_tools.source_sum so verifica o momento da leitura.
 -- A confirmar no teste do Synapse (D19): OPENJSON correlacionado, ROW_NUMBER sobre NVARCHAR(MAX), WHILE com #temp.
 
 IF OBJECT_ID('ctl.source_sum', 'U') IS NULL
@@ -116,8 +122,9 @@ BEGIN
 
     WHILE EXISTS (SELECT 1 FROM #to_fail)
     BEGIN
-        SELECT TOP 1 @table_name = table_name, @file_name = file_name, @msg = message
-        FROM #to_fail ORDER BY table_name, file_name;
+        SET @table_name = (SELECT TOP 1 table_name FROM #to_fail ORDER BY table_name);
+        SET @file_name = (SELECT TOP 1 file_name FROM #to_fail WHERE table_name = @table_name ORDER BY file_name);
+        SET @msg = (SELECT TOP 1 message FROM #to_fail WHERE table_name = @table_name AND file_name = @file_name);
         EXEC ctl.sp_set_state @batch_id, @table_name, @file_name, 'falhou', @error_message = @msg;
         DELETE FROM #to_fail WHERE table_name = @table_name AND file_name = @file_name;
     END;

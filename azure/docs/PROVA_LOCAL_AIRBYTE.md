@@ -80,7 +80,7 @@ Cada linha do JSONL tem as chaves `_airbyte_raw_id`, `_airbyte_extracted_at`, `_
 | Postgres | `_ab_cdc_deleted_at` (nulo ou data) | `cdc_operation` | só distingue **delete (`d`)** de não-delete |
 | Postgres | constante | `cdc_source_system` | `postgres-ubereats` |
 | Oracle | `UPDATED_AT` (string, sem fuso) | `cdc_commit_ts` | derivado do cursor; não há LSN/SCN |
-| Oracle | derivado (`UPDATED_AT` + ordem de chegada) | `cdc_sequence` | a definir na task 11 |
+| Oracle | derivado do `UPDATED_AT` em UTC (µs desde 1970, task 10) | `cdc_sequence` | decidido na task 10; a deduplicação do `dw` usa a chave fonte + tabela + PK + sequência (task 11) |
 | Oracle | sempre upsert | `cdc_operation` | sem campo de operação |
 
 **Decisão (2026-11-23): snapshot vira `u`.** O Airbyte **não emite `r`** (leitura de snapshot). Linhas do snapshot
@@ -135,6 +135,10 @@ faz isso sozinho e só quando falta (procura a CA no Windows pelo SHA-1; sem Ava
 O caminho "CA ausente" não foi reexecutado depois de escrito o passo; só o caminho "CA já presente".
 
 ### Estado dos critérios
+
+Os testes de `test_airbyte_proof.py` conferem o bloco JSON abaixo, que foi preenchido à mão a partir do que a prova
+mediu: provam que o relatório é coerente e que não há registro cru nele, não que a prova rodou de novo. A evidência de
+que ela rodou são os jobs do Airbyte citados e os logs em `evidencias/logs/09`.
 
 <!-- prova-airbyte:inicio -->
 ```json

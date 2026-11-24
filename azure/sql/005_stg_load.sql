@@ -12,7 +12,14 @@
 -- havia do arquivo na stg e recarregam (reprocessar = apagar o lote da stg e recarregar).
 -- O limite de 1% e por arquivo (cada arquivo e uma linha do ctl); a soma por lote fica para ctl.sp_run_batch.
 --
--- Premissas a confirmar no teste do Synapse (D19): OPENJSON/JSON_QUERY/ISJSON (fallback JSON_VALUE), OPENJSON
+-- Concorrencia 1 (ADF, US 53): stg.raw_line e uma tabela unica, sem vinculo com o arquivo. sp_load_file assume que
+-- ela tem EXATAMENTE as linhas do arquivo que sp_copy_file acabou de carregar, e que so um orquestrador roda por vez.
+-- Duas cargas simultaneas, ou sp_load_file sem sp_copy_file imediatamente antes, gravariam um arquivo sob o nome
+-- de outro. Quem chama (ctl.sp_run_batch) faz sempre o par copy -> load, em sequencia.
+--
+-- Premissas a confirmar no teste do Synapse (D19): DATEDIFF_BIG(MICROSECOND), TRY_CAST para DATETIME2 e DECIMAL,
+-- FIELDQUOTE/FIELDTERMINATOR em hexadecimal (0x1f, 0x0b), conta do ADLS do projeto na URL (hoje so o padrao
+-- *.dfs.core.windows.net e a Managed Identity limitam o alcance; fixar a conta quando ela existir), OPENJSON/JSON_QUERY/ISJSON (fallback JSON_VALUE), OPENJSON
 -- correlacionado (CROSS APPLY), STRING_AGG ... WITHIN GROUP, SELECT ... INTO #temp, AT TIME ZONE com o nome Windows,
 -- COLLATE Latin1_General_100_BIN2 em expressao, TRUNCATE dentro de procedure e o COPY INTO de JSONL como texto.
 -- Premissa de dado: o `UPDATED_AT` do Oracle (sem fuso) e hora de Brasilia, como o `updated_at` do Postgres (que chega

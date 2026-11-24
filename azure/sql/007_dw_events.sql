@@ -20,7 +20,14 @@
 -- sp_mark_applied só atua em arquivo `carregado`; repetir qualquer passo, ou a cadeia toda, chega ao mesmo estado final.
 -- Sem cursor (o Dedicated não tem): laço com tabela temporária.
 --
+-- Concorrencia 1 (ADF, US 53): o NOT EXISTS nao e atomico e as chaves sao NOT ENFORCED; duas execucoes simultaneas
+-- do mesmo lote duplicariam o ledger. So um orquestrador roda por vez.
+-- Lote sem nenhum arquivo e sem nenhum stream declarado tambem e incompleto (erro de digitacao no id do lote nao
+-- pode virar sucesso silencioso com zero linhas).
+--
 -- Erros (THROW): 50030 lote incompleto. Mensagens em ASCII de proposito.
+-- Versao nova tambem quando o evento E um delete (com REPLICA IDENTITY FULL o hash seria igual ao da versao anterior e
+-- o delete nao fecharia a vigencia na dimensao) e quando a anterior foi um delete (a linha voltou a existir).
 -- A confirmar no teste do Synapse (D19): HASHBYTES com entrada acima de 8000 bytes (limite do Dedicated; os atributos
 -- de uma linha cabem), LAG, STRING_AGG ... WITHIN GROUP, WHILE com tabela temporária, THROW.
 
@@ -84,6 +91,8 @@ SELECT
     l.attr_hash, l.payload, l.batch_id,
     CASE
         WHEN LAG(l.attr_hash) OVER (PARTITION BY l.table_name, l.pk_value ORDER BY l.cdc_sequence) IS NULL THEN 1
+        WHEN l.cdc_operation = 'd' THEN 1
+        WHEN LAG(l.cdc_operation) OVER (PARTITION BY l.table_name, l.pk_value ORDER BY l.cdc_sequence) = 'd' THEN 1
         WHEN LAG(l.attr_hash) OVER (PARTITION BY l.table_name, l.pk_value ORDER BY l.cdc_sequence) <> l.attr_hash
             THEN 1
         ELSE 0
@@ -130,6 +139,10 @@ CREATE PROCEDURE dw.sp_load_ledger
     @batch_id VARCHAR(64)
 AS
 BEGIN
+    IF NOT EXISTS (SELECT 1 FROM ctl.load_file WHERE batch_id = @batch_id)
+        AND NOT EXISTS (SELECT 1 FROM ctl.batch_expected_table WHERE batch_id = @batch_id)
+        THROW 50030, 'lote incompleto: sem arquivo nem stream declarado', 1;
+
     -- Lote incompleto não é aplicado: arquivo ainda não carregado, ou stream declarado com registros sem arquivo.
     IF EXISTS (
         SELECT 1 FROM ctl.load_file
@@ -200,7 +213,8 @@ BEGIN
 
     WHILE EXISTS (SELECT 1 FROM #todo)
     BEGIN
-        SELECT TOP 1 @table_name = table_name, @file_name = file_name FROM #todo ORDER BY table_name, file_name;
+        SET @table_name = (SELECT TOP 1 table_name FROM #todo ORDER BY table_name);
+        SET @file_name = (SELECT TOP 1 file_name FROM #todo WHERE table_name = @table_name ORDER BY file_name);
         EXEC ctl.sp_set_state @batch_id, @table_name, @file_name, 'aplicado';
         DELETE FROM #todo WHERE table_name = @table_name AND file_name = @file_name;
     END

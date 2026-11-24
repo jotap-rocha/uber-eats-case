@@ -23,6 +23,7 @@ Rodar o Airbyte local (`abctl`) com destino local, Postgres por CDC e Oracle por
 - **ac6:** não se aplica por ora (sem queda por memória depois de liberar RAM); registrado no relatório.
 - **Achado:** o estado CDC salvo fica atrás do slot a cada sync; sem *heartbeat* um 3º sync falha. Correção (escrita no Postgres de produção) adiada pelo usuário.
 - **Decisões:** `r`→`c` não é computável com o Airbyte, então a regra mudou (2026-11-23): linha não apagada vira `u`, apagada vira `d`; *heartbeat* aplicado (2026-11-23). Captura de DELETE no Oracle: **risco aceito** (ADR 017, 2026-11-23). Nenhuma decisão aberta.
+- **Heartbeat no Postgres tratado como produção:** aprovado explicitamente pelo usuário em 2026-11-23 ("pode agitar essa parada do Heartbeat", depois de explicado), com escopo de um schema próprio (`ab_heartbeat`), uma tabela de uma linha e a inclusão dela na publicação; registrado na [ADR 019](../../docs/adr/019-heartbeat-do-airbyte-no-postgres.md).
 - **Limites:** nada de ingestão em escala; o `revisor-codigo` ainda não passou nesta task; sem commit.
 
 ## Notes

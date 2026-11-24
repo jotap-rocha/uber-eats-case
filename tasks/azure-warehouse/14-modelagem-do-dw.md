@@ -14,6 +14,10 @@ Modelagem do `dw` olhando o dado local: dimensões SCD2 (RN-32), fatos, granular
 - [x] `ac3` A granularidade por sync do SCD2 do Oracle está declarada (não "histórico fiel"). — tested by: azure/tests/test_dw_model_coverage.py::test_oracle_scd2_granularity_declared
 - [x] `ac4` Decisão contestável tem ADR em `docs/adr/` (ADR 018; a de DELETE no Oracle é a 017). — tested by: no test — ADR; waiver humano
 
+### Revisão
+
+**Revisor (2026-11-24):** aprovado com ressalvas, sem bloqueante. Inconsistências do documento corrigidas. O ac4 segue como waiver humano: depende da confirmação do usuário sobre a ADR 018.
+
 ### Fechamento (2026-11-23)
 
 - **Documento:** `azure/docs/MODELAGEM_DW.md`: dimensões (SCD1/SCD2) e fatos com a granularidade de cada um, os 8 indicadores da seção 1 mapeados a tabela e coluna (e conferidos contra o DDL do modelo físico), o contrato numérico por campo, a granularidade do SCD2 do Oracle (por intervalo entre syncs, não "histórico fiel") e a política de fechamento/reabertura de período.
