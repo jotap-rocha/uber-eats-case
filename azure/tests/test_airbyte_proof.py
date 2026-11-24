@@ -57,7 +57,7 @@ def test_sync_completed() -> None:
 
 
 def test_contract_documented() -> None:
-    """ac3: envelope, mapeamento `_ab_cdc_*`→`cdc_*`, `r`→`c`, Oracle por cursor e SCD2 (US 63)."""
+    """ac3: envelope, mapeamento `_ab_cdc_*`→`cdc_*`, snapshot vira `u`, Oracle por cursor e SCD2 (US 63)."""
     texto = _texto()
     for termo in (
         "_airbyte_data",
@@ -68,7 +68,7 @@ def test_contract_documented() -> None:
         "cdc_sequence",
         "cdc_operation",
         "cdc_source_system",
-        "`r` vira `c`",
+        "snapshot vira `u`",
         "UPDATED_AT",
         "Granularidade do SCD2 do Oracle (US 63)",
     ):
@@ -84,6 +84,15 @@ def test_no_raw_records() -> None:
         conteudo = arquivo.read_text(encoding="utf-8", errors="replace")
         for padrao in SENTINELAS:
             assert not padrao.search(conteudo), f"{arquivo.name} casa {padrao.pattern}"
+
+
+def test_heartbeat_keeps_offset_with_slot() -> None:
+    """Achado do ac5: com heartbeat, o offset salvo acompanha o slot sem ajuste manual."""
+    hb = _evidencia()["heartbeat"]
+    assert hb["aplicado"] is True
+    assert hb["estado_igual_ao_slot"] is True
+    assert hb["ajuste_manual_no_ultimo_sync"] is False
+    assert len(hb["syncs_apos_heartbeat"]) >= 2
 
 
 def test_two_syncs_one_slot() -> None:

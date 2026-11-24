@@ -83,10 +83,11 @@ Cada linha do JSONL tem as chaves `_airbyte_raw_id`, `_airbyte_extracted_at`, `_
 | Oracle | derivado (`UPDATED_AT` + ordem de chegada) | `cdc_sequence` | a definir na task 11 |
 | Oracle | sempre upsert | `cdc_operation` | sem campo de operação |
 
-**Divergência com a regra (`r` vira `c`):** o Airbyte **não emite `r`** (leitura de snapshot). Linhas do snapshot
-inicial e INSERTs chegam iguais (`_ab_cdc_deleted_at` nulo), então `r`→`c` não é computável na origem. O
-`map_postgres_record` em `azure/src/cdc_contract/mapping.py` devolve `d` ou `u`. **Decisão pendente do usuário**
-(ajustar a regra da `stg` ou o mapeamento); nada foi alterado.
+**Decisão (2026-11-23): snapshot vira `u`.** O Airbyte **não emite `r`** (leitura de snapshot). Linhas do snapshot
+inicial e INSERTs chegam iguais (`_ab_cdc_deleted_at` nulo), então a regra antiga (`r` vira `c`) não era computável.
+A regra passou a ser: `_ab_cdc_deleted_at` preenchido → `d`; senão → `u` (snapshot e insert incluídos). É o que
+`map_postgres_record` em `azure/src/cdc_contract/mapping.py` já fazia e o que o modelo físico (F4.6) já dizia para o
+Airbyte. O `dw` não precisa distinguir criar de atualizar: deduplica pela chave do evento.
 
 ### Granularidade do SCD2 do Oracle (US 63)
 
@@ -108,9 +109,21 @@ Num banco ocioso, o Airbyte termina o sync com o offset salvo **antes** do `conf
 seguinte falha com `Saved offset is before replication slot's confirmed lsn` (aconteceu no job 38). Para a prova,
 o campo `lsn` do estado foi avançado à mão até o `confirmed_flush_lsn` (com backup do estado) e o sync #2 passou.
 Depois do #2 o estado voltou a ficar atrás (`3/E8CD3E70` contra `3/E8CD4160`): **um terceiro sync repetiria o
-erro**. O ajuste manual **não serve para produção**. A correção recomendada é o *heartbeat* na origem (uma escrita
-periódica que faça o offset andar), que mexe no Postgres de produção e **está adiado à espera da decisão do
-usuário**.
+erro**. O ajuste manual **não serve para produção**.
+
+**Correção aplicada (2026-11-23): heartbeat.** O Airbyte executa a `heartbeat_action_query` a cada heartbeat; o
+`UPDATE` gera um evento no WAL que passa pela publicação e faz o offset salvo andar junto com o slot.
+- No Postgres (`shared/sql/postgres/airbyte_heartbeat.sql`, idempotente): schema próprio `ab_heartbeat` (fora de
+  `ubereats`, que a regeração recria), tabela `heartbeat` de uma linha, `SELECT`/`UPDATE` para o usuário do Airbyte e a
+  tabela incluída na publicação `ab_pedido_pub`. Nenhuma tabela de negócio foi tocada.
+- No Airbyte: `heartbeat_action_query = UPDATE ab_heartbeat.heartbeat SET beat_at = now() WHERE id = 1`
+  (`airbyte_provision.py`, `PG_HEARTBEAT_QUERY`).
+- **Validação, banco ocioso, sem nenhuma alteração de negócio:** o estado antigo ainda foi avançado à mão uma última
+  vez (backup guardado). O job 40 terminou com o offset salvo **igual** ao `confirmed_flush_lsn` do slot
+  (`3/E8CFFB38`). O job 41, **sem nenhum ajuste meu**, também passou, de novo com offset igual ao slot
+  (`3/E8D01EB8`). Antes o offset ficava atrás a cada sync.
+- **Limite:** são 2 syncs seguidos em banco ocioso, sem escrita de negócio entre eles. O comportamento com carga
+  contínua e com a regeração dos bancos (que apaga o schema `ab_heartbeat`; reaplicar o script) não foi exercitado.
 
 ### Pré-requisito: certificado do Avast
 
@@ -149,6 +162,7 @@ O caminho "CA ausente" não foi reexecutado depois de escrito o passo; só o cam
   ],
   "slot": {"nome": "ab_pedido_slot", "removido": false, "syncs_com_o_mesmo_slot": 2},
   "estado_cdc_atras_do_slot_apos_sync2": true,
+  "heartbeat": {"aplicado": true, "syncs_apos_heartbeat": [40, 41], "estado_igual_ao_slot": true, "ajuste_manual_no_ultimo_sync": false},
   "ac6": {
     "status": "decisao",
     "registro": "Sem queda por memória depois de liberar RAM (OOMKilled=false); troca para o dlt não se aplica. Reabrir só se o Airbyte cair de novo."

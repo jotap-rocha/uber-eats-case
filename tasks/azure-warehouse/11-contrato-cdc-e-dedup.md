@@ -9,7 +9,7 @@ Contrato canônico de CDC na `stg` (`cdc_operation`, `cdc_commit_ts`, `cdc_seque
 
 ## Acceptance criteria
 
-- [ ] `ac1` Insert, update, delete, snapshot (`r` → `c`) e a reentrega do mesmo evento em lote diferente geram um único efeito no `dw`; evento fora de ordem respeita `cdc_sequence`. — tested by: azure/tests/sql/test_event_dedup.py
+- [ ] `ac1` Insert, update, delete, snapshot (vira `u`: o Airbyte não distingue snapshot de insert; decisão de 2026-11-23) e a reentrega do mesmo evento em lote diferente geram um único efeito no `dw`; evento fora de ordem respeita `cdc_sequence`. — tested by: azure/tests/sql/test_event_dedup.py
 - [ ] `ac2` DELETE do Postgres (colunas não-PK nulas) não quebra `NOT NULL` na `stg` nem a conferência monetária. — tested by: azure/tests/sql/test_delete_handling.py
 - [ ] `ac3` O hash dos atributos de negócio impede versões idênticas no SCD2 do Oracle com o cursor `UPDATED_AT`. — tested by: azure/tests/sql/test_scd2_hash.py
 - [ ] `ac4` Lote incompleto (stream ausente) não é aplicado ao `dw`. — tested by: azure/tests/sql/test_incomplete_batch.py

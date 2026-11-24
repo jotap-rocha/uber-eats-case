@@ -141,7 +141,7 @@ deve ser apresentado como fechamento diário operacional.
 37. Como engenheiro de dados, quero `OPENJSON` abrindo o envelope `_airbyte_data` com fallback `JSON_VALUE` se o teste da
     D19 falhar, para a abertura do JSON não bloquear o projeto.
 38. Como engenheiro de dados, quero que a `stg` tenha uma linha por evento e os campos `cdc_operation`, `cdc_commit_ts`,
-    `cdc_sequence`, `cdc_source_system` (mapeados de `_ab_cdc_*`, com `r` → `c`), para respeitar o contrato canônico.
+    `cdc_sequence`, `cdc_source_system` (mapeados de `_ab_cdc_*`; linha não apagada → `u`, apagada → `d`; revisto em 2026-11-23, o Airbyte não emite `r`), para respeitar o contrato canônico.
 39. Como engenheiro de dados, quero tudo em UTC na `stg` e o D-1 calculado no `dw` com `AT TIME ZONE` usando o
     identificador **Windows** do fuso de Brasília (`E. South America Standard Time`, confirmado em
     `sys.time_zone_info` no pool; `America/Sao_Paulo` não é aceito), para o fechamento diário bater com o dia de
@@ -265,7 +265,7 @@ deve ser apresentado como fechamento diário operacional.
 
 - **Landing:** uma pasta por stream do Airbyte, JSONL com envelope `_airbyte_data` (+ `_ab_cdc_*` no Postgres).
 - **Contrato `stg`:** `cdc_operation`, `cdc_commit_ts`, `cdc_sequence`, `cdc_source_system` (`postgres-ubereats`,
-  `oracle-ubereats`), `r` → `c`; mapeamento `_ab_cdc_*` → `cdc_*` conforme F4.6 do modelo físico. Oracle: `cdc_*`
+  `oracle-ubereats`), operação só `u`/`d` (revisto em 2026-11-23: o Airbyte não emite `r`); mapeamento `_ab_cdc_*` → `cdc_*` conforme F4.6 do modelo físico. Oracle: `cdc_*`
   derivado de `UPDATED_AT` (vigência = `updated_at`, não commit).
 - **`ctl`:** chave = lote × tabela × arquivo; guarda estado, contagens (carregadas, rejeitadas) e somas monetárias. O
   lote é identificado a partir de uma execução concreta do Airbyte (identificador informado pelo usuário ao disparar o
@@ -320,7 +320,7 @@ task (regra `definicao-de-pronto.md`).
 **Critérios de aceite testáveis**
 
 *Acrescentados pela revisão adversarial (2026-11-13):*
-- Fixtures de evento: insert, update, delete, snapshot (`r` → `c`) e reentrega do mesmo evento em lote diferente →
+- Fixtures de evento: insert, update, delete, snapshot (vira `u`, revisto em 2026-11-23) e reentrega do mesmo evento em lote diferente →
   um único efeito no `dw`; eventos fora de ordem respeitam `cdc_sequence`.
 - Falha injetada entre COPY, validação, aplicação no `dw` e `ctl`: a reexecução chega ao mesmo estado final.
 - Fixtures de schema: coluna adicionada, removida, renomeada, tipo alterado e envelope alterado → carga falha de forma

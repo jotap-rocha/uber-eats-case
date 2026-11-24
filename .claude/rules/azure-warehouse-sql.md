@@ -20,7 +20,7 @@ Scripts em `azure/sql/` rodam **dentro do Synapse Dedicated SQL Pool** (DW100c).
   Synapse, D19). O lint `sqlglot` (dialeto T-SQL) em `azure/tests/` barra o que dá para barrar sem conta; SQL dinâmico em literal ou variável só gera aviso e exige revisão humana.
 - Valor monetário em **`DECIMAL`** com precisão e escala do modelo físico. Nunca `FLOAT`.
 - `stg`: **HEAP** com `DISTRIBUTION = ROUND_ROBIN`; uma linha por evento; campos `cdc_operation`,
-  `cdc_commit_ts`, `cdc_sequence`, `cdc_source_system` (`_ab_cdc_*` mapeados, `r` vira `c`).
+  `cdc_commit_ts`, `cdc_sequence`, `cdc_source_system` (`_ab_cdc_*` mapeados; `cdc_operation` só `u` ou `d`: linha não apagada vira `u`, snapshot incluso, porque o Airbyte não distingue snapshot de insert; decisão de 2026-11-23).
 - **UTC na `stg`.** O D-1 é calculado no `dw` com `AT TIME ZONE 'E. South America Standard Time'`
   (nome Windows; `America/Sao_Paulo` não é aceito).
 - Deduplicação no `dw` pela chave do evento: `source_system` + tabela + PK + `cdc_sequence`.

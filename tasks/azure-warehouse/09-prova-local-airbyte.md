@@ -11,7 +11,7 @@ Rodar o Airbyte local (`abctl`) com destino local, Postgres por CDC e Oracle por
 
 - [x] `ac1` Checagem somente leitura do espaço livre do Docker feita antes da prova (US 32). — tested by: azure/tests/test_airbyte_proof.py::test_docker_space_check
 - [ ] `ac2` (**pendente**: só amostras) O sync completo do histórico termina sem exit 137 (relatório de execução). — tested by: azure/tests/test_airbyte_proof.py::test_sync_completed
-- [x] `ac3` O relatório descreve o envelope `_airbyte_data`, o mapeamento `_ab_cdc_*` → `cdc_*` (`r` → `c`) e o `cdc_*` derivado de `UPDATED_AT` no Oracle, e declara a granularidade do SCD2 do Oracle (US 63). — tested by: azure/tests/test_airbyte_proof.py::test_contract_documented
+- [x] `ac3` O relatório descreve o envelope `_airbyte_data`, o mapeamento `_ab_cdc_*` → `cdc_*` (snapshot vira `u`, decisão de 2026-11-23) e o `cdc_*` derivado de `UPDATED_AT` no Oracle, e declara a granularidade do SCD2 do Oracle (US 63). — tested by: azure/tests/test_airbyte_proof.py::test_contract_documented
 - [x] `ac4` O relatório e os logs não contêm linha crua de `customers`/`drivers` (scan de valores-sentinela). — tested by: azure/tests/test_airbyte_proof.py::test_no_raw_records
 - [x] `ac5` Duas syncs separadas, com alterações entre elas, são capturadas sem remover o slot. — tested by: azure/tests/test_airbyte_proof.py::test_two_syncs_one_slot
 - [ ] `ac6` Se o Airbyte cair de novo depois de liberar memória, a decisão de trocar para o **dlt** está registrada. — tested by: no test — decisão; waiver humano
@@ -22,7 +22,7 @@ Rodar o Airbyte local (`abctl`) com destino local, Postgres por CDC e Oracle por
 - **ac2 pendente (decisão do usuário):** o histórico completo é a ingestão de produção; o teste fica com `skip` e motivo escrito, e o critério fora do manifesto de evidências.
 - **ac6:** não se aplica por ora (sem queda por memória depois de liberar RAM); registrado no relatório.
 - **Achado:** o estado CDC salvo fica atrás do slot a cada sync; sem *heartbeat* um 3º sync falha. Correção (escrita no Postgres de produção) adiada pelo usuário.
-- **Decisões abertas:** `r`→`c` não é computável com o Airbyte (só `d`/`u`); *heartbeat*; captura de DELETE no Oracle.
+- **Decisões:** `r`→`c` não é computável com o Airbyte, então a regra mudou (2026-11-23): linha não apagada vira `u`, apagada vira `d`; *heartbeat* aplicado (2026-11-23). **Aberta:** captura de DELETE no Oracle.
 - **Limites:** nada de ingestão em escala; o `revisor-codigo` ainda não passou nesta task; sem commit.
 
 ## Notes
