@@ -418,3 +418,11 @@ def test_flag_de_recriar_nao_apaga_objeto_com_o_conector_certo() -> None:
 def test_cdc_do_postgres_nao_espera_a_janela_padrao_de_20_minutos() -> None:
     rep = ap.build_configs(ENV)[ap.SRC_PG]["replication_method"]
     assert rep["initial_waiting_seconds"] == ap.PG_INITIAL_WAITING_SECONDS == 120
+
+
+def test_cdc_do_postgres_tem_heartbeat_so_na_tabela_dedicada() -> None:
+    """O heartbeat só escreve em ab_heartbeat.heartbeat; nunca em tabela de negócio."""
+    query = ap.build_configs(ENV)[ap.SRC_PG]["replication_method"]["heartbeat_action_query"]
+    assert query == ap.PG_HEARTBEAT_QUERY
+    assert query.startswith("UPDATE ab_heartbeat.heartbeat ")
+    assert "ubereats." not in query

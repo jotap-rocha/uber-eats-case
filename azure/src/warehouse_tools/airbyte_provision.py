@@ -96,6 +96,8 @@ ALL_CHOICES = ALL_TARGETS + CONNECTION_NAMES
 PG_SLOT = "ab_pedido_slot"
 PG_PUBLICATION = "ab_pedido_pub"
 PG_INITIAL_WAITING_SECONDS = 120
+# Escrita periódica que faz o offset salvo andar com o slot (shared/sql/postgres/airbyte_heartbeat.sql).
+PG_HEARTBEAT_QUERY = "UPDATE ab_heartbeat.heartbeat SET beat_at = now() WHERE id = 1"
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 AIRBYTE_URL = "http://localhost:8000"
@@ -221,6 +223,7 @@ def build_source_postgres(env: Mapping[str, str], host: str = CLUSTER_HOST) -> d
             # Sem mudanças novas no WAL o conector espera esta janela antes de encerrar (padrão 1200 s):
             # 120 s mantém a prova rápida sem cortar a leitura de mudanças já registradas.
             "initial_waiting_seconds": PG_INITIAL_WAITING_SECONDS,
+            "heartbeat_action_query": PG_HEARTBEAT_QUERY,
         },
     }
 
