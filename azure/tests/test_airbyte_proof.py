@@ -69,6 +69,7 @@ def test_contract_documented() -> None:
         "cdc_operation",
         "cdc_source_system",
         "snapshot vira `u`",
+        "ADR 017",
         "UPDATED_AT",
         "Granularidade do SCD2 do Oracle (US 63)",
     ):

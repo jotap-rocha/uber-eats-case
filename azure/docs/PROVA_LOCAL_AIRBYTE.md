@@ -94,8 +94,10 @@ Airbyte. O `dw` não precisa distinguir criar de atualizar: deduplica pela chave
 Com cursor `UPDATED_AT`, o Airbyte vê **o estado da linha na hora do sync**, não cada alteração. Se a linha muda
 duas vezes entre dois syncs, só a última versão chega. Logo, no Oracle (`users`, `drivers`) a granularidade do SCD2
 é **por intervalo entre syncs**, não por alteração, e **DELETE não é capturado** (a linha some e o cursor não
-vê). No Postgres (CDC) cada alteração é um evento. Para delete no Oracle vale a decisão da task 06 (nada deleta
-hoje; o teste `test_simulator_deletes.py` avisa se isso mudar).
+vê). No Postgres (CDC) cada alteração é um evento. **Risco aceito pelo usuário em 2026-11-23**
+([ADR 017](../../docs/adr/017-delete-no-oracle-aceito-como-risco.md)): uma só ferramenta de ingestão no batch; no Oracle
+a `stg` só tem `u`, e pessoa apagada na origem segue vigente no `dw`. O alarme é a decisão da task 06 (nada deleta
+hoje; o teste `test_simulator_deletes.py` falha se isso mudar).
 
 ### Dois syncs, mesmo slot (ac5)
 

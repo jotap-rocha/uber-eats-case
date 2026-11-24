@@ -25,3 +25,4 @@ revista não é editada — ganha uma ADR nova que a substitui.
 | [014](014-ingestao-batch-pelo-airbyte-e-debezium-so-no-kappa.md) | Ingestão batch pelo Airbyte e Debezium só no Kappa | Aceita | 2026-11-12 |
 | [015](015-orquestrador-e-relogio-da-free-account-azure.md) | Orquestrador que pausa o pool e relógio da free account da Azure | Aceita | 2026-11-12 |
 | [016](016-promocao-dsv-prd-por-tag-e-aprovacao.md) | Promoção dsv → prd por tag, com aprovação humana | Aceita | 2026-11-12 |
+| [017](017-delete-no-oracle-aceito-como-risco.md) | DELETE no Oracle não é capturado: risco aceito | Aceita | 2026-11-23 |
