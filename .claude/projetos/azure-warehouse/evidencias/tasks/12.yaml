@@ -1,0 +1,26 @@
+task_id: "12"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_reconciliation.py"
+    test_paths:
+      - "azure/tests/sql/test_reconciliation.py"
+      - "azure/sql/008_dw_reconcile.sql"
+    exit_code: 0
+    log_path: "logs/12/ac1.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_source_sum.py::test_returns_aggregates_only"
+    test_paths:
+      - "azure/tests/test_source_sum.py"
+      - "azure/src/warehouse_tools/source_sum.py"
+    exit_code: 0
+    log_path: "logs/12/ac2.log"
+  ac3:
+    id: ac3
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_sqlglot_lint.py::test_no_float_money"
+    test_paths:
+      - "azure/tests/test_sqlglot_lint.py"
+      - "azure/sql/008_dw_reconcile.sql"
+    exit_code: 0
+    log_path: "logs/12/ac3.log"

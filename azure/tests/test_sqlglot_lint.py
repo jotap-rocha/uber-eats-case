@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import sqlglot
+from sqlglot.tokens import TokenType
 from warehouse_tools.sql_lint import has_errors, lint_numbered_scripts, lint_tsql
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -137,3 +139,33 @@ def test_exec_with_variable_also_warns_about_dynamic_sql() -> None:
 
 def test_exec_of_stored_procedure_is_not_dynamic_sql() -> None:
     assert lint_tsql("EXEC ctl.sp_mark_batch @batch_id = 1;") == []
+
+
+_INEXACT_TYPES = {"FLOAT", "REAL", "DOUBLE", "MONEY", "SMALLMONEY"}
+
+
+def _inexact_types(sql: str) -> list[str]:
+    """Tipos numéricos inexatos usados no script (tokens; comentário e texto não contam)."""
+    return [
+        token.text.upper()
+        for token in sqlglot.tokenize(sql, read="tsql")
+        if token.text.upper() in _INEXACT_TYPES
+        and token.token_type
+        not in {TokenType.STRING, TokenType.NATIONAL_STRING, TokenType.IDENTIFIER}
+    ]
+
+
+def test_no_float_money() -> None:
+    """Task 12 / ac3: valor monetário é `DECIMAL`; nenhum script numerado usa FLOAT, REAL ou MONEY."""
+    scripts = sorted((REPO_ROOT / "azure" / "sql").glob("[0-9][0-9][0-9]_*.sql"))
+    assert scripts, "nenhum script numerado encontrado"
+    for script in scripts:
+        achados = _inexact_types(script.read_text(encoding="utf-8"))
+        assert not achados, f"{script.name} usa tipo inexato: {achados}"
+
+
+def test_float_money_check_catches_float_and_ignores_comments() -> None:
+    assert _inexact_types("CREATE TABLE dw.t (amount FLOAT NOT NULL);") == ["FLOAT"]
+    assert _inexact_types("CREATE TABLE dw.t (a REAL, b MONEY);") == ["REAL", "MONEY"]
+    assert _inexact_types("-- FLOAT no comentario\nSELECT 'FLOAT' AS x; SELECT 1;") == []
+    assert _inexact_types("CREATE TABLE dw.t (amount DECIMAL(12, 2) NOT NULL);") == []
