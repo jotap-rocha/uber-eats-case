@@ -80,11 +80,13 @@ def pg_product(product_id: int, price: str, *, lsn: int = 16790000000) -> dict[s
     )
 
 
-def ora_city(city_id: int, *, updated: str = "2026-11-10T12:39:44.158462") -> dict[str, Any]:
+def ora_city(
+    city_id: int, *, updated: str = "2026-11-10T12:39:44.158462", name: str | None = None
+) -> dict[str, Any]:
     return envelope(
         {
             "CITY_ID": city_id,
-            "NAME": f"CIDADE-SENTINELA-{city_id}",
+            "NAME": name or f"CIDADE-SENTINELA-{city_id}",
             "STATE_CODE": "SP",
             "CREATED_AT": "2026-11-10T12:39:44.158462",
             "UPDATED_AT": updated,
@@ -153,3 +155,26 @@ def count_events(conn: pymssql.Connection, batch: str) -> int:
 
 def count_rejected(conn: pymssql.Connection, batch: str) -> int:
     return int(scalar(conn, "SELECT COUNT(*) FROM stg.rejected WHERE batch_id = %s", batch))
+
+
+def apply_batch(conn: pymssql.Connection, batch: str) -> None:
+    conn.cursor().execute("EXEC dw.sp_apply_batch %s", (batch,))
+
+
+def expect(conn: pymssql.Connection, batch: str, table: str, has_records: bool) -> None:
+    conn.cursor().execute("EXEC ctl.sp_expect_table %s, %s, %s", (batch, table, int(has_records)))
+
+
+def ledger_count(conn: pymssql.Connection, table: str, pk: str | None = None) -> int:
+    if pk is None:
+        return int(
+            scalar(conn, "SELECT COUNT(*) FROM dw.event_ledger WHERE table_name = %s", table)
+        )
+    return int(
+        scalar(
+            conn,
+            "SELECT COUNT(*) FROM dw.event_ledger WHERE table_name = %s AND pk_value = %s",
+            table,
+            pk,
+        )
+    )
