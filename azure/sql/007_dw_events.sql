@@ -8,7 +8,7 @@
 --                            versão anterior da mesma PK (um UPDATED_AT mexido sem mudança de atributo não abre versão).
 --   dw.v_current_state     = a versão mais nova de cada PK (maior cdc_sequence), sem as apagadas.
 --   ctl.batch_expected_table = streams que o orquestrador declarou para o lote (ver "lote completo").
---   ctl.table_hash_exclusion = colunas de controle fora do hash (datas de criação/atualização e `_ab_cdc_*`).
+--   ctl.table_hash_exclusion = colunas de controle fora do hash (datas de criação/atualização, `_ab_cdc_*` e `LAST_LOGIN` de DRIVERS/CUSTOMERS).
 --
 -- Lote completo (dw.sp_load_ledger só aplica lote completo; se não, THROW 50030 e nada é gravado):
 --   1) todo arquivo descoberto do lote está `carregado` ou `aplicado`;
@@ -75,7 +75,9 @@ INSERT INTO ctl.table_hash_exclusion (table_name, column_name)
 SELECT c.table_name, c.column_name
 FROM ctl.table_column AS c
 WHERE (c.column_name COLLATE Latin1_General_100_BIN2 IN ('created_at', 'updated_at', 'CREATED_AT', 'UPDATED_AT')
-       OR c.column_name LIKE '\_ab\_cdc\_%' ESCAPE '\')
+       OR c.column_name LIKE '\_ab\_cdc\_%' ESCAPE '\'
+       OR (c.table_name IN ('oracle-ubereats.DRIVERS', 'oracle-ubereats.CUSTOMERS')
+           AND c.column_name COLLATE Latin1_General_100_BIN2 = 'LAST_LOGIN'))
   AND NOT EXISTS (
       SELECT 1 FROM ctl.table_hash_exclusion AS x
       WHERE x.table_name = c.table_name AND x.column_name = c.column_name

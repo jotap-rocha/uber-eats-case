@@ -189,7 +189,9 @@ INSERT INTO ctl.table_hash_exclusion (table_name, column_name)
 SELECT c.table_name, c.column_name
 FROM ctl.table_column AS c
 WHERE (c.column_name COLLATE Latin1_General_100_BIN2 IN ('created_at', 'updated_at', 'CREATED_AT', 'UPDATED_AT')
-       OR c.column_name LIKE '\_ab\_cdc\_%' ESCAPE '\')
+       OR c.column_name LIKE '\_ab\_cdc\_%' ESCAPE '\'
+       OR (c.table_name IN ('oracle-ubereats.DRIVERS', 'oracle-ubereats.CUSTOMERS')
+           AND c.column_name COLLATE Latin1_General_100_BIN2 = 'LAST_LOGIN'))
   AND NOT EXISTS (
       SELECT 1 FROM ctl.table_hash_exclusion AS x
       WHERE x.table_name = c.table_name AND x.column_name = c.column_name

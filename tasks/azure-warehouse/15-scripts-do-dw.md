@@ -29,7 +29,7 @@ Scripts numerados e idempotentes do `dw`: dimensões SCD2, fatos (via `MERGE`/CT
   - Premissa de que o `refund_component` aponta para o componente do pagamento de mesmo `component_number` (RN-33, componente reembolsado ≤ alocado): conferir com dado real.
   - O modelo é **reconstruído por inteiro** a cada lote (`DELETE` + `INSERT...SELECT`, equivalente a CTAS): simples e reprodutível, mas o custo cresce com o histórico; no Synapse, medir na task 18/21.
   - `dw.sp_close_period` e `dw.sp_fill_dim_date` existem mas **nenhuma procedure os chama**: o fechamento diário e o preenchimento do calendário são passos do orquestrador, a definir antes da task 21.
-  - `LAST_LOGIN` do `DRIVERS`/`CUSTOMERS` entra no hash do ledger (abre evento novo, mas a dimensão só mostra atributos de negócio): decisão de excluir do hash, se o usuário concordar.
+  - `LAST_LOGIN` do `DRIVERS`/`CUSTOMERS` ficou **fora do hash** do ledger (decisão do usuário, 2026-11-24): a coluna segue nos bancos e no gerador, mas um login a mais não abre versão nova. Seed em `007` e `009`; teste `test_hash_last_login.py`, com mutação pega.
   - `MERGE`/CTAS, distribuição, `OPENJSON ... WITH` correlacionado, `LEAD` e o nome do fuso em `sys.time_zone_info` no Dedicated: **pendente com a conta** (ac7, task 18). Se `OPENJSON` não rodar no pool, os scripts 005, 007, 008 e 011 precisam de plano B.
   - O `revisor-codigo` ainda não passou nesta task.
 

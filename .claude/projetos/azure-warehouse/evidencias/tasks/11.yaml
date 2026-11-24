@@ -18,9 +18,10 @@ criteria:
     log_path: "logs/11/ac2.log"
   ac3:
     id: ac3
-    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_scd2_hash.py"
+    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_scd2_hash.py azure/tests/sql/test_hash_last_login.py"
     test_paths:
       - "azure/tests/sql/test_scd2_hash.py"
+      - "azure/tests/sql/test_hash_last_login.py"
       - "azure/sql/007_dw_events.sql"
     exit_code: 0
     log_path: "logs/11/ac3.log"
