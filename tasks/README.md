@@ -28,11 +28,11 @@ task 17.
 | 07 | [Pipeline do ADF no Terraform](azure-warehouse/07-pipeline-adf-terraform.md) | done, ac6 pendente com a conta (2026-11-21) | 03, 04 |
 | 08 | [Medição de volume do histórico](azure-warehouse/08-medicao-de-volume.md) | done (2026-11-21) | 01 |
 | 09 | [Prova local do Airbyte](azure-warehouse/09-prova-local-airbyte.md) | done (ac2 pendente) | 08 |
-| 10 | [Carga da stg (COPY, rejeitadas, limite)](azure-warehouse/10-carga-da-stg.md) | not started | 04, 09 |
+| 10 | [Carga da stg (COPY, rejeitadas, limite)](azure-warehouse/10-carga-da-stg.md) | done (ac6 pendente com a conta) | 04, 09 |
 | 11 | [Contrato CDC e deduplicação](azure-warehouse/11-contrato-cdc-e-dedup.md) | not started | 10 |
 | 12 | [Reconciliação monetária](azure-warehouse/12-reconciliacao-monetaria.md) | not started | 10 |
 | 13 | [Acompanhar esteira github-cd (stub)](azure-warehouse/13-esteira-github-cd-stub.md) | not started | externo (`github-cd`) |
-| 14 | [Modelagem do dw (etapa B)](azure-warehouse/14-modelagem-do-dw.md) | not started | 08, 09 |
+| 14 | [Modelagem do dw (etapa B)](azure-warehouse/14-modelagem-do-dw.md) | done | 08, 09 |
 | 15 | [Scripts do dw e testes da RN-33](azure-warehouse/15-scripts-do-dw.md) | not started | 11, 14 |
 | 16 | [Matriz do veredito preenchida](azure-warehouse/16-matriz-do-veredito.md) | not started | 12, 15 |
 | 17 | [Gate de abertura da conta Azure](azure-warehouse/17-gate-de-abertura-da-conta.md) | not started | 07, 09, 13, 16 |
