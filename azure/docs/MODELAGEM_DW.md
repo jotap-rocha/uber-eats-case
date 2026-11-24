@@ -13,10 +13,13 @@ existe e **por quê**. Entrada do `dw`: sempre o contrato canônico da `stg` (`c
 |---|---|---|---|---|
 | `dim_date` | gerada | estática | `date_key` (AAAAMMDD, dia de Brasília) | o D-1 é calculado aqui, não na `stg` |
 | `dim_city` | Postgres `cities` | SCD1 | `city_id` | pequena e sem exclusão (ADR 017 e task 06) |
-| `dim_restaurant` | Postgres `restaurants` | **SCD2** | `restaurant_id` | CDC: uma versão por alteração |
+| `dim_restaurant` | Postgres `restaurants` | **SCD2** | `restaurant_id` | CDC: um evento por alteração; a versão só abre se o hash dos atributos mudou |
 | `dim_product` | Postgres `products` | **SCD2** | `product_id` | preço e nome mudam; o pedido guarda o dele (RN-32) |
 | `dim_driver` | Oracle `DRIVERS` | **SCD2 por sync** | `driver_id` | ver a granularidade na seção 4 |
-| `dim_customer` | Oracle `CUSTOMERS` | **SCD2 por sync** | `customer_id` | idem |
+| `dim_customer` | Oracle `CUSTOMERS` | **SCD2 por sync** | `customer_id` | idem; o contrato da `stg` ainda não tem `CUSTOMERS` semeado (task 15) |
+
+Implementação (task 15): `azure/sql/010_dw_model.sql` a `013_ctl_run_batch.sql`. Chaves substitutas: `ROW_NUMBER` sobre a
+chave natural e o início da vigência (deterministas, não `IDENTITY`); `dw.period_close` guarda as versões do fechamento.
 
 Colunas de toda SCD2: `<dim>_key` (substituta, `BIGINT`), chave natural, atributos de negócio, `valid_from` e
 `valid_to` (UTC), `is_current`, `attr_hash` (hash dos atributos de negócio, sem as colunas de controle). Uma versão

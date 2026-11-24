@@ -41,7 +41,12 @@ qualquer arquivo). O caminho real do Airbyte na landing é definido na prova loc
 
 ## Contrato para as próximas tasks
 
-- `ctl.sp_run_batch @batch_id` (tasks 10, 11 e 15): orquestra `stg` -> `dw` -> `ctl`. Ainda não existe.
+- `ctl.sp_run_batch @batch_id` (`azure/sql/013_ctl_run_batch.sql`, task 15): para cada arquivo pendente do lote faz
+  `stg.sp_copy_file` + `stg.sp_load_file`, depois `dw.sp_reconcile_batch` (soma monetária x origem congelada),
+  `dw.sp_load_ledger` (só lote completo), `dw.sp_build_model` (chave órfã falha) e `ctl.sp_mark_applied`. Lê
+  `landing_base_url` de `ctl.config` (gravar no provisionamento). Antes dela, o orquestrador precisa registrar a soma da
+  origem congelada (`ctl.sp_register_source_sum`, valor de `warehouse_tools.source_sum`) e os streams do lote
+  (`ctl.sp_expect_table`); sem soma registrada para uma tabela monetária, a carga falha.
 - Usuário do ADF no pool: `azure/sql/provisioning/adf_user.sql.template` (`GRANT EXECUTE ON SCHEMA::ctl`). Se o `COPY INTO`
   exigir `ADMINISTER DATABASE BULK OPERATIONS` do chamador, a solução provável é `WITH EXECUTE AS OWNER` nas procedures
   (e o teste do script do usuário, que hoje proíbe `CONTROL`/`ALTER`, deve ser revisto junto).

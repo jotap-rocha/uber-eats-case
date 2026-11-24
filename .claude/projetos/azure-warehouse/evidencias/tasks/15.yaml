@@ -1,0 +1,50 @@
+task_id: "15"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_rn33_invariants.py"
+    test_paths:
+      - "azure/tests/sql/test_rn33_invariants.py"
+      - "azure/sql/012_dw_views.sql"
+    exit_code: 0
+    log_path: "logs/15/ac1.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_scd2_order_value.py"
+    test_paths:
+      - "azure/tests/sql/test_scd2_order_value.py"
+      - "azure/sql/011_dw_build.sql"
+    exit_code: 0
+    log_path: "logs/15/ac2.log"
+  ac3:
+    id: ac3
+    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_orphan_keys.py"
+    test_paths:
+      - "azure/tests/sql/test_orphan_keys.py"
+      - "azure/sql/011_dw_build.sql"
+    exit_code: 0
+    log_path: "logs/15/ac3.log"
+  ac4:
+    id: ac4
+    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_reproducible_period.py"
+    test_paths:
+      - "azure/tests/sql/test_reproducible_period.py"
+      - "azure/sql/012_dw_views.sql"
+    exit_code: 0
+    log_path: "logs/15/ac4.log"
+  ac5:
+    id: ac5
+    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_timezone_boundary.py"
+    test_paths:
+      - "azure/tests/sql/test_timezone_boundary.py"
+      - "azure/sql/011_dw_build.sql"
+    exit_code: 0
+    log_path: "logs/15/ac5.log"
+  ac6:
+    id: ac6
+    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_statements_match.py"
+    test_paths:
+      - "azure/tests/sql/test_statements_match.py"
+      - "azure/sql/012_dw_views.sql"
+    exit_code: 0
+    log_path: "logs/15/ac6.log"
