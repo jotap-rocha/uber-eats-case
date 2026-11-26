@@ -4,7 +4,7 @@ Arquivos em [tasks/azure-warehouse/](../../../tasks/azure-warehouse/). Ordem de 
 Criadas em 2026-11-20 pelo `/to-tasks` a partir do [PRD](02-prd.md) e do [harness](03-harness.md). Dashboard:
 [tasks/README.md](../../../tasks/README.md).
 
-**Progresso:** 01 a 12 e 14 a 16 feitas (02 a 05, 07, 10 e 12 com um critério pendente com a conta; 09 com o ac2 pendente da ingestão de produção). Próximas: 13 (esteira stub) e 17 (gate de abertura da conta).
+**Progresso:** 01 a 12 e 14 a 16 feitas (02 a 05, 07, 10 e 12 com um critério pendente com a conta; 09 com o ac2 pendente da ingestão de produção). Próxima: 17 (gate de abertura da conta); a 13 (esteira) ficou para depois da conta (ADR 020).
 
 Regra: o que depende da conta Azure é **pendente com a conta**, nunca verde. A conta só abre depois da task 17.
 
@@ -51,7 +51,7 @@ Regra: o que depende da conta Azure é **pendente com a conta**, nunca verde. A 
   (12), porque define o contrato real da `stg`. A modelagem do `dw` (14) não depende da saída do Airbyte, só da
   granularidade do SCD2 do Oracle.
 - **O histórico de 1 ano já existe** (`regeracao-f5`, tasks 1 a 16), então 08 e 09 não esperam geração.
-- **Task 13 é acompanhamento** da esteira `github-cd`, não construção.
+- **Task 13 é acompanhamento** da esteira `github-cd`, não construção; adiada para depois da conta (ADR 020).
 - **Gate pesado (container SQL Server local) nas tasks 04, 10, 11, 12, 15 e 16:** as 15 e 16 estendem a opção C
   (cinco peças de lógica) aos testes de negócio do `dw` sobre fixtures. Ver `03-harness.md`.
 - Pendência cruzada: [PENDENCIA-REGERACAO.md](PENDENCIA-REGERACAO.md).

@@ -1,7 +1,7 @@
 # Acompanhar esteira github-cd (stub)
 
-**Status:** not started  
-**Blocked by:** none (depende do projeto externo `github-cd`)
+**Status:** deferred (depois da conta; [ADR 020](../../docs/adr/020-esteira-de-cd-depois-da-conta-azure.md), 2026-11-26)  
+**Blocked by:** conta Azure aberta e teste do Synapse (task 18); projeto externo `github-cd`
 
 ## What to build
 
@@ -15,4 +15,4 @@ Acompanhamento da dependência externa: a esteira `github-cd` (projeto futuro) p
 
 ## Notes
 
-Depende do projeto `github-cd` (agente `cicd-engineer` e skills `github-*`), fora deste projeto. Bloqueia a task 17.
+Depende do projeto `github-cd` (agente `cicd-engineer` e skills `github-*`), fora deste projeto. **Não bloqueia mais a task 17**: o usuário decidiu em 2026-11-26 que a esteira só existe depois da conta, com o ambiente dsv criado e testado (ADR 020). No período da free account, o dsv sobe pelo plano B (ADR 016, item 6) e não há prd. Esta task fica adiada e é retomada depois da task 18; o estado de hoje (github-cd inexistente) está no `STATUS.md`.

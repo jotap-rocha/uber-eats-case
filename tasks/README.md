@@ -31,11 +31,11 @@ task 17.
 | 10 | [Carga da stg (COPY, rejeitadas, limite)](azure-warehouse/10-carga-da-stg.md) | done (ac6 pendente com a conta) | 04, 09 |
 | 11 | [Contrato CDC e deduplicação](azure-warehouse/11-contrato-cdc-e-dedup.md) | done | 10 |
 | 12 | [Reconciliação monetária](azure-warehouse/12-reconciliacao-monetaria.md) | done (ac4 pendente com a conta) | 10 |
-| 13 | [Acompanhar esteira github-cd (stub)](azure-warehouse/13-esteira-github-cd-stub.md) | not started | externo (`github-cd`) |
+| 13 | [Acompanhar esteira github-cd (stub)](azure-warehouse/13-esteira-github-cd-stub.md) | deferred (depois da conta, ADR 020) | conta + 18; externo (`github-cd`) |
 | 14 | [Modelagem do dw (etapa B)](azure-warehouse/14-modelagem-do-dw.md) | done | 08, 09 |
 | 15 | [Scripts do dw e testes da RN-33](azure-warehouse/15-scripts-do-dw.md) | done (ac7 pendente com a conta) | 11, 14 |
 | 16 | [Matriz do veredito preenchida](azure-warehouse/16-matriz-do-veredito.md) | done (ac4 pendente com a conta) | 12, 15 |
-| 17 | [Gate de abertura da conta Azure](azure-warehouse/17-gate-de-abertura-da-conta.md) | not started | 07, 09, 13, 16 |
+| 17 | [Gate de abertura da conta Azure](azure-warehouse/17-gate-de-abertura-da-conta.md) | not started | 07, 09, 16 |
 | 18 | [Teste do Synapse (D19)](azure-warehouse/18-teste-do-synapse.md) | not started | 17 |
 | 19 | [Apply de base e warehouse](azure-warehouse/19-apply-base-e-warehouse.md) | not started | 18 |
 | 20 | [SAS e sync do Airbyte para a landing](azure-warehouse/20-sas-e-sync-airbyte.md) | not started | 19 |

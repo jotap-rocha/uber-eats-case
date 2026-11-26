@@ -41,7 +41,8 @@ Também pesou um relato de free account que só conseguiu criar o pool dedicado 
    cota; se negado ou mais de 3 dias, decide na hora entre converter para pagamento conforme o uso ou Azure SQL Database
    serverless.
 5. **A conta Azure só abre quando o código das três arquiteturas da Azure estiver pronto e validado sem conta**
-   (Terraform `validate`, scripts SQL, esteira com stub, prova local do Airbyte, modelagem do `dw`). Os 30 dias ficam
+   (Terraform `validate`, scripts SQL, prova local do Airbyte, modelagem do `dw`; a esteira com stub saiu do gate pela
+   [ADR 020](020-esteira-de-cd-depois-da-conta-azure.md)). Os 30 dias ficam
    para `apply`, carga e conferência.
 6. **Reserva de 25% do crédito intocada.** O teto de planejamento do Warehouse é US$ 20; os de Lakehouse e Kappa saem do
    que sobrar.

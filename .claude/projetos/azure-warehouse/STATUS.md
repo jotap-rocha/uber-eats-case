@@ -6,7 +6,7 @@ Synapse Dedicated, com ingestão pelo Airbyte até o ADLS. Um dos 9 projetos `{c
 **Slug:** azure-warehouse (era `azure-fase1`; renomeado em 2026-11-12)  
 **Iniciado em:** 2026-11-11  
 **Tipo:** pipeline cloud (Synapse Dedicated SQL Pool + ADLS; Airbyte local)  
-**Fase atual:** 5 (build) em andamento. Tasks 01 a 12 e 14 a 16 feitas (02 a 05, 07, 10 e 12 com um critério pendente com a conta; 09 com o ac2 pendente da ingestão de produção). Próximas: 13 e 17
+**Fase atual:** 5 (build) em andamento. Tasks 01 a 12 e 14 a 16 feitas (02 a 05, 07, 10 e 12 com um critério pendente com a conta; 09 com o ac2 pendente da ingestão de produção). Próxima: 17 (a 13 ficou para depois da conta, ADR 020)
 
 ## SI assessment
 
@@ -24,6 +24,19 @@ o agente nunca escreve em PRD. Credenciais Azure só fora do git. Detalhes nos i
   [planejamento](../../../azure/docs/PLANEJAMENTO_CONTA_AZURE.md) e com o usuário acompanhando.
 - Todo `apply` de recurso pago: `plan` + estimativa por hora e por dia, e esperar o "ok".
 - Recurso contínuo nasce com budget alert. Fim de sessão: listar o que roda e perguntar se pausa ou destrói.
+
+## Esteira `github-cd` (task 13, acompanhamento)
+
+Decisão do usuário (2026-11-26, [ADR 020](../../../docs/adr/020-esteira-de-cd-depois-da-conta-azure.md)): a esteira só existe depois da conta, com o ambiente criado e testado; **não bloqueia** a task 17. Estado em 2026-11-26: **inexistente.** Não há projeto `github-cd` em `.claude/projetos/`, nem o agente `cicd-engineer`, nem
+as skills `github-*`, nem workflow em `.github/workflows/`. Os testes T1 a T8 da ADR 016 não foram escritos.
+
+- **Stub validado ≠ deploy real validado.** Quando o `github-cd` existir, T1 a T8 verdes com stub provam só o desenho da
+  promoção (gatilhos, aprovação, OIDC, `paths:`); não provam um `apply` real no Azure. O deploy real só é validado com a conta,
+  em dsv, na task 18 em diante. Os dois estados são registrados em separado aqui.
+- **Plano B só no dsv** ([ADR 016](../../../docs/adr/016-promocao-dsv-prd-por-tag-e-aprovacao.md), item 6): se a esteira não
+  estiver pronta ou falhar durante a free account, `apply` local com `plan`, estimativa por hora e dia e "ok" do usuário,
+  registrado como exceção. O prd **nunca** sai por esse caminho: só pela esteira, por tag, com aprovação.
+- **Efeito na task 17:** nenhum. A conta abre com o plano B no dsv e sem prd; a esteira vira fase própria depois da task 18.
 
 ## Pendência cruzada: voltar à regeração
 

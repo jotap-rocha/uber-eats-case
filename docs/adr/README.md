@@ -28,3 +28,4 @@ revista não é editada — ganha uma ADR nova que a substitui.
 | [017](017-delete-no-oracle-aceito-como-risco.md) | DELETE no Oracle não é capturado: risco aceito | Aceita | 2026-11-23 |
 | [018](018-fechamento-diario-e-reabertura-de-periodo.md) | Fechamento diário e reabertura de período no `dw` | Aceita | 2026-11-23 |
 | [019](019-heartbeat-do-airbyte-no-postgres.md) | Heartbeat do Airbyte no Postgres (escrita num banco tratado como produção) | Aceita | 2026-11-23 |
+| [020](020-esteira-de-cd-depois-da-conta-azure.md) | Esteira de CD depois da conta Azure | Aceita (revisa 015 e 016) | 2026-11-26 |

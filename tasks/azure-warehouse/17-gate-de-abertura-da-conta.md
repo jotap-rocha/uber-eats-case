@@ -1,7 +1,7 @@
 # Gate de abertura da conta Azure
 
 **Status:** not started  
-**Blocked by:** tasks/azure-warehouse/07-pipeline-adf-terraform.md, tasks/azure-warehouse/09-prova-local-airbyte.md, tasks/azure-warehouse/13-esteira-github-cd-stub.md, tasks/azure-warehouse/16-matriz-do-veredito.md
+**Blocked by:** tasks/azure-warehouse/07-pipeline-adf-terraform.md, tasks/azure-warehouse/09-prova-local-airbyte.md, tasks/azure-warehouse/16-matriz-do-veredito.md
 
 ## What to build
 
@@ -16,4 +16,4 @@ Checklist de pré-requisitos verificável antes do cadastro (US 2), tabela de or
 
 ## Notes
 
-Nada de `terraform apply` nem cadastro antes deste gate. Lembrar: os 30 dias começam no cadastro.
+A esteira `github-cd` não é pré-requisito (ADR 020): no dsv vale o plano B. Nada de `terraform apply` nem cadastro antes deste gate. Lembrar: os 30 dias começam no cadastro.
