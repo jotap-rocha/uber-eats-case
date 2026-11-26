@@ -1,0 +1,26 @@
+task_id: "16"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_matrix_complete.py::test_no_placeholders"
+    test_paths:
+      - "azure/tests/test_matrix_complete.py"
+      - "azure/docs/MATRIZ_VEREDITO_FINANCEIRO.md"
+    exit_code: 0
+    log_path: "logs/16/ac1.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_matrix_complete.py::test_evidence_present_and_clean"
+    test_paths:
+      - "azure/tests/test_matrix_complete.py"
+      - ".claude/projetos/azure-warehouse/evidencias/tasks/16/matriz.json"
+    exit_code: 0
+    log_path: "logs/16/ac2.log"
+  ac5:
+    id: ac5
+    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_matrix_run.py"
+    test_paths:
+      - "azure/tests/sql/test_matrix_run.py"
+      - "azure/matrix/queries.sql"
+    exit_code: 0
+    log_path: "logs/16/ac5.log"

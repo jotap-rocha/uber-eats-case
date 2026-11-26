@@ -4,7 +4,7 @@ Arquivos em [tasks/azure-warehouse/](../../../tasks/azure-warehouse/). Ordem de 
 Criadas em 2026-11-20 pelo `/to-tasks` a partir do [PRD](02-prd.md) e do [harness](03-harness.md). Dashboard:
 [tasks/README.md](../../../tasks/README.md).
 
-**Progresso:** 01 a 12, 14 e 15 feitas (02 a 05, 07, 10 e 12 com um critério pendente com a conta; 09 com o ac2 pendente da ingestão de produção). Próxima: 16 (matriz do veredito).
+**Progresso:** 01 a 12 e 14 a 16 feitas (02 a 05, 07, 10 e 12 com um critério pendente com a conta; 09 com o ac2 pendente da ingestão de produção). Próximas: 13 (esteira stub) e 17 (gate de abertura da conta).
 
 Regra: o que depende da conta Azure é **pendente com a conta**, nunca verde. A conta só abre depois da task 17.
 
