@@ -1,0 +1,19 @@
+task_id: "17"
+criteria:
+  ac1a:
+    id: ac1a
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_account_gate.py::test_checklist_is_verifiable azure/tests/test_account_gate.py::test_account_is_not_opened_by_the_checklist"
+    test_paths:
+      - "azure/tests/test_account_gate.py"
+      - "azure/gate/checklist.yaml"
+    exit_code: 0
+    log_path: "logs/17/ac1a.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_account_gate.py::test_budget_table azure/tests/test_account_gate.py::test_reserve_is_untouched azure/tests/test_account_gate.py::test_budget_doc_matches_the_data"
+    test_paths:
+      - "azure/tests/test_account_gate.py"
+      - "azure/gate/orcamento.yaml"
+      - "azure/docs/GATE_DE_ABERTURA_DA_CONTA.md"
+    exit_code: 0
+    log_path: "logs/17/ac2.log"

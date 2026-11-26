@@ -6,7 +6,7 @@ Synapse Dedicated, com ingestão pelo Airbyte até o ADLS. Um dos 9 projetos `{c
 **Slug:** azure-warehouse (era `azure-fase1`; renomeado em 2026-11-12)  
 **Iniciado em:** 2026-11-11  
 **Tipo:** pipeline cloud (Synapse Dedicated SQL Pool + ADLS; Airbyte local)  
-**Fase atual:** 5 (build) em andamento. Tasks 01 a 12 e 14 a 16 feitas (02 a 05, 07, 10 e 12 com um critério pendente com a conta; 09 com o ac2 pendente da ingestão de produção). Próxima: 17 (a 13 ficou para depois da conta, ADR 020)
+**Fase atual:** 5 (build) em andamento. Tasks 01 a 12 e 14 a 16 feitas (02 a 05, 07, 10 e 12 com um critério pendente com a conta; 09 com o ac2 pendente da ingestão de produção). A 17 está montada e **pausada** (a 13 ficou para depois da conta, ADR 020). **Projeto pausado até azure-lakehouse e azure-kappa ficarem prontos sem conta**
 
 ## SI assessment
 

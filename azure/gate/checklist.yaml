@@ -1,0 +1,71 @@
+# Checklist do gate de abertura da conta Azure (task 17). Fonte: seção 3 de azure/docs/PLANEJAMENTO_CONTA_AZURE.md
+# e ADR 015 (as três arquiteturas prontas sem conta) e ADR 020 (esteira de CD fica para depois da conta).
+# `checked: true` exige `evidence` (caminho que existe no repositório) ou `decided_at` (decisão do usuário, com data).
+# Quem marca: o usuário para `decisao_usuario` e `conta`; o agente para `codigo_sem_conta` e `outros_projetos`,
+# com evidência. Nada aqui abre a conta: a abertura é decisão do usuário (ac4).
+version: 1
+items:
+  - id: regiao
+    kind: decisao_usuario
+    text: "Região do Synapse e do ADLS decidida (recomendada: eastus2; cota do Synapse conferida no portal)"
+    checked: false
+  - id: teto_e_alertas
+    kind: decisao_usuario
+    text: "Teto de gasto em R$ e alertas (sugestão: 50%, 80% e 100%) confirmados"
+    checked: false
+  - id: tipo_de_conta
+    kind: decisao_usuario
+    text: "Tipo de conta (free account ou pay-as-you-go com budget) e valor do crédito no Brasil conferidos no cadastro"
+    checked: false
+  - id: cartao_e_telefone
+    kind: decisao_usuario
+    text: "Cartão de crédito e telefone para verificação à mão (uma conta com crédito por pessoa)"
+    checked: false
+  - id: ferramentas_locais
+    kind: conta
+    text: "Azure CLI, Terraform e sqlcmd instalados com versão registrada; az login com MFA na conta nova"
+    checked: false
+  - id: resource_providers
+    kind: conta
+    text: "Resource providers registrados (Microsoft.Synapse, Microsoft.Storage, Microsoft.DataFactory)"
+    checked: false
+  - id: service_principal
+    kind: conta
+    text: "Service principal de deploy com papel mínimo no resource group; segredo fora do git"
+    checked: false
+  - id: estado_remoto
+    kind: conta
+    text: "Estado remoto do Terraform (backend azurerm com lock) em storage account separado"
+    checked: false
+  - id: budget_primeiro
+    kind: conta
+    text: "Budget alert criado primeiro pelo Terraform, antes de qualquer recurso pago"
+    checked: false
+  - id: nomes_e_tags
+    kind: codigo_sem_conta
+    text: "Padrão de nomes e tags (projeto=uber-eats, fase, ambiente=dsv) definido no Terraform"
+    checked: true
+    evidence: azure/tests/test_infra_hygiene.py
+  - id: landing_sem_vpn
+    kind: codigo_sem_conta
+    text: "Airbyte local grava no ADLS por saída de internet, sem VPN nem porta aberta (prova local do Airbyte)"
+    checked: true
+    evidence: .claude/projetos/azure-warehouse/evidencias/tasks/09.yaml
+  - id: warehouse_terraform_e_adf
+    kind: codigo_sem_conta
+    text: "Terraform do Warehouse e pipeline do ADF validados sem conta (fmt, validate, terraform test)"
+    checked: true
+    evidence: .claude/projetos/azure-warehouse/evidencias/tasks/07.yaml
+  - id: warehouse_dw_e_matriz
+    kind: codigo_sem_conta
+    text: "Modelo do dw, scripts SQL e matriz do veredito executados localmente com tolerância 0"
+    checked: true
+    evidence: .claude/projetos/azure-warehouse/evidencias/tasks/16.yaml
+  - id: azure_lakehouse_pronto
+    kind: outros_projetos
+    text: "azure-lakehouse pronto e validado sem conta (ADR 015, item 5)"
+    checked: false
+  - id: azure_kappa_pronto
+    kind: outros_projetos
+    text: "azure-kappa pronto e validado sem conta (ADR 015, item 5)"
+    checked: false

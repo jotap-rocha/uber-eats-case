@@ -4,7 +4,7 @@ Arquivos em [tasks/azure-warehouse/](../../../tasks/azure-warehouse/). Ordem de 
 Criadas em 2026-11-20 pelo `/to-tasks` a partir do [PRD](02-prd.md) e do [harness](03-harness.md). Dashboard:
 [tasks/README.md](../../../tasks/README.md).
 
-**Progresso:** 01 a 12 e 14 a 16 feitas (02 a 05, 07, 10 e 12 com um critério pendente com a conta; 09 com o ac2 pendente da ingestão de produção). Próxima: 17 (gate de abertura da conta); a 13 (esteira) ficou para depois da conta (ADR 020).
+**Progresso:** 01 a 12 e 14 a 16 feitas (02 a 05, 07, 10 e 12 com um critério pendente com a conta; 09 com o ac2 pendente da ingestão de produção). A 17 (gate) está montada e **pausada** até as três arquiteturas ficarem prontas; a 13 (esteira) ficou para depois da conta (ADR 020).
 
 Regra: o que depende da conta Azure é **pendente com a conta**, nunca verde. A conta só abre depois da task 17.
 

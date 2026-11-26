@@ -35,7 +35,7 @@ task 17.
 | 14 | [Modelagem do dw (etapa B)](azure-warehouse/14-modelagem-do-dw.md) | done | 08, 09 |
 | 15 | [Scripts do dw e testes da RN-33](azure-warehouse/15-scripts-do-dw.md) | done (ac7 pendente com a conta) | 11, 14 |
 | 16 | [Matriz do veredito preenchida](azure-warehouse/16-matriz-do-veredito.md) | done (ac4 pendente com a conta) | 12, 15 |
-| 17 | [Gate de abertura da conta Azure](azure-warehouse/17-gate-de-abertura-da-conta.md) | not started | 07, 09, 16 |
+| 17 | [Gate de abertura da conta Azure](azure-warehouse/17-gate-de-abertura-da-conta.md) | parcial, pausada (ac2 pronto; resto aguarda Lakehouse, Kappa e o usuário) | 07, 09, 16 |
 | 18 | [Teste do Synapse (D19)](azure-warehouse/18-teste-do-synapse.md) | not started | 17 |
 | 19 | [Apply de base e warehouse](azure-warehouse/19-apply-base-e-warehouse.md) | not started | 18 |
 | 20 | [SAS e sync do Airbyte para a landing](azure-warehouse/20-sas-e-sync-airbyte.md) | not started | 19 |
