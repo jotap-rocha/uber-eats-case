@@ -232,6 +232,7 @@ IF OBJECT_ID('dw.fact_driver_payout', 'U') IS NULL
 CREATE TABLE dw.fact_driver_payout
 (
     delivery_id         BIGINT         NOT NULL,
+    order_id            BIGINT         NULL,
     driver_id           BIGINT         NOT NULL,
     driver_key          BIGINT         NULL,
     delivery_fee_amount DECIMAL(12, 2) NOT NULL,

@@ -31,6 +31,10 @@ def _montar(conn: pymssql.Connection) -> None:
 def test_item_do_pedido_antigo_guarda_nome_e_preco_da_compra(ctl_conn: pymssql.Connection) -> None:
     _montar(ctl_conn)
 
+    # a mudança do produto realmente entrou (senão o teste passaria sem provar nada)
+    atual = scalar(ctl_conn, "SELECT price FROM dw.dim_product WHERE is_current = 1")
+    assert atual == Decimal("12.00")
+
     itens = rows(
         ctl_conn,
         "SELECT line_number, product_name, unit_price, quantity, total_amount FROM dw.fact_order_item "

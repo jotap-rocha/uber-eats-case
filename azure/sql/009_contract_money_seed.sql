@@ -185,6 +185,8 @@ WHERE NOT EXISTS (
 GO
 
 -- Colunas de controle fora do hash dos atributos de negócio (mesma regra da 007).
+-- O attr_hash é gravado no ledger na carga: mudar esta exclusão depois não recalcula as linhas antigas (só vale para ledger
+-- vazio; senão, reprocessar o ledger).
 INSERT INTO ctl.table_hash_exclusion (table_name, column_name)
 SELECT c.table_name, c.column_name
 FROM ctl.table_column AS c

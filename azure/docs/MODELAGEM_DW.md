@@ -21,6 +21,24 @@ existe e **por quê**. Entrada do `dw`: sempre o contrato canônico da `stg` (`c
 Implementação (task 15): `azure/sql/010_dw_model.sql` a `013_ctl_run_batch.sql`. Chaves substitutas: `ROW_NUMBER` sobre a
 chave natural e o início da vigência (deterministas, não `IDENTITY`); `dw.period_close` guarda as versões do fechamento.
 
+Limites declarados da implementação:
+
+- **Chave substituta instável entre reconstruções.** O `ROW_NUMBER` renumera quando entra uma versão ou um id novo; dimensões e
+  fatos saem juntos do mesmo modelo, então dentro dele tudo fecha. Consumidor externo (Power BI, extrato salvo) deve unir pela
+  chave natural + vigência e não guardar a `*_key`.
+- **A vigência do fato é a do próprio evento.** `fact_order`, `fact_restaurant_order` e `fact_order_item` usam o `placed_at` do
+  pedido; repasses e gorjeta usam o `due_at`/`paid_at` deles. Um restaurante alterado entre o pedido e o repasse pode ter
+  `restaurant_key` diferente nos dois fatos.
+- **Reconstrução atômica.** `dw.sp_build_model` roda numa transação: chave órfã (`THROW 50040`, com a lista fato.chave=n) ou
+  data ilegível desfazem o `DELETE` + `INSERT` e o dw fica como estava.
+- **O repasse do motorista guarda o `order_id`** (vem de `deliveries`): sem ele não há margem por pedido e cidade (RN-29). Repasse
+  sem a entrega vira órfão.
+- **Fuso.** A hora ambígua do horário de verão (até 2019) não é tratada; os dados cobrem 1 ano recente.
+- **`dim_date`** só é populada por `dw.sp_fill_dim_date`, que ainda não tem chamador (orquestrador, antes da task 21); os fatos
+  não dependem dela.
+- **Exclusão do hash (`ctl.table_hash_exclusion`) só vale para ledger vazio:** o `attr_hash` é gravado na carga; mudar a
+  exclusão depois não recalcula as linhas antigas (reprocessar o ledger).
+
 Colunas de toda SCD2: `<dim>_key` (substituta, `BIGINT`), chave natural, atributos de negócio, `valid_from` e
 `valid_to` (UTC), `is_current`, `attr_hash` (hash dos atributos de negócio, sem as colunas de controle). Uma versão
 nova só abre se `attr_hash` mudou (um `UPDATED_AT` mexido sem mudança de atributo não abre versão).

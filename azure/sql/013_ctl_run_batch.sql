@@ -12,6 +12,9 @@
 -- Concorrência 1 (ADF, US 53): uma execução por vez. O COPY INTO só roda no Synapse (task 18); no SQL Server local o teste
 -- pré-carrega os arquivos (estado `carregado`) e a cadeia segue dali.
 -- Erros (THROW): 50050 landing_base_url ausente.
+-- Falha em sp_copy_file/sp_load_file não grava `falhou` aqui: o arquivo fica no estado anterior (`descoberto`/`carregando`),
+-- que a execução seguinte trata como pendente; conferir no teste do Synapse (task 18) se o sp_copy_file já grava `falhou`.
+-- A confirmar no teste do Synapse (D19): SELECT ... INTO #pending e WHILE sobre tabela temporária no Dedicated.
 
 IF OBJECT_ID('ctl.sp_run_batch', 'P') IS NOT NULL DROP PROCEDURE ctl.sp_run_batch;
 GO

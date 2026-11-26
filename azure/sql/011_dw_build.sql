@@ -10,10 +10,22 @@
 -- evento (placed_at, paid_at...), não para a corrente: o valor de um pedido antigo não muda (RN-32).
 -- Tempo: os `timestamp` do Postgres e do Oracle chegam sem fuso e são hora de Brasília (premissa da task 10); viram UTC com
 -- AT TIME ZONE 'E. South America Standard Time' e o `date_key` é o dia de Brasília de volta, também com AT TIME ZONE.
--- Chave órfã (fato sem dimensão vigente, ou sem o pedido-pai) faz THROW 50040 no fim: erro não vira dado aceito.
+-- Chave órfã (fato sem dimensão vigente, ou sem o pedido-pai) faz THROW 50040 com a lista (fato.chave=n) no fim, e a
+-- procedure inteira roda numa transação: o THROW desfaz o DELETE + INSERT e o dw fica como estava antes do lote (nunca
+-- publicado pela metade, nem vazio entre o DELETE e o INSERT). Data ilegível num fato com `date_key NOT NULL` falha na
+-- inserção (erro alto, também desfeito); nas colunas que aceitam NULL o v_orphan_keys cobre o pai ausente.
+-- O repasse do motorista guarda o order_id (vem de `deliveries`): sem ele não há margem por pedido/cidade (RN-29); repasse
+-- cuja entrega não chegou é órfão.
+-- Chave substituta: ROW_NUMBER renumera quando entra versão ou id novo; só vale dentro do mesmo modelo reconstruído
+-- (fatos e dimensões saem juntos). Consumidor externo deve unir pela chave natural + vigência, não guardar a chave.
+-- Vigência: o fato de pedido usa o placed_at do pedido; os repasses e a gorjeta usam o due_at/paid_at do próprio evento,
+-- então um restaurante alterado entre o pedido e o repasse pode ter restaurant_key diferente nos dois fatos (decisão).
+-- Fuso: a hora ambígua do horário de verão (até 2019) não é tratada; os dados são de 1 ano recente (limite registrado).
 --
 -- A confirmar no teste do Synapse (D19): OPENJSON ... WITH correlacionado, LEAD, AT TIME ZONE encadeado, DELETE sem WHERE
--- (TRUNCATE no Dedicated), INSERT...SELECT com ROW_NUMBER.
+-- (TRUNCATE no Dedicated), INSERT...SELECT com ROW_NUMBER, CROSS APPLY (SELECT ...) com AT TIME ZONE dentro da subconsulta,
+-- BEGIN TRY/CATCH com BEGIN TRANSACTION sem XACT_ABORT, STRING_AGG sobre a view de órfãs, e o WHILE linha a linha do
+-- dw.sp_fill_dim_date (lento no Dedicated).
 
 IF OBJECT_ID('dw.v_orphan_keys', 'V') IS NOT NULL DROP VIEW dw.v_orphan_keys;
 GO
@@ -31,6 +43,7 @@ FROM (
     UNION ALL SELECT 'fact_refund_component', 'payment_id (reembolso-pai)', COUNT(*) FROM dw.fact_refund_component WHERE payment_id IS NULL
     UNION ALL SELECT 'fact_restaurant_payout', 'restaurant_key', COUNT(*) FROM dw.fact_restaurant_payout WHERE restaurant_key IS NULL
     UNION ALL SELECT 'fact_driver_payout', 'driver_key', COUNT(*) FROM dw.fact_driver_payout WHERE driver_key IS NULL
+    UNION ALL SELECT 'fact_driver_payout', 'order_id (entrega)', COUNT(*) FROM dw.fact_driver_payout WHERE order_id IS NULL
     UNION ALL SELECT 'fact_tip', 'driver_key', COUNT(*) FROM dw.fact_tip WHERE driver_key IS NULL
 ) AS t
 WHERE t.n > 0;
@@ -60,6 +73,9 @@ GO
 CREATE PROCEDURE dw.sp_build_model
 AS
 BEGIN
+    DECLARE @orphans NVARCHAR(1500);
+    BEGIN TRY
+    BEGIN TRANSACTION;
     -- ===== Dimensões =====
     DELETE FROM dw.dim_city;
     INSERT INTO dw.dim_city (city_id, name, state_code)
@@ -270,8 +286,9 @@ BEGIN
 
     DELETE FROM dw.fact_driver_payout;
     INSERT INTO dw.fact_driver_payout
-        (delivery_id, driver_id, driver_key, delivery_fee_amount, driver_share_rate, payout_amount, due_at_utc, date_key)
-    SELECT j.delivery_id, j.driver_id, dr.driver_key, j.delivery_fee_amount, j.driver_share_rate, j.payout_amount,
+        (delivery_id, order_id, driver_id, driver_key, delivery_fee_amount, driver_share_rate, payout_amount, due_at_utc,
+         date_key)
+    SELECT j.delivery_id, dl.order_id, j.driver_id, dr.driver_key, j.delivery_fee_amount, j.driver_share_rate, j.payout_amount,
            u.ts_utc, d.date_key
     FROM dw.v_current_state AS s
     CROSS APPLY OPENJSON(s.payload) WITH (
@@ -284,6 +301,11 @@ BEGIN
                  AT TIME ZONE 'E. South America Standard Time' AS DATE), 112)) AS date_key) AS d
     LEFT JOIN dw.dim_driver AS dr
       ON dr.driver_id = j.driver_id AND u.ts_utc >= dr.valid_from AND (dr.valid_to IS NULL OR u.ts_utc < dr.valid_to)
+    LEFT JOIN (SELECT jd.delivery_id, jd.order_id
+               FROM dw.v_current_state AS sd
+               CROSS APPLY OPENJSON(sd.payload) WITH (delivery_id BIGINT '$.delivery_id', order_id BIGINT '$.order_id') AS jd
+               WHERE sd.table_name = 'postgres-ubereats.deliveries') AS dl
+      ON dl.delivery_id = j.delivery_id
     WHERE s.table_name = 'postgres-ubereats.driver_payouts';
 
     DELETE FROM dw.fact_tip;
@@ -301,8 +323,18 @@ BEGIN
       ON dr.driver_id = j.driver_id AND u.ts_utc >= dr.valid_from AND (dr.valid_to IS NULL OR u.ts_utc < dr.valid_to)
     WHERE s.table_name = 'postgres-ubereats.tips';
 
-    -- Chave órfã: o modelo não é aceito (a carga falha antes de marcar `aplicado`).
-    IF EXISTS (SELECT 1 FROM dw.v_orphan_keys)
-        THROW 50040, 'chave orfa: fato sem dimensao ou sem pedido-pai', 1;
+    -- Chave órfã: o modelo não é aceito (a carga falha antes de marcar `aplicado`) e a transação desfaz tudo.
+    SET @orphans = (SELECT STRING_AGG(CONCAT(fact, '.', key_name, '=', n), ', ') FROM dw.v_orphan_keys);
+    IF @orphans IS NOT NULL
+    BEGIN
+        SET @orphans = CONCAT('chave orfa (fato sem dimensao ou sem pedido-pai): ', @orphans);
+        THROW 50040, @orphans, 1;
+    END;
+    COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH;
 END;
 GO

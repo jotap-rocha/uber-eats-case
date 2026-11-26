@@ -330,6 +330,12 @@ def world(
         payout_amount=20.0,
         due_at=placed,
     )
+    s.add(
+        "deliveries",
+        delivery_id=ids["delivery"],
+        order_id=ids["order"],
+        status="delivered",
+    )
     if with_driver:
         s.add(
             "driver_payouts",

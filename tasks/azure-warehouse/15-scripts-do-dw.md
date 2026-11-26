@@ -23,7 +23,7 @@ Scripts numerados e idempotentes do `dw`: dimensões SCD2, fatos (via `MERGE`/CT
 - **`ctl.sp_run_batch @batch_id`** é o caminho único que o ADF chama: copy+load dos arquivos pendentes → conferência monetária → ledger (só lote completo) → modelo (chave órfã falha) → `aplicado`. Fecha a ressalva R1 do revisor: a soma divergente não chega ao ledger nem ao `dw`. A URL da landing vem de `ctl.config` (`landing_base_url`).
 - **Decisões de desenho (contestáveis):** a primeira versão de cada SCD2 vale desde 1900-01-01 (o instante do CDC do snapshot não é o da vigência no negócio) e o fato aponta para a versão vigente **no instante do evento**; chave órfã **falha o lote** em vez de só aparecer num relatório; as dimensões **não guardam dado pessoal** (sem nome, e-mail, telefone ou placa); o dia de negócio é o de Brasília (`AT TIME ZONE 'E. South America Standard Time'`) e os `timestamp` sem fuso da origem são tratados como hora de Brasília.
 - **Achado dos testes:** um delete com a linha completa (REPLICA IDENTITY FULL) tem o mesmo hash da versão anterior e não fechava a vigência na dimensão; o delete agora é sempre versão nova (`dw.v_event_version`).
-- **Gate:** 40 testes `sqlserver` novos (RN-33, SCD2 do valor do pedido, chave órfã, período reproduzível, fronteira de fuso, extratos e `sp_run_batch`), além dos de 10 a 12. Checagem de mutação feita: tirar o `THROW` de chave órfã e mexer no início da vigência derrubaram os testes que deviam.
+- **Gate:** 39 testes `sqlserver` novos (37 nos sete arquivos da task e 2 do `LAST_LOGIN`) (RN-33, SCD2 do valor do pedido, chave órfã, período reproduzível, fronteira de fuso, extratos e `sp_run_batch`), além dos de 10 a 12. Checagem de mutação feita: tirar o `THROW` de chave órfã e mexer no início da vigência derrubaram os testes que deviam.
 - **Limites (ficam anotados, não resolvidos):**
   - O contrato das tabelas de dinheiro vem do **DDL**, não do banco real: o que o banco real tiver a mais ou a menos faz a carga falhar de forma controlada; conferir na primeira carga. Falta semear as demais tabelas de origem que ainda não entram no modelo.
   - Premissa de que o `refund_component` aponta para o componente do pagamento de mesmo `component_number` (RN-33, componente reembolsado ≤ alocado): conferir com dado real.
@@ -31,7 +31,17 @@ Scripts numerados e idempotentes do `dw`: dimensões SCD2, fatos (via `MERGE`/CT
   - `dw.sp_close_period` e `dw.sp_fill_dim_date` existem mas **nenhuma procedure os chama**: o fechamento diário e o preenchimento do calendário são passos do orquestrador, a definir antes da task 21.
   - `LAST_LOGIN` do `DRIVERS`/`CUSTOMERS` ficou **fora do hash** do ledger (decisão do usuário, 2026-11-24): a coluna segue nos bancos e no gerador, mas um login a mais não abre versão nova. Seed em `007` e `009`; teste `test_hash_last_login.py`, com mutação pega.
   - `MERGE`/CTAS, distribuição, `OPENJSON ... WITH` correlacionado, `LEAD` e o nome do fuso em `sys.time_zone_info` no Dedicated: **pendente com a conta** (ac7, task 18). Se `OPENJSON` não rodar no pool, os scripts 005, 007, 008 e 011 precisam de plano B.
-  - O `revisor-codigo` ainda não passou nesta task.
+  - Premissas extras do Synapse (D19) declaradas nos cabeçalhos: `CROSS APPLY (SELECT ...)` com `AT TIME ZONE` dentro, `BEGIN TRY/CATCH` com transação sem `XACT_ABORT`, `STRING_AGG` na lista de órfãs, `WHILE` linha a linha de `sp_fill_dim_date`, `SELECT INTO #pending`.
+
+### Revisão (2026-11-24)
+
+`revisor-codigo`: **aprovado com ressalvas**, nenhum bloqueante. Tratamento:
+
+- R1 (data ilegível some do período): na verdade as colunas `date_key`/`*_at_utc` dos fatos de dinheiro são `NOT NULL`, então a inserção falha alto; agora a falha é coberta por teste (`test_data_ilegivel_falha_alto...`) e desfeita pela transação.
+- R2 (modelo com órfão ficava publicado): `dw.sp_build_model` virou transação com `TRY/CATCH`; o `THROW 50040` traz a lista fato.chave=n e o dw volta ao estado anterior (`test_falha_de_orfao_preserva_o_modelo_anterior`). Os testes de órfão passaram a ler a mensagem, não a view.
+- R3, R4, R6, R7, R10: viraram limites escritos em `azure/docs/MODELAGEM_DW.md` e nos cabeçalhos de `011`, `007` e `009` (chave substituta instável, vigência do próprio evento, `dim_date` sem chamador, exclusão de hash só com ledger vazio, hora ambígua do verão).
+- R5: o teste do item agora prova que a dimensão mudou (preço corrente 12,00) enquanto o item guarda 10,00.
+- R8, R9, R11: premissas do Synapse acrescentadas aos cabeçalhos (`011`, `013`); contagem de testes corrigida.
 
 ## Notes
 

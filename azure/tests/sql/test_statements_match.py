@@ -46,6 +46,7 @@ def _montar(conn: pymssql.Connection) -> Scenario:
         payout_amount=8.0,
         due_at="2026-11-11T10:00:00.000000",
     )
+    s.add("deliveries", delivery_id=52, order_id=7001, status="delivered")
     s.add(
         "driver_payouts",
         delivery_id=52,
