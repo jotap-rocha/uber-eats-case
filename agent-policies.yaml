@@ -27,6 +27,7 @@ core_families:
   - sql-cli
   - databricks-cli
   - terraform
+  - azure-cli
   - k8s
 
 families:
@@ -134,6 +135,12 @@ families:
         match: 'databricks\s+jobs\s+delete\b'
         tool_deny: "Bash(databricks jobs delete:*)"
         message: "databricks jobs delete exige confirmação"
+      # azure-warehouse (invariante dsv/prd): leitura no PRD é livre, escrita nunca
+      prd-write:
+        severity: deny
+        match: '(?is)^(?=.*\bdatabricks\b)(?=.*((--profile|\s-p)[ =]PRD\b|DATABRICKS_CONFIG_PROFILE=PRD\b))(?=.*\b(create|update|delete|deploy|run|start|restart|stop|import|put|set|apply|destroy|edit|upload|write|cp|rm|mv|migrate|submit|cancel)\b)'
+        tool_deny: "Bash(databricks bundle deploy --profile PRD:*)"
+        message: "Databricks com perfil PRD e verbo de escrita bloqueado: o agente nunca escreve em PRD"
 
   terraform:
     description: Terraform destroy irreversível
@@ -150,6 +157,65 @@ families:
         match: 'terraform\s+apply\s+.*-destroy\b'
         tool_deny: "Bash(terraform apply -destroy:*)"
         message: "terraform apply -destroy bloqueado"
+      # azure-warehouse (invariante de custo): apply só com plan + estimativa + "ok" do usuário
+      apply:
+        severity: ask
+        match: 'terraform\s+(-chdir=\S+\s+)?apply\b'
+        tool_deny: "Bash(terraform apply:*)"
+        message: "terraform apply exige plan + estimativa de custo + ok do usuário"
+      # azure-warehouse (invariante dsv/prd): o agente nunca aplica em PRD
+      apply-prd:
+        severity: deny
+        match: '(?is)terraform\s+(-chdir=\S+\s+)?apply\b.*(env\s*=\s*"?prd|prd\.tfvars|-var-file[= ]\S*prd)'
+        tool_deny: "Bash(terraform apply -var-file=prd.tfvars:*)"
+        message: "terraform apply em PRD bloqueado: PRD só sai pela esteira, com tag e aprovação"
+
+  # azure-warehouse (ADR 015): só o usuário dispara a carga; o pool nunca é apagado; pausa pede ok
+  azure-cli:
+    description: Azure CLI - pool do Synapse, ADF e storage (custo e carga controlados pelo usuário)
+    core: true
+    enabled_by_default: true
+    patterns:
+      synapse-pool-resume:
+        severity: deny
+        match: 'az\s+synapse\s+sql\s+pool\s+resume\b'
+        tool_deny: "Bash(az synapse sql pool resume:*)"
+        message: "Ligar o pool do Synapse é decisão do usuário (cobra por hora ativa)"
+      synapse-pool-delete:
+        severity: deny
+        match: 'az\s+synapse\s+(sql\s+pool|workspace)\s+delete\b'
+        tool_deny: "Bash(az synapse sql pool delete:*)"
+        message: "Apagar pool ou workspace do Synapse bloqueado: o pool só é pausado durante o projeto"
+      synapse-pool-pause:
+        severity: ask
+        match: 'az\s+synapse\s+sql\s+pool\s+pause\b'
+        tool_deny: "Bash(az synapse sql pool pause:*)"
+        message: "Pausar o pool exige ok do usuário (o ADF é a única pausa automática)"
+      adf-create-run:
+        severity: deny
+        match: 'az\s+datafactory\s+(pipeline\s+create-run|trigger\s+start)\b'
+        tool_deny: "Bash(az datafactory pipeline create-run:*)"
+        message: "Disparar a carga (pipeline ou gatilho do ADF) é decisão do usuário"
+      group-delete:
+        severity: deny
+        match: 'az\s+group\s+delete\b'
+        tool_deny: "Bash(az group delete:*)"
+        message: "az group delete bloqueado"
+      storage-container-delete:
+        severity: deny
+        match: 'az\s+storage\s+container\s+delete\b'
+        tool_deny: "Bash(az storage container delete:*)"
+        message: "Apagar container da landing bloqueado (fonte de reprocessamento)"
+      storage-blob-delete:
+        severity: ask
+        match: 'az\s+storage\s+(blob\s+delete(-batch)?|fs\s+(file|directory)\s+delete)\b'
+        tool_deny: "Bash(az storage blob delete-batch:*)"
+        message: "Apagar blobs da landing exige confirmação (a landing é mantida até o fim do projeto)"
+      rest-pool-control:
+        severity: deny
+        match: '(?is)az\s+rest\b.*(sqlPools/[^\s]*/(resume|pause)|createRun|triggers/[^\s]*/start)'
+        tool_deny: "Bash(az rest --method post:*)"
+        message: "Ligar/pausar o pool ou disparar o ADF por az rest bloqueado: só o usuário"
 
   k8s:
     description: kubectl delete amplo

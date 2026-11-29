@@ -25,3 +25,8 @@ revista não é editada — ganha uma ADR nova que a substitui.
 | [014](014-ingestao-batch-pelo-airbyte-e-debezium-so-no-kappa.md) | Ingestão batch pelo Airbyte e Debezium só no Kappa | Aceita | 2026-11-12 |
 | [015](015-orquestrador-e-relogio-da-free-account-azure.md) | Orquestrador que pausa o pool e relógio da free account da Azure | Aceita | 2026-11-12 |
 | [016](016-promocao-dsv-prd-por-tag-e-aprovacao.md) | Promoção dsv → prd por tag, com aprovação humana | Aceita | 2026-11-12 |
+| [017](017-delete-no-oracle-aceito-como-risco.md) | DELETE no Oracle não é capturado: risco aceito | Aceita | 2026-11-23 |
+| [018](018-fechamento-diario-e-reabertura-de-periodo.md) | Fechamento diário e reabertura de período no `dw` | Aceita | 2026-11-23 |
+| [019](019-heartbeat-do-airbyte-no-postgres.md) | Heartbeat do Airbyte no Postgres (escrita num banco tratado como produção) | Aceita | 2026-11-23 |
+| [020](020-esteira-de-cd-depois-da-conta-azure.md) | Esteira de CD depois da conta Azure | Aceita (revisa 015 e 016) | 2026-11-26 |
+| [021](021-problema-do-kappa-falhas-sistemicas.md) | Problema do Kappa: falhas sistêmicas, seis tabelas e reprocessamento | Aceita | 2026-11-29 |

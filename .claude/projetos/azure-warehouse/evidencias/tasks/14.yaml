@@ -1,0 +1,26 @@
+task_id: "14"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_dw_model_coverage.py::test_every_indicator_mapped"
+    test_paths:
+      - "azure/tests/test_dw_model_coverage.py"
+      - "azure/docs/MODELAGEM_DW.md"
+    exit_code: 0
+    log_path: "logs/14/ac1.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_dw_model_coverage.py::test_period_policy_present"
+    test_paths:
+      - "azure/tests/test_dw_model_coverage.py"
+      - "azure/docs/MODELAGEM_DW.md"
+    exit_code: 0
+    log_path: "logs/14/ac2.log"
+  ac3:
+    id: ac3
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_dw_model_coverage.py::test_oracle_scd2_granularity_declared"
+    test_paths:
+      - "azure/tests/test_dw_model_coverage.py"
+      - "azure/docs/MODELAGEM_DW.md"
+    exit_code: 0
+    log_path: "logs/14/ac3.log"

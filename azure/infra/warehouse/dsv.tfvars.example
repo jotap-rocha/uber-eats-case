@@ -1,0 +1,14 @@
+# Exemplo de variáveis do ambiente dsv. Copie para dsv.tfvars (ignorado pelo git) e preencha com valores reais.
+# O código é o mesmo em prd: muda só este arquivo (prd.tfvars) e o state.
+
+env               = "dsv"
+subscription_id   = "<SUBSCRIPTION_ID>"
+entra_admin_login = "<SEU_UPN_ENTRA>"
+
+# Reconfirme o preço/hora do DW100c na região antes de todo apply (padrão planejado: US$ 1,20/h em eastus2).
+# dw_hourly_price_usd = 1.2
+
+# IPs liberados no firewall do Synapse para o sqlcmd local (a esteira abre uma regra temporária no job).
+# client_firewall_rules = {
+#   casa = { start_ip = "<SEU_IP>", end_ip = "<SEU_IP>" }
+# }

@@ -115,6 +115,8 @@ Atualize `CONTEXT.md`, `shared/docs/00-INDEX.md` ou o documento da trilha. Mexeu
 | Qualidade, quarentena | `data-quality-analyst` |
 | Alertas no Teams | `teams-notifications-expert` |
 | Revisão do diff antes de commit | `revisor-codigo` |
+| Avaliar se uma arquitetura resolve o problema de negócio (veredito reproduzível) | `cliente-financeiro` (Warehouse, atua no azure-warehouse), `cliente-retencao` (Lakehouse), `cliente-operacao` (Kappa); somente leitura |
+| Fim de sessão com pool, ADF ou apply: listar o que roda e perguntar se pausa | skill `azure-warehouse-encerrar-sessao` |
 
 Este agente decide **o que** respeita os Invariantes; os de apoio executam **como**.
 

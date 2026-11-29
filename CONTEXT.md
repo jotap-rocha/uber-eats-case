@@ -31,6 +31,16 @@ Pipeline completo de engenharia de dados construido como portfolio profissional,
 
 # Validar o projeto
 python3 scripts/tooling/validate-agent-router.py
+
+# Testes do Warehouse Azure (azure/tests): dependencias e gate leve; o gate pesado (container SQL Server) e explicito
+pip install -r azure/requirements-test.txt               # sqlglot (lint T-SQL) e pymssql (gate pesado)
+python -m ruff check azure/ && python -m mypy azure/src && python -m pytest -q azure/tests
+python -m pytest -q -m sqlserver azure/tests/sql        # gate pesado: sobe SQL Server descartavel (--rm, sem volume, ~2 GB);
+                                                        # recusa com Airbyte, gerador ou simulador ligados. ~2 min
+# O gate leve roda terraform fmt/validate/test (sem conta, sem backend, provider simulado): precisa do Terraform no PATH,
+# em TERRAFORM_BIN ou em ~/tools/terraform/<versao>/. O helper recusa plan/apply/destroy.
+PYTHONPATH=azure/src python -m warehouse_tools.volume_report --write azure/docs/MEDICAO_DE_VOLUME.md   # mede os bancos locais (so leitura)
+PYTHONPATH=azure/src python -m warehouse_tools.pool_state --env dsv --workspace <ws> --pool <pool> --resource-group <rg>   # estado do pool (so leitura)
 ```
 
 ## Simulador (F5.2)
@@ -65,6 +75,9 @@ Variaveis: as do `shared/gen/.env` mais `TRACKING_SALT_ORDER` e `TRACKING_SALT_P
 | `.cursor/sdd/architecture/PIPELINE_MANDATORY_PRACTICES.yaml` | **Mandatos pipeline** — Teams, drift, quarentena, sentinela |
 | `shared/docs/MANDATOS_PIPELINE_DADOS.md` | Guia humano dos mandatos |
 | `.cursor/agents/domain/uber-eats-case-expert.md` | Agente especialista deste projeto |
+| `.cursor/agents/domain/cliente-{financeiro,retencao,operacao}.md` | Agentes-cliente (somente leitura): veredito de negócio por arquitetura; no azure-warehouse só o `cliente-financeiro` atua (matriz em `azure/docs/MATRIZ_VEREDITO_FINANCEIRO.md`) |
+| `.claude/rules/azure-warehouse-{sql,infra}.md` e skill `azure-warehouse-encerrar-sessao` | Regras do SQL/Terraform do Warehouse Azure e o procedimento de fim de sessão com recurso pago |
+| `agent-policies.yaml` (família `azure-cli`, `terraform apply`, PRD) | Freio mecânico: `apply` e pausa pedem ok; resume do pool, disparo do ADF e escrita em PRD são bloqueados |
 | `get_started/DEV_LOOP_Guia_Comandos.md` | Guia passo a passo do Dev Loop (L2): requirements → design → `/dev` |
 | `.cursor/commands/workflow-dev-loop/` | Workflow estruturado: `/devloop-init`, `/devloop-phase`, `/devloop-execute` |
 | `get_started/SDD_Guia_Comandos.md` | Guia dos comandos SDD (L3) |
@@ -145,11 +158,18 @@ Variaveis: as do `shared/gen/.env` mais `TRACKING_SALT_ORDER` e `TRACKING_SALT_P
 | Repasse | Valor devido a restaurante (itens do atendimento retirado menos comissao) ou a motorista (parcela da taxa de entrega). Obrigacao reconhecida, sem liquidacao | | Nao e a gorjeta, que vai direto ao motorista |
 | Gorjeta | Valor livre e opcional pago pelo cliente ao motorista depois da entrega, a parte do pedido. No maximo uma por pedido entregue | | Nao compoe o valor do pedido nem passa por reembolso |
 | Intencao de compra (checkout) | Agrupa as tentativas de pagamento de uma compra; gera no maximo um pedido e um pagamento principal | Checkout | Nao e o pedido |
-| Turno | Periodo em que o motorista esta disponivel para entregas, aberto e fechado por ele (ou fechado pela plataforma quando ele fica impossibilitado). So motorista ativo abre turno; nao se fecha com entrega atribuida | | Nao e escala planejada nem registra ganho proprio (ganho e derivado das entregas) |
+| Turno | Periodo em que o motorista esta em servico, aberto e fechado por ele (ou fechado pela plataforma quando ele fica impossibilitado). So motorista ativo abre turno; nao se fecha com entrega atribuida | | Nao e escala planejada nem registra ganho proprio (ganho e derivado das entregas) |
+| Motorista livre | Motorista com turno aberto e nenhuma entrega atribuida no momento: e o unico que pode receber atribuicao (RN-06, RN-42) | Motorista disponivel | Nao e apenas ter turno aberto |
 | Atribuicao de motorista | Ligacao de um motorista a uma entrega, com momento de inicio e de liberacao. A vigente e a atual; um motorista tem no maximo uma atribuicao vigente (uma entrega por vez) | Atribuicao | Nao e agrupamento de entregas: duas coletas so acontecem quando o mesmo pedido tem dois restaurantes |
 | Pedido nao entregue | Estado terminal de um pedido que nao chega ao cliente, com motivo (cliente ausente ou motorista impossibilitado) | | Nao e cancelado |
 | Em coleta | Status do pedido quando ao menos um atendimento ja foi retirado e outro ainda nao | | Nao e "a caminho", que so comeca com tudo recolhido |
 | Cancelamento legitimo por atraso | Direito do cliente de cancelar um atendimento aceito cujo preparo passou do estimado mais 50% | | Nao exige arbitragem |
+| Torre de controle | Problema do Kappa: observar a operacao enquanto ela acontece e apontar falhas sistemicas a tempo de a operacao agir. So produz o sinal | Painel operacional | Nao age sozinha, nao fecha dinheiro (Warehouse) nem explica retencao (Lakehouse) |
+| Falha sistemica | Falha que se repete em pedido apos pedido ate alguem perceber, com uma causa comum e uma alavanca de quem opera (ex.: restaurante que parou de responder, cidade sem motorista) | Intercorrencia | Nao e o atraso isolado de um pedido, como um motorista no transito |
+| Perda evitavel | Pedidos, com a mesma causa, que terminaram mal depois do alerta (medida em pedidos, sem dinheiro): o que se deixaria de perder agindo no momento dele | | Nao e perda ja ocorrida antes do alerta nem prova de que a acao teria funcionado |
+| Sintoma (Kappa) | Indicador do painel que mostra a situacao do momento e nao dispara alerta | | Nao e falha sistemica |
+| Tempo do evento | Horario de negocio em que o fato aconteceu, gravado no proprio dado | | Nao e o horario de chegada ao barramento |
+| Evento atrasado | Evento que chega ao barramento alem da tolerancia contada do tempo do evento | | Nao e atraso do pedido ou do preparo |
 
 ### Acronimos e siglas
 

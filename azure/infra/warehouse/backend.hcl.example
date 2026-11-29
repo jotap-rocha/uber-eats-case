@@ -1,0 +1,7 @@
+# Backend remoto por ambiente (Blob + Entra ID). Copie para backend.<env>.hcl (ignorado pelo git).
+# Uso: terraform init -backend-config=backend.dsv.hcl
+# Um state por módulo e por ambiente: a key NUNCA é a mesma da base.
+
+storage_account_name = "<STORAGE_ACCOUNT_DO_STATE>"
+container_name       = "tfstate"
+key                  = "azure-warehouse/warehouse/dsv.terraform.tfstate"

@@ -1,0 +1,66 @@
+# Orçamento do Warehouse na free account (task 17, ac2). Preços de tabela em USD, região eastus2, Azure Retail Prices API
+# consultada em 2026-11-26 (Synapse e ADLS: conferidos em 2026-11-11 no planejamento). Reconfirmar antes do primeiro `apply`.
+# Horas e volumes são premissas de planejamento; o teste do Synapse (task 18) e o relatório da task 22 trazem as medidas.
+version: 1
+region: eastus2
+cap_usd: 20.00            # teto do Warehouse (ADR 015, item 6)
+credit_usd: 200.00        # crédito da free account: A CONFIRMAR no cadastro (valor e serviços cobertos para o Brasil)
+reserve_fraction: 0.25    # reserva de 25% do crédito, intocada (ADR 015)
+unit_prices:
+  dw100c_hour: 1.20           # Synapse Dedicated DW100c, por hora ativa
+  synapse_storage_tb_month: 23.00   # armazenamento do pool (inclui restore points; cobra com o pool pausado)
+  adls_hot_gb_month: 0.0184   # ADLS Gen2 Hot LRS
+  adf_orchestration_1k_runs: 1.00   # ADF, Cloud Orchestration Activity Run
+  adf_external_activity_hour: 0.00025  # ADF, Cloud External Pipeline Activity (Web, procedures)
+  adf_inactive_pipeline_month: 0.80    # ADF, pipeline inativo
+lines:
+  - id: teste_do_synapse
+    label: "Teste do Synapse (task 18)"
+    kind: pool_hours
+    quantity: 3.0
+    note: "uma sessão de 3 h: cria, testa, pausa"
+  - id: depuracao
+    label: "Depuração dos scripts e do pipeline no pool (tasks 19 a 21)"
+    kind: pool_hours
+    quantity: 4.0
+    note: "duas sessões de 2 h"
+  - id: cargas
+    label: "Cargas (task 21): inicial e incrementais"
+    kind: pool_hours
+    quantity: 2.79
+    note: "cenário conservador de azure/docs/MEDICAO_DE_VOLUME.md (inclui as horas fixas das 3 cargas)"
+  - id: matriz
+    label: "Matriz do veredito no Synapse (task 22)"
+    kind: pool_hours
+    quantity: 1.5
+    note: "10 consultas e o fechamento de período"
+  - id: armazenamento_pool
+    label: "Armazenamento do pool, 30 dias"
+    kind: synapse_storage_gb_month
+    quantity: 10.0
+    note: "dados do dw em poucos GB; estimativa de 10 GB"
+  - id: restore_points
+    label: "Restore points com o pool pausado, 30 dias"
+    kind: synapse_storage_gb_month
+    quantity: 20.0
+    note: "snapshots automáticos retidos por 7 dias, cobrados como armazenamento; estimativa de 20 GB"
+  - id: adls
+    label: "ADLS Gen2 (landing JSONL e estado do Terraform), 30 dias"
+    kind: adls_gb_month
+    quantity: 20.0
+    note: "carga inicial de 6,45 GB e relotes; estimativa de 20 GB"
+  - id: adf_runs
+    label: "ADF: execuções de atividade"
+    kind: adf_runs_1k
+    quantity: 1.0
+    note: "até 1.000 execuções de atividade (depuração incluída)"
+  - id: adf_external
+    label: "ADF: atividades externas (Web e procedures) por hora"
+    kind: adf_external_hours
+    quantity: 20.0
+    note: "20 h de atividade externa"
+  - id: adf_inativo
+    label: "ADF: pipeline inativo"
+    kind: adf_inactive_months
+    quantity: 1.0
+    note: "1 pipeline sem execução por parte do mês"

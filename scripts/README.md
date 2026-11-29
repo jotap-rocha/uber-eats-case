@@ -46,7 +46,7 @@ nem no gerador. Requer a infra (seção 1) já de pé.
 | Script | O que faz |
 |--------|-----------|
 | `infra/toggle-ingestion.ps1 on\|off\|status` | Liga/desliga a camada de ingestão: Redpanda + Kafka Connect (registra o connector Debezium Oracle se ainda não existir) + Airbyte (chama `start-airbyte.ps1`/`stop-airbyte.ps1` internamente, mesma pasta). `status` mostra o estado dos três e do connector. |
-| `infra/start-airbyte.ps1` | Liga só o container `airbyte-abctl-control-plane` (abctl/kind), quando for configurar sources/destinations ou disparar um sync manual. UI em `http://localhost:8000`. |
+| `infra/start-airbyte.ps1` | Liga o `airbyte-abctl-control-plane` (abctl/kind) com **partida escalonada**: sobe os pods Java um por vez (`server` → `workload-api-server` → `workload-launcher` → `worker` → `cron` → `connector-builder-server`), porque todos juntos disputam CPU e caem na liveness probe (CrashLoopBackOff, UI em 503). Fixa `restart=no` no container (o Airbyte só sobe por este script), confere `/api/v1/health` e imprime o link da UI (`http://localhost:8000`). Se o Avast estiver instalado, confia na CA dele dentro do nó (só quando falta; o Avast re-assina HTTPS e o `pull` de imagens de conector falharia com erro x509). Idempotente: se já está no ar, não reinicia nada. A frio leva ~7 min; sai com código 1 se algo não subir. Termina com `infra/stop-airbyte.ps1`. |
 | `infra/stop-airbyte.ps1` | Desliga o Airbyte. Ele não faz parte do `start-all.ps1`/`stop-all.ps1` porque consome bastante RAM/CPU e não precisa ficar de pé o tempo todo. Configuração de sources/destinations é preservada. |
 
 ```powershell

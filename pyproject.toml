@@ -9,6 +9,14 @@ extend-exclude = [".agents", ".claude", ".cursor", ".github", "abctl-v0.30.3-win
 [tool.pytest.ini_options]
 # Pacote do simulador e dos seeds da regeração (F5 do modelo físico).
 pythonpath = ["shared/gen"]
+# Gate pesado do Warehouse Azure (container SQL Server local) só roda de forma explícita: `pytest -m sqlserver`.
+# Atenção: qualquer `-m expr` na linha de comando SOBRESCREVE este addopts. Para filtrar por outro marker sem
+# trazer os testes pesados, use `-m "outro and not sqlserver"`.
+addopts = "-m 'not sqlserver and not account_gate'"
+markers = [
+    "account_gate: portao de abertura da conta Azure (task 17); so passa com os itens do usuario e dos projetos azure-lakehouse e azure-kappa concluidos, por isso fica fora do pytest -q padrao e roda so com -m account_gate",
+    "sqlserver: gate pesado do Warehouse Azure; exige container SQL Server local descartável (~2 GB), por isso fica fora do pytest -q padrão e roda só com -m sqlserver",
+]
 
 [tool.mypy]
 python_version = "3.12"

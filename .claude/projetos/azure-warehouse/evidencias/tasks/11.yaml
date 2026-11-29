@@ -1,0 +1,43 @@
+task_id: "11"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_event_dedup.py"
+    test_paths:
+      - "azure/tests/sql/test_event_dedup.py"
+      - "azure/sql/007_dw_events.sql"
+    exit_code: 0
+    log_path: "logs/11/ac1.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_delete_handling.py"
+    test_paths:
+      - "azure/tests/sql/test_delete_handling.py"
+      - "azure/sql/007_dw_events.sql"
+    exit_code: 0
+    log_path: "logs/11/ac2.log"
+  ac3:
+    id: ac3
+    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_scd2_hash.py azure/tests/sql/test_hash_last_login.py"
+    test_paths:
+      - "azure/tests/sql/test_scd2_hash.py"
+      - "azure/tests/sql/test_hash_last_login.py"
+      - "azure/sql/007_dw_events.sql"
+    exit_code: 0
+    log_path: "logs/11/ac3.log"
+  ac4:
+    id: ac4
+    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_incomplete_batch.py"
+    test_paths:
+      - "azure/tests/sql/test_incomplete_batch.py"
+      - "azure/sql/007_dw_events.sql"
+    exit_code: 0
+    log_path: "logs/11/ac4.log"
+  ac5:
+    id: ac5
+    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_failure_injection.py"
+    test_paths:
+      - "azure/tests/sql/test_failure_injection.py"
+      - "azure/sql/007_dw_events.sql"
+    exit_code: 0
+    log_path: "logs/11/ac5.log"

@@ -32,7 +32,8 @@ Este documento descreve o negócio, não o banco. Qual tabela mora em qual banco
 - **RN-06.** Todo pedido gera uma **entrega**, que tem **no máximo um motorista**, mesmo com restaurantes diferentes. O motorista é atribuído quando o
   **primeiro atendimento fica pronto para retirada**: nesse momento a entrega ganha motorista. Nunca na criação, nem no aceite,
   de modo que não há viagem de ida a um restaurante que ainda está preparando. O "primeiro atendimento" é o **primeiro a
-  ficar pronto**; em empate vale o de menor identificador. Se não há motorista disponível, a entrega **aguarda atribuição**. "Disponível" significa ter um **turno aberto** (RN-36).
+  ficar pronto**; em empate vale o de menor identificador. Se não há motorista disponível, a entrega **aguarda atribuição**. "Disponível" significa ter um **turno aberto** (RN-36)
+  **e nenhuma entrega atribuída** (RN-42). *(texto ajustado em 2026-11-28, grill do problema do Kappa)*
 - **RN-07.** O motorista pode ser **reatribuído** (por exemplo, se ele cancelar) enquanto **nenhum atendimento do pedido
   foi retirado**. A partir da **primeira retirada** em qualquer restaurante, o motorista fica travado no pedido; se ficar impossibilitado depois
   disso, o destino é o estado **não entregue** (RN-30). Depois de **3 desistências** de motoristas, a atribuição seguinte não
@@ -190,6 +191,9 @@ Os valores abaixo são **parâmetros do gerador** (ajustáveis sem mudar as regr
   sobre os itens do restaurante, que aparece só no repasse.
 - **RN-20.** A **taxa de entrega é uma só por pedido**, nunca rateada entre restaurantes (o rateio penalizaria o restaurante
   mais distante e beneficiaria o mais próximo).
+- **RN-43.** *(2026-11-28, grill do problema do Kappa)* A taxa de entrega é uma **taxa base mais um valor por quilômetro**
+  da distância estimada da rota, calculada e **congelada na compra**. Os dois valores são parâmetros, iguais em todas as
+  cidades na v1. Taxa base por cidade e multiplicador de demanda ficam como evolução.
 - **RN-21.** No cancelamento parcial, o reembolso cobre os **itens do atendimento cancelado** mais a **taxa de serviço
   proporcional**; o imposto acompanha na mesma proporção. A **taxa de entrega não é reembolsada** enquanto houver ao menos um
   atendimento a entregar. Se **todos** os atendimentos forem cancelados, o reembolso é **total**, incluindo a taxa de entrega.

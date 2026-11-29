@@ -1,0 +1,34 @@
+task_id: "09"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_airbyte_proof.py::test_docker_space_check"
+    test_paths:
+      - "azure/tests/test_airbyte_proof.py"
+      - "azure/docs/PROVA_LOCAL_AIRBYTE.md"
+    exit_code: 0
+    log_path: "logs/09/ac1.log"
+  ac3:
+    id: ac3
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_airbyte_proof.py::test_contract_documented"
+    test_paths:
+      - "azure/tests/test_airbyte_proof.py"
+      - "azure/docs/PROVA_LOCAL_AIRBYTE.md"
+    exit_code: 0
+    log_path: "logs/09/ac3.log"
+  ac4:
+    id: ac4
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_airbyte_proof.py::test_no_raw_records"
+    test_paths:
+      - "azure/tests/test_airbyte_proof.py"
+      - "azure/docs/PROVA_LOCAL_AIRBYTE.md"
+    exit_code: 0
+    log_path: "logs/09/ac4.log"
+  ac5:
+    id: ac5
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_airbyte_proof.py::test_two_syncs_one_slot"
+    test_paths:
+      - "azure/tests/test_airbyte_proof.py"
+      - "azure/docs/PROVA_LOCAL_AIRBYTE.md"
+    exit_code: 0
+    log_path: "logs/09/ac5.log"

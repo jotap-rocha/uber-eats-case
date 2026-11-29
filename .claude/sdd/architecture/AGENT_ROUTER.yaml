@@ -336,6 +336,18 @@ agents:
   roster_group: domain_platform
   specialty_en: Especialista no projeto uber-eats-case (pipeline Uber Eats multi-cloud) - fontes locais, ShadowTraffic, CDC, trilhas Azure/AWS/GCP,
     lakehouse Databricks, ambientes dsv/prd e custo de nuvem. Use PROATIVAMENTE para qualquer pedido que toque os Invariantes do projeto.
+- id: cliente-financeiro
+  file: .claude/agents/domain/cliente-financeiro.md
+  roster_group: domain_platform
+  specialty_en: Agente-cliente do Warehouse (Financeiro) - fala como dono do negócio, aplica os critérios de aceite da seção 1 dos objetivos e emite veredito reproduzível via matriz. Somente leitura. Use PROATIVAMENTE ao avaliar se o Warehouse resolve o fechamento financeiro.
+- id: cliente-retencao
+  file: .claude/agents/domain/cliente-retencao.md
+  roster_group: domain_platform
+  specialty_en: Agente-cliente do Lakehouse (Produto/CRM) - critérios da seção 2 dos objetivos (retenção e qualidade percebida), veredito via matriz. Somente leitura. Use PROATIVAMENTE ao avaliar se um Lakehouse resolve a retenção.
+- id: cliente-operacao
+  file: .claude/agents/domain/cliente-operacao.md
+  roster_group: domain_platform
+  specialty_en: Agente-cliente do Kappa (Operação) - critérios da seção 3 dos objetivos (torre de controle por cidade, em minutos), veredito via matriz. Somente leitura. Use PROATIVAMENTE ao avaliar se um Kappa resolve a operação.
 - id: agent-architect
   file: .claude/agents/exploration/agent-architect.md
   roster_group: exploration
@@ -642,6 +654,11 @@ skill_reference:
 - skill_name: shadowtraffic-renovar-licenca
   path: .claude/skills/shadowtraffic-renovar-licenca/SKILL.md
   used_by_agent_ids: []
+- skill_name: azure-warehouse-encerrar-sessao
+  path: .claude/skills/azure-warehouse-encerrar-sessao/SKILL.md
+  used_by_agent_ids:
+  - iac-engineer
+  - cloud-data-engineer
 # Skills próprias do projeto (não o bundle vendor em .claude/skills/). Ver .claude/rules/skill-first.md para o critério de
 # decisão e a convenção de nome (prefixo de domínio, para não colidir com o bundle vendor).
 # Formato de cada entrada, quando populado:

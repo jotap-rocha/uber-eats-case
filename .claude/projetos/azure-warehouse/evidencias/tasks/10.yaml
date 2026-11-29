@@ -1,0 +1,42 @@
+task_id: "10"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_stg_rejects.py"
+    test_paths:
+      - "azure/tests/sql/test_stg_rejects.py"
+      - "azure/sql/005_stg_load.sql"
+    exit_code: 0
+    log_path: "logs/10/ac1.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_schema_drift.py"
+    test_paths:
+      - "azure/tests/sql/test_schema_drift.py"
+      - "azure/sql/005_stg_load.sql"
+    exit_code: 0
+    log_path: "logs/10/ac2.log"
+  ac3:
+    id: ac3
+    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_reload_idempotent.py"
+    test_paths:
+      - "azure/tests/sql/test_reload_idempotent.py"
+      - "azure/sql/005_stg_load.sql"
+    exit_code: 0
+    log_path: "logs/10/ac3.log"
+  ac4:
+    id: ac4
+    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_landing_equals_stg.py"
+    test_paths:
+      - "azure/tests/sql/test_landing_equals_stg.py"
+      - "azure/sql/005_stg_load.sql"
+    exit_code: 0
+    log_path: "logs/10/ac4.log"
+  ac5:
+    id: ac5
+    command: "python -m pytest -q -p no:cacheprovider -m \"sqlserver or not sqlserver\" azure/tests/sql/test_stg_ddl.py"
+    test_paths:
+      - "azure/tests/sql/test_stg_ddl.py"
+      - "azure/sql/004_stg_tables.sql"
+    exit_code: 0
+    log_path: "logs/10/ac5.log"

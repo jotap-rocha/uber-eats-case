@@ -40,7 +40,9 @@ crédito único.
    estimativa e "ok" do usuário (o invariante de custo atual), registrado como exceção. O prd sai **só** pela esteira.
 7. **`prevent_self_review` desligado** (usuário solo; ligado, ele não conseguiria aprovar). Volta a ser ligado quando
    entrar uma segunda pessoa.
-8. A esteira é construída no projeto próprio `github-cd`, com stub de deploy, **antes** de abrir a conta (ADR 015).
+8. ~~A esteira é construída no projeto próprio `github-cd`, com stub de deploy, **antes** de abrir a conta (ADR 015).~~
+   **Revisto pela [ADR 020](020-esteira-de-cd-depois-da-conta-azure.md) (2026-11-26):** a esteira vem **depois** da conta e dos
+   testes do Synapse; até lá o dsv usa o plano B (item 6) e não há prd.
 
 ## Alternativas consideradas
 

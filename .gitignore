@@ -268,3 +268,5 @@ infra/**/.build/
 
 # Config local de MCP com chaves de API (nunca versionar)
 .agentspec-test/.cursor/mcp.json
+# state remoto: destino por ambiente (nome da conta do state) fica fora do git
+azure/infra/**/backend.*.hcl

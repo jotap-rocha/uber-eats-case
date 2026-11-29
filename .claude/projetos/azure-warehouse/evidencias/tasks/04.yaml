@@ -1,0 +1,23 @@
+task_id: "04"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_idempotency.py"
+    test_paths:
+      - "azure/tests/sql/test_idempotency.py"
+    exit_code: 0
+    log_path: "logs/04/ac1.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider -m sqlserver azure/tests/sql/test_ctl_states.py"
+    test_paths:
+      - "azure/tests/sql/test_ctl_states.py"
+    exit_code: 0
+    log_path: "logs/04/ac2.log"
+  ac3:
+    id: ac3
+    command: "python -m pytest -q -p no:cacheprovider azure/tests/test_sqlglot_lint.py::test_repo_scripts"
+    test_paths:
+      - "azure/tests/test_sqlglot_lint.py"
+    exit_code: 0
+    log_path: "logs/04/ac3.log"
