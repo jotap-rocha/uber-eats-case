@@ -34,6 +34,12 @@ jobs:
       - name: Instalar dependencias de teste e lint
         run: |
           python -m pip install -r aws/requirements.txt -r gcp/requirements.txt -r azure/requirements-test.txt ruff mypy
+      # azure/tests roda fmt, validate e `terraform test` sem conta e sem backend.
+      - name: Instalar Terraform 1.17.2 (checksum fixo)
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/terraform.zip" https://releases.hashicorp.com/terraform/1.17.2/terraform_1.17.2_linux_amd64.zip
+          echo "e6f16b2f0b137ee5729caa8c4e79a3bae4ee261acd198a1fcfa8584a6296605b  $RUNNER_TEMP/terraform.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/terraform.zip" terraform -d "$RUNNER_TEMP/terraform"
       - name: Lint (ruff) nas trilhas
         run: python -m ruff check aws azure gcp
       - name: Tipos (mypy) por pacote
@@ -44,6 +50,8 @@ jobs:
             python -m mypy "$d"
           done
       - name: Testes por trilha
+        env:
+          TERRAFORM_BIN: ${{ runner.temp }}/terraform/terraform
         run: |
           for t in aws azure gcp; do
             echo "== $t"
