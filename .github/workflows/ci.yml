@@ -30,9 +30,10 @@ jobs:
           cache-dependency-path: |
             aws/requirements.txt
             gcp/requirements.txt
+            azure/requirements-test.txt
       - name: Instalar dependencias de teste e lint
         run: |
-          python -m pip install -r aws/requirements.txt -r gcp/requirements.txt ruff mypy
+          python -m pip install -r aws/requirements.txt -r gcp/requirements.txt -r azure/requirements-test.txt ruff mypy
       - name: Lint (ruff) nas trilhas
         run: python -m ruff check aws azure gcp
       - name: Tipos (mypy) por pacote
