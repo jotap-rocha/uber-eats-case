@@ -164,12 +164,16 @@ Variaveis: as do `shared/gen/.env` mais `TRACKING_SALT_ORDER` e `TRACKING_SALT_P
 | Pedido nao entregue | Estado terminal de um pedido que nao chega ao cliente, com motivo (cliente ausente ou motorista impossibilitado) | | Nao e cancelado |
 | Em coleta | Status do pedido quando ao menos um atendimento ja foi retirado e outro ainda nao | | Nao e "a caminho", que so comeca com tudo recolhido |
 | Cancelamento legitimo por atraso | Direito do cliente de cancelar um atendimento aceito cujo preparo passou do estimado mais 50% | | Nao exige arbitragem |
-| Torre de controle | Problema do Kappa: observar a operacao enquanto ela acontece e apontar falhas sistemicas a tempo de a operacao agir. So produz o sinal | Painel operacional | Nao age sozinha, nao fecha dinheiro (Warehouse) nem explica retencao (Lakehouse) |
+| Torre de controle | Problema do Kappa: observar a operacao enquanto ela acontece e apontar falhas sistemicas a tempo de a operacao agir. So produz o sinal | Painel operacional | Nao age sozinha, nao fecha dinheiro (Warehouse) nem explica a perda no historico (Lakehouse) |
 | Falha sistemica | Falha que se repete em pedido apos pedido ate alguem perceber, com uma causa comum e uma alavanca de quem opera (ex.: restaurante que parou de responder, cidade sem motorista) | Intercorrencia | Nao e o atraso isolado de um pedido, como um motorista no transito |
 | Perda evitavel | Pedidos, com a mesma causa, que terminaram mal depois do alerta (medida em pedidos, sem dinheiro): o que se deixaria de perder agindo no momento dele | | Nao e perda ja ocorrida antes do alerta nem prova de que a acao teria funcionado |
 | Sintoma (Kappa) | Indicador do painel que mostra a situacao do momento e nao dispara alerta | | Nao e falha sistemica |
 | Tempo do evento | Horario de negocio em que o fato aconteceu, gravado no proprio dado | | Nao e o horario de chegada ao barramento |
 | Evento atrasado | Evento que chega ao barramento alem da tolerancia contada do tempo do evento | | Nao e atraso do pedido ou do preparo |
+| Atendimento perdido | Atendimento que nao chegou ao cliente: recusado ou cancelado antes da retirada, ou retirado com a entrega falhada. E o grao do problema do Lakehouse; o pedido perdido e a agregacao | Pedido perdido (quando agregado) | Nao e so o pedido cancelado inteiro: um pedido com dois restaurantes pode perder um so |
+| Receita perdida | Soma dos itens dos atendimentos perdidos, sem taxa de entrega nem gorjeta | Venda perdida | Nao e reembolso nem valor contabil (isso e do Warehouse) |
+| Perda controlavel | Atendimento perdido cuja causa e do restaurante ou da plataforma: a empresa tem alavanca sobre ela. Medida no ano, em reais (Lakehouse) | | Nao e a perda evitavel do Kappa (pedidos perdidos depois do alerta); no Lakehouse nao se usa "evitavel" |
+| Causa da perda | Classificacao fixa do motivo de um atendimento perdido em causa e responsavel (restaurante, plataforma ou cliente); o cascata (RN-34) herda a causa do outro atendimento | | Nao e o que o modelo consegue prever (isso e previsivel, um resultado, nao uma definicao) |
 
 ### Acronimos e siglas
 

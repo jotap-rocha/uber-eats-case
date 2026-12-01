@@ -1,6 +1,6 @@
 # Objetivos de negócio por arquitetura
 
-**Status:** aceito pelo usuário em 2026-11-02; seção 3 refeita em 2026-11-29. Fonte para o agente que assume o papel de **cliente** (dono do negócio) e
+**Status:** aceito pelo usuário em 2026-11-02; seção 3 refeita em 2026-11-29; seção 2 refeita em 2026-12-01 (ADR 022). Fonte para o agente que assume o papel de **cliente** (dono do negócio) e
 cobra os resultados de cada arquitetura.
 
 Cada arquitetura do roadmap ([`ROADMAP_ARQUITETURA_MULTICLOUD.md`](ROADMAP_ARQUITETURA_MULTICLOUD.md)) resolve **um problema
@@ -16,7 +16,7 @@ As regras citadas (RN-xx) estão em [`modelagem/01-regras-de-negocio.md`](modela
 | Arquitetura | Problema de negócio | Horizonte | Quem pergunta | Em uma frase |
 |---|---|---|---|---|
 | **Warehouse** | Fechamento financeiro e conciliação de repasses | Dia / mês | Financeiro | **Fecha a conta** |
-| **Lakehouse** | Retenção do cliente e qualidade percebida | Meses de histórico | Produto / CRM | **Entende o porquê** |
+| **Lakehouse** | Pedidos perdidos: a receita que não entrou | Meses de histórico | Produto / Operação | **Entende o porquê** |
 | **Kappa** | Falhas sistêmicas na operação (torre de controle por cidade) | Minutos | Operação | **Estanca a perda** |
 
 O que separa as três não é a tecnologia, é a pergunta. Se uma entrega começar a responder a pergunta de outra (por exemplo,
@@ -70,56 +70,85 @@ recolher (RN-01 reabre a decisão se for preciso).
 
 ---
 
-## 2. Lakehouse: retenção do cliente e qualidade percebida
+## 2. Lakehouse: pedidos perdidos, a receita que não entrou
+
+Substitui "retenção do cliente e qualidade percebida" ([ADR 022](../../docs/adr/022-lakehouse-pedidos-perdidos-no-azure-databricks.md)):
+a base não sustenta o churn (o cliente é sorteado ao acaso) e sustenta a perda, que tem causa e valor.
 
 ### Problema
 
-"Por que o cliente para de pedir?" Entender quais experiências ruins (atraso, cancelamento parcial, incidente, restaurante
-mal avaliado) antecedem o abandono, e quais restaurantes são a causa. Exige cruzar todos os domínios num histórico longo e
-granular, inclusive dado semiestruturado (cardápio no MongoDB) e texto livre (comentário da avaliação).
+"Quanto da receita pedida não entra, por quê, e sobre quanto disso a empresa tem alavanca?" Exige o ano inteiro e granular,
+cruzando pedidos, transições de status, itens, fichas técnicas, movimentos de estoque e o dado semiestruturado do perfil do
+restaurante (janelas de funcionamento no MongoDB).
+
+### Definições
+
+| Termo | Definição |
+|---|---|
+| Atendimento perdido | atendimento que não chegou ao cliente: recusado ou cancelado antes da retirada, ou retirado com a entrega falhada. É o grão; o pedido é agregação |
+| Receita perdida | soma dos itens dos atendimentos perdidos, sem taxa de entrega nem gorjeta |
+| Causa da perda | tabela fixa de motivo para causa e responsável (abaixo) |
+| Perda controlável | perda cujo responsável é o restaurante ou a plataforma. Não é a "perda evitável" do Kappa (pedidos perdidos depois do alerta) |
+
+| Motivo na origem | Causa | Responsável | Controlável |
+|---|---|---|---|
+| `out_of_stock` | falta de estoque | restaurante | sim |
+| `restaurant_late` | atraso do restaurante | restaurante | sim |
+| `restaurant_declined`, `restaurant_issue` | recusa ou problema do restaurante | restaurante | sim |
+| `analysis_timeout` | restaurante não respondeu | restaurante | sim |
+| `driver_unable` | falha na entrega | plataforma | sim |
+| `customer_request` | desistência | cliente | não |
+| `customer_absent` | cliente ausente | cliente | não |
+| `other_restaurant_dropped` | efeito cascata (RN-34) | herda do outro atendimento | herda |
 
 ### Perguntas que o cliente faz
 
-1. De cada 100 clientes que fizeram o primeiro pedido em um mês, quantos voltaram em 30, 60 e 90 dias?
-2. Quem teve atraso, incidente procedente ou cancelamento parcial volta menos do que quem não teve? Quanto menos?
-3. Quais restaurantes têm a pior qualidade percebida, e isso aparece na nota, no cancelamento ou no atraso?
-4. O que os comentários das avaliações ruins dizem? (temas: atraso, frio, item errado, embalagem...)
-5. Quais clientes estão em risco de abandono hoje?
-6. Seção ou destaque do cardápio tem relação com a nota do restaurante?
-
-### Indicadores
-
-| Indicador | Definição | RN |
+| # | Pergunta | Tabela |
 |---|---|---|
-| Recompra por coorte | % de clientes da coorte com novo pedido em 30/60/90 dias | RN-02 |
-| Churn | cliente sem pedido há N dias (N é parâmetro) | — |
-| Score de qualidade do restaurante | taxa de cancelamento, rejeição e atraso + média e **quantidade** de notas; avaliação ausente nunca conta como zero | RN-26 |
-| Experiência ruim por pedido | atraso sobre o prazo prometido, cancelamento parcial, incidente procedente, não entregue | RN-10, RN-14, RN-28, RN-30 |
-| Tema do comentário | classificação do texto livre da avaliação | RN-26 |
-| Espera do motorista por restaurante | chegada → retirada, atribuída ao restaurante | RN-17 |
+| P1 | Quanto da receita pedida se perde, por mês, cidade e restaurante? | G1 |
+| P2 | Por qual causa e responsável? Quanto é perda controlável? | G1 |
+| P3 | Em que horário a perda acontece, em relação à janela de funcionamento? | G1 |
+| P4 | Quais restaurantes concentram perda controlável acima do que o acaso explicaria? | G2 |
+| P5 | Nas faltas de estoque, qual item faltou e quanto tempo antes da próxima reposição? | G3 |
+
+### Entrega
+
+Tabelas prontas para autoatendimento. O que o cliente faz com elas, e a camada de consumo, ficam fora.
+
+| Tabela | Conteúdo |
+|---|---|
+| G1, atendimentos | uma linha por atendimento encerrado, concretizado ou perdido: valor, causa, responsável, horário, posição na janela e tamanho |
+| G2, restaurantes por mês | volume, taxa de perda, valor perdido por causa e a comparação com o esperado pelo acaso |
+| G3, rupturas | uma linha por falta de estoque e item faltante, **reconstruído** do saldo, dos movimentos, das fichas técnicas e do comprometido (RN-38, RN-39) |
 
 ### Critérios de aceite
 
-- As coortes fecham: todo cliente com pedido pertence a exatamente uma coorte (mês do primeiro pedido).
-- A comparação "com experiência ruim × sem experiência ruim" mostra diferença de recompra (ver premissa do gerador abaixo).
-- O score de qualidade mostra média **e** quantidade de avaliações, e não penaliza restaurante sem avaliação.
-- É possível responder "como estava o pedido X no momento Y" (histórico de transições, RN-18).
+A referência é calculada direto no Postgres de origem, na mesma data de corte, sem os atendimentos em andamento.
 
-### Etapa opcional
+| # | Critério | Tolerância |
+|---|---|---|
+| A1 | G1 tem exatamente os atendimentos encerrados da origem | 0 linhas faltando ou duplicadas |
+| A2 | Receita pedida e perdida por mês, cidade e causa batem com a referência | R$ 0,00 |
+| A3 | Todo atendimento perdido tem causa e responsável; o cascata herda a causa certa | 0 sem causa |
+| A4 | Perda controlável somada à do cliente é igual à perda total | R$ 0,00 |
+| A5 | Todo atendimento tem a posição na janela calculada | 0 sem posição |
+| A6 | G2 mostra volume, taxa, esperado e a marca "acima do acaso", igual à referência: limite de **99,9%** sobre o **ano inteiro**. Nenhum restaurante marcado é resultado válido | 0 divergências |
+| A7 | Toda falta de estoque tem ao menos um item faltante, igual ao da referência | 100% |
+| A8 | Dá para dizer em que status estava um atendimento num momento qualquer (RN-18) | 0 divergências numa amostra fixa |
+| A9 | Rodar o pipeline de novo, sem dado novo, não muda nenhum número | 0 diferenças |
 
-Modelo de risco de churn (tabela de features por cliente + modelo). É extensão, não critério de aceite: na AWS e na GCP não
-há Databricks, e o custo de reproduzir lá é maior.
+**Veredito:** *resolve* = A1 a A9; *resolve parcialmente* = A1 a A4 e A9 passam e algum de A5 a A8 falha; *não resolve* =
+falha em A1 a A4 ou em A9.
 
 ### Premissa do dado sintético
 
-Se o gerador sorteia pedidos ao acaso, a análise de churn não encontra causa nenhuma. O gerador precisa de um **parâmetro**
-que reduza a chance de o cliente voltar depois de atraso, incidente ou cancelamento parcial. Isso não é regra de negócio, é
-premissa explícita do dado: o cliente deve saber que o efeito foi plantado e medir se o pipeline o recupera.
+Falta de estoque e atraso do restaurante têm mecanismo no simulador. Recusa, falta de resposta e desistência são
+sorteadas: não há restaurante culpado por elas, e a análise deve dizer isso.
 
 ### Fora do escopo
 
-Cupom e promoção (alavanca clássica de retenção): mexeriam na composição do valor (RN-19), na distribuição (RN-29) e no
-rateio de estorno (RN-33). Fica como evolução.
+Retenção, coortes, nota do restaurante, comentários e cardápio (a base não os sustenta); atraso da entrega e espera do
+motorista; modelo de previsão. Primeira evolução: prever quais itens de estoque acabam antes da próxima reposição.
 
 ---
 
@@ -248,7 +277,7 @@ O trecho com a captura pausada (A8) fica fora de A3 a A6.
 | Perda em reais | a perda é medida em pedidos; dinheiro é do Warehouse |
 | Terceira falha (restaurante com atraso de preparo em série) | evolução; o atraso aparece no painel como sintoma |
 | Previsão ou modelo estatístico | os alertas são regras fixas com parâmetros |
-| Análise histórica e retenção de cliente | são do Warehouse e do Lakehouse; o Kappa olha só o que o barramento retém |
+| Análise histórica | é do Warehouse e do Lakehouse; o Kappa olha só o que o barramento retém |
 
 ---
 
@@ -262,8 +291,8 @@ Os itens 2 e 3 foram **resolvidos em 2026-11-28**. Os demais são propostas, **a
 | 1 | Comissão é percentual fixo (RN-29): o histórico do restaurante não muda nada no dinheiro | Warehouse | Comissão por **plano do restaurante**, que muda no tempo; o repasse usa o plano vigente na compra (modelo real de planos com percentuais diferentes). |
 | 2 | O valor da taxa de entrega não tinha regra (RN-19 só diz que existe) | Warehouse, Kappa | **Resolvido (RN-43):** taxa base mais valor por km, congelada na compra, igual em todas as cidades. Taxa por cidade e multiplicador de demanda ficam como evolução; o multiplicador está fora do Kappa v1. Sem mudança no modelo nem nos dados. |
 | 3 | "Disponível" era só turno aberto (RN-06): motorista em entrega contaria como oferta | Kappa | **Resolvido (texto da RN-06):** turno aberto **e** nenhuma entrega atribuída (RN-42). O simulador já agia assim; sem mudança no modelo, nos dados ou no Warehouse. |
-| 4 | Recompra sem relação com a experiência | Lakehouse | Parâmetro do gerador (ver premissa do dado sintético na seção 2). |
-| 5 | Cupom e promoção | Lakehouse | Fora da v1. |
+| 4 | Recompra sem relação com a experiência | Lakehouse | **Encerrado em 2026-12-01 (ADR 022):** o problema do Lakehouse mudou para pedidos perdidos; o gerador não muda. |
+| 5 | Cupom e promoção | Lakehouse | Sem efeito depois da ADR 022. |
 
 ---
 

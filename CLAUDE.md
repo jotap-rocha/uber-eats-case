@@ -29,7 +29,7 @@ Pipeline completo de engenharia de dados construido como portfolio profissional,
 | Fontes (Docker local) | Postgres, Oracle Free 23ai (`gvenzl/oracle-free`), MongoDB. MinIO fora do escopo ([ADR 010](docs/adr/010-minio-fora-do-escopo-da-geracao.md)); contêiner e volume mantidos |
 | Geração de dados | ShadowTraffic (`gen-unified`, `shared/gen/unified/uber-eats.json.template`) |
 | Ingestão / CDC | Airbyte OSS no batch de Warehouse e Lakehouse da Azure (Postgres por CDC, Oracle por cursor `UPDATED_AT`); Debezium + Kafka Connect só no Kappa ([ADR 014](docs/adr/014-ingestao-batch-pelo-airbyte-e-debezium-so-no-kappa.md), [ADR 012](docs/adr/012-captura-dedicada-ao-kappa-na-fase-1.md)) |
-| Lakehouse | Databricks (Lakeflow/DLT, Unity Catalog), Bronze -> Silver -> Gold em `shared/pipeline/` |
+| Lakehouse | Databricks (Lakeflow/DLT, Unity Catalog), Bronze -> Silver -> Gold. Azure: `azure/lakehouse/` ([ADR 022](docs/adr/022-lakehouse-pedidos-perdidos-no-azure-databricks.md)); `shared/pipeline/` é do modelo antigo e está congelada |
 | Clouds (fases) | Azure (Fase 1), AWS (Fase 2), GCP (Fase 3), cada uma com Warehouse, Lakehouse e Kappa |
 | IaC | Terraform (`{aws,azure,gcp}/infra/`); DAB só para jobs Databricks |
 | Qualidade | `pytest` e `ruff` (testes por trilha em `{cloud}/tests/`) |
@@ -47,7 +47,7 @@ Regras do projeto que não se quebram sem decisão explícita do usuário. Valid
 
 ### Ambientes (dsv / prd)
 
-- **Dois ambientes.** `dsv` (desenvolvimento) e `prd` (produção). Hoje o par Databricks é `DEV` (`dbc-029603a1-3b9b`) e `PRD` (`dbc-30ffc0e9-e96a`), perfis em `~/.databrickscfg`. Ambos são workspaces AWS (`cloud.databricks.com`). O desenvolvimento Databricks usa o **Databricks Free Edition**, que não tem suporte a Terraform: nenhum workspace Databricks é criado por Terraform, e o lakehouse reaproveita o projeto anterior (novo lakehouse). Se algum dia houver workspace Azure Databricks, será decisão do usuário.
+- **Dois ambientes.** `dsv` (desenvolvimento) e `prd` (produção). Hoje o par Databricks é `DEV` (`dbc-029603a1-3b9b`) e `PRD` (`dbc-30ffc0e9-e96a`), perfis em `~/.databrickscfg`. Ambos são workspaces AWS (`cloud.databricks.com`). Esse par é **Databricks Free Edition**, que não tem suporte a Terraform. **Exceção, por decisão do usuário ([ADR 022](docs/adr/022-lakehouse-pedidos-perdidos-no-azure-databricks.md)):** o Lakehouse da Azure usa um workspace **Azure Databricks** próprio, criado por Terraform em `azure/infra/lakehouse/`, em serverless (hoje só `dsv`). Nenhum outro workspace Databricks nasce por Terraform sem nova decisão dele.
 - **Código único, parametrizado por ambiente.** PRD replica o DSV com os nomes dos ativos de PRD; a diferença vive só em variáveis (variáveis do bundle, `.tfvars`), nunca em edição manual de nomes no código.
 - **DSV:** escrita livre pelo agente. **PRD:** o agente nunca escreve direto (nada de CLI/SDK/SQL com `--profile PRD` que altere algo). Só promove por pipeline de deploy, com o mesmo código já validado no DSV e confirmação do usuário a cada deploy. Leitura no PRD (consulta, `bundle validate`) é livre.
 - **PRD é criado por fase e sob decisão do usuário**, não em toda nuvem de antemão. Até o CI existir, o agente não aplica nada em PRD.

@@ -2,9 +2,9 @@
 
 **Documento de planejamento**
 
-**Versão:** 2.3
+**Versão:** 2.5
 
-**Data:** Novembro/2026
+**Data:** Dezembro/2026
 
 > Renomeado de `docs/plan.md` para `docs/ROADMAP_ARQUITETURA_MULTICLOUD.md` (v1.1) — mesmo documento, nome mais intuitivo, refletindo o próprio título. Ver "Histórico de revisões" ao final.
 
@@ -89,10 +89,10 @@ Implementar as arquiteturas **Warehouse**, **Lakehouse** e **Kappa**, reaproveit
 | Ordem | Arquitetura | Ferramenta principal | Observação |
 |---|---|---|---|
 | 1ª | Warehouse | Synapse (**Dedicated SQL Pool**, v1.4 — não Serverless, não Fabric) | Modelagem dimensional (schema estrela + SCD tipo 2) — foco principal de aprendizado da fase. Serverless SQL Pool não suporta DML/`MERGE` (não é possível fazer SCD2 nele); Fabric foi avaliado e descartado — critério é "o que o mercado pede em vaga hoje", não "o que a Microsoft direciona agora" |
-| 2ª | Lakehouse | Databricks (reaproveitado do projeto já existente, **Free Edition**) + ADLS Gen2 | Silver/Gold e Unity Catalog mantidos como já implementados; a **ingestão da Bronze é revisada na v1.8** — consolidada via external table sobre o ADLS Gen2 (ver "Fase 1 — Arquitetura de Ingestão"), substituindo o `read_kafka()`/Redpanda do Oracle e o sync direto Airbyte→Databricks do Postgres usados hoje na Fase 0. Free Edition: workspace hospedado fora da subscription Azure (Terraform não o provisiona); DAB **confirmado funcionando** via Service Principal ou PAT |
+| 2ª | Lakehouse | **Azure Databricks** (workspace na própria conta, serverless) + ADLS Gen2 | Problema: pedidos perdidos. Código novo em `azure/lakehouse/`; `shared/pipeline/` congelada como referência; Bronze lê a landing do ADLS; workspace criado por Terraform ([ADR 022](../../docs/adr/022-lakehouse-pedidos-perdidos-no-azure-databricks.md), v2.5; substitui o Free Edition e o reaproveitamento de Silver e Gold) |
 | 3ª | Kappa | Event Hubs + Stream Analytics (ou Spark Structured Streaming) | Streaming em ambiente já conhecido, reduzindo o risco de aprender conceito novo (Kappa) e cloud nova ao mesmo tempo |
 
-**IaC/CI-CD:** Terraform (ADLS Gen2, Synapse, Event Hubs — **não** o workspace Databricks Free Edition, que fica fora da subscription) + DAB (jobs/pipelines do Lakehouse, validado no Free Edition) + pipeline CI/CD (ex: GitHub Actions). Padrão estabelecido nesta fase, reaproveitado nas seguintes.
+**IaC/CI-CD:** Terraform (ADLS Gen2, Synapse, Event Hubs e, desde a v2.5, o workspace Azure Databricks) + DAB (jobs/pipelines do Lakehouse) + pipeline CI/CD (ex: GitHub Actions; depois da conta, [ADR 020](../../docs/adr/020-esteira-de-cd-depois-da-conta-azure.md)). Padrão estabelecido nesta fase, reaproveitado nas seguintes.
 
 ---
 
@@ -122,7 +122,7 @@ Implementar as arquiteturas **Warehouse**, **Lakehouse** e **Kappa**, reaproveit
 
 **Pontos abertos (a resolver com spike no início da fase)**
 1. **Resolvido na v2.3 ([ADR 014](../../docs/adr/014-ingestao-batch-pelo-airbyte-e-debezium-so-no-kappa.md)): o trilho batch não usa sink; o texto abaixo fica como histórico.** **Sink Kafka Connect → ADLS.** O conector da Confluent é comercial (30 dias de teste) e fica descartado. Candidato: o sink de Azure Data Lake Gen2 do *stream-reactor* da Lenses (código aberto), a confirmar licença, formato Parquet/JSON e leitura dos eventos Debezium. Alternativas: Redpanda Connect (`azure_data_lake_gen2`, Parquet a confirmar) ou um consumidor Python simples.
-2. **Databricks Free Edition lendo o ADLS.** O Free Edition restringe o acesso de saída a domínios confiáveis e não aceita rede privada; não há garantia documentada de acesso ao Azure Storage. Testar com a conta já aberta. Se falhar, o lakehouse Azure exige um workspace Azure Databricks (créditos), o que é decisão do usuário (`CLAUDE.md`). O Warehouse não depende disso.
+2. **Resolvido na v2.5 ([ADR 022](../../docs/adr/022-lakehouse-pedidos-perdidos-no-azure-databricks.md)): o Lakehouse da Azure usa um workspace Azure Databricks**, sem Free Edition. Em aberto, para a primeira task na conta: confirmar que o serverless funciona na free account.
 3. **Resolvido na v2.4 ([ADR 021](../../docs/adr/021-problema-do-kappa-falhas-sistemicas.md)): problema de negócio do Kappa.** Torre de controle que detecta falhas sistêmicas (restaurante que parou de responder, cidade sem motorista) e mede a perda evitável em pedidos. O conector dedicado captura `orders`, `restaurant_orders`, `restaurant_order_status_transitions`, `deliveries`, `driver_assignments` e `shifts`. Detalhe e critérios de aceite na seção 3 de [`OBJETIVOS_DE_NEGOCIO_POR_ARQUITETURA.md`](OBJETIVOS_DE_NEGOCIO_POR_ARQUITETURA.md).
 
 #### Fase 1 — Arquitetura de Ingestão (histórico, v1.9 — superada pela v2.2)
@@ -280,3 +280,4 @@ Implementar as arquiteturas **Warehouse**, **Lakehouse** e **Kappa**, reaproveit
 | 2.2 | Novembro/2026 | **Redesenho após a regeração.** Decisões do usuário (2026-11-10): manter as **9 combinações** arquitetura × cloud; manter a **ingestão nativa** em AWS (DMS) e GCP (Datastream/Debezium Server); começar pela **Warehouse Azure**. A Fase 1 passa a seguir a [ADR 012](../../docs/adr/012-captura-dedicada-ao-kappa-na-fase-1.md): warehouse e lakehouse recebem do Debezium e do Airbyte locais direto no ADLS; o Kappa tem conector Debezium dedicado, registrado só na fase dele, no Event Hubs Standard. A "captura única com sink no Event Hubs" da v1.9 é superada. Alocação das fontes atualizada (ADR 006: pedido e catálogo no Postgres, pessoas no Oracle; ADR 010: MinIO fora; ADR 011: Debezium 3.7 e MongoDB em replica set; ADR 013: snapshot inicial aceito, 1 ano de histórico gerado pelo simulador). Pontos abertos na Fase 1: sink Kafka Connect → ADLS, acesso do Databricks Free Edition ao ADLS e o problema de negócio do Kappa. Estimativa de tempo reposta como referência, a reestimar ao fim do Warehouse Azure |
 | 2.3 | Novembro/2026 | Grill e revisão adversarial do projeto `azure-warehouse` (`.claude/projetos/azure-warehouse/01-grill.md`). [ADR 014](../../docs/adr/014-ingestao-batch-pelo-airbyte-e-debezium-so-no-kappa.md): Warehouse e Lakehouse ingerem por replicação em lote (Airbyte na Azure; Postgres por CDC, Oracle por cursor), o Debezium fica só no Kappa e o sink Kafka Connect → ADLS sai do desenho. [ADR 015](../../docs/adr/015-orquestrador-e-relogio-da-free-account-azure.md): o ADF liga e pausa o Synapse numa carga disparada pelo usuário; a conta Azure só abre com o código das três arquiteturas pronto; 25% do crédito em reserva. [ADR 016](../../docs/adr/016-promocao-dsv-prd-por-tag-e-aprovacao.md): prd por tag com aprovação, dsv com aprovação enquanto durar a free account, OIDC |
 | 2.4 | Novembro/2026 | Grill do problema do Kappa. [ADR 021](../../docs/adr/021-problema-do-kappa-falhas-sistemicas.md): fecha o ponto aberto 3 da Fase 1, com dois alertas (restaurante que parou de responder, cidade sem motorista), seis tabelas do Postgres no conector dedicado (10 event hubs, sem folga), referência do MongoDB só com identificador e janelas, limites de latência e de evento atrasado, e dez critérios de aceite com reprocessamento. RN-43 (taxa de entrega) nova e texto da RN-06 ajustado. Pendência para o `regeracao-f5`: cenários de falha dirigidos no simulador |
+| 2.5 | Dezembro/2026 | Grill do `azure-lakehouse`. [ADR 022](../../docs/adr/022-lakehouse-pedidos-perdidos-no-azure-databricks.md): o problema do Lakehouse passa a pedidos perdidos (nas três nuvens); na Azure, workspace Azure Databricks serverless criado por Terraform, código novo em `azure/lakehouse/` e perfil do MongoDB pelo Airbyte. Fecha o ponto aberto 2 da Fase 1 |
