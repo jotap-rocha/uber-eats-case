@@ -75,7 +75,8 @@ Variaveis: as do `shared/gen/.env` mais `TRACKING_SALT_ORDER` e `TRACKING_SALT_P
 | `.cursor/sdd/architecture/PIPELINE_MANDATORY_PRACTICES.yaml` | **Mandatos pipeline** — Teams, drift, quarentena, sentinela |
 | `shared/docs/MANDATOS_PIPELINE_DADOS.md` | Guia humano dos mandatos |
 | `.cursor/agents/domain/uber-eats-case-expert.md` | Agente especialista deste projeto |
-| `.cursor/agents/domain/cliente-{financeiro,retencao,operacao}.md` | Agentes-cliente (somente leitura): veredito de negócio por arquitetura; no azure-warehouse só o `cliente-financeiro` atua (matriz em `azure/docs/MATRIZ_VEREDITO_FINANCEIRO.md`) |
+| `.cursor/agents/domain/cliente-{financeiro,retencao,operacao}.md` | Agentes-cliente (somente leitura): veredito de negócio por arquitetura; no azure-warehouse só o `cliente-financeiro` atua (matriz em `azure/docs/MATRIZ_VEREDITO_FINANCEIRO.md`); o `cliente-retencao` (nome histórico) julga os **pedidos perdidos** do Lakehouse (ADR 022; matriz em `azure/docs/MATRIZ_VEREDITO_LAKEHOUSE.md`) |
+| `.claude/rules/azure-lakehouse.md` e `.claude/projetos/azure-lakehouse/` | Regra de edição do Lakehouse (desenho Azure, executado no Databricks Free Edition com landing no MinIO; `azure/lakehouse/`; ADR 023) e o PRD e o harness do projeto |
 | `.claude/rules/azure-warehouse-{sql,infra}.md` e skill `azure-warehouse-encerrar-sessao` | Regras do SQL/Terraform do Warehouse Azure e o procedimento de fim de sessão com recurso pago |
 | `agent-policies.yaml` (família `azure-cli`, `terraform apply`, PRD) | Freio mecânico: `apply` e pausa pedem ok; resume do pool, disparo do ADF e escrita em PRD são bloqueados |
 | `get_started/DEV_LOOP_Guia_Comandos.md` | Guia passo a passo do Dev Loop (L2): requirements → design → `/dev` |

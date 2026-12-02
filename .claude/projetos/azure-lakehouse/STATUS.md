@@ -4,9 +4,9 @@
 Bronze, Silver e Gold no Databricks sobre a landing do ADLS. Um dos 9 projetos `{cloud}-{arquitetura}`.  
 **Slug:** azure-lakehouse  
 **Iniciado em:** 2026-11-29  
-**Tipo:** pipeline cloud (Azure Databricks serverless + ADLS; Airbyte local)  
-**Fase atual:** 1 (grill) concluída em 2026-12-01 e estruturada pelo `harness-define` em 2026-12-02; próxima: `harness-design`
-(PRD e harness, sessão futura)
+**Tipo:** pipeline (desenho Azure; executado no Databricks Free Edition com landing no MinIO; Airbyte local)  
+**Fase atual:** 1 (grill) concluída em 2026-12-01 e estruturada pelo `harness-define` em 2026-12-02; `harness-design`
+(PRD e harness) feito em 2026-12-02; próxima: decidir o juiz adversarial sobre o PRD e depois `/to-tasks` (fase 4)
 
 ## SI assessment
 
@@ -15,7 +15,7 @@ produção; o agente nunca escreve em PRD. Detalhes nos invariantes do `CLAUDE.m
 
 ## Restrições desta fase
 
-- Nada toca a Azure (ADR 015: a conta só abre com as três arquiteturas prontas sem conta).
+- Nada toca a Azure: o Lakehouse não usa conta Azure (ADR 023). Não ligar gerador nem simulador; o Airbyte e a exposição do MinIO só o usuário dispara.
 - Não ligar gerador, simulador nem Airbyte.
 - Mudanças no gerador e no histórico viram **pendência para o `regeracao-f5`**, não execução daqui.
 - Não alterar arquivos do `azure-warehouse` nem do `regeracao-f5`.
@@ -31,8 +31,8 @@ que ele deve voltar à janela do `regeracao-f5`. A ADR 014 **já está na `main`
 |---|---|---|
 | 0 | [00-ideia.md](00-ideia.md) | ok (2026-11-29) |
 | 1 | [01-grill.md](01-grill.md) + [ADR 022](../../../docs/adr/022-lakehouse-pedidos-perdidos-no-azure-databricks.md) | grill concluído (2026-12-01); `harness-define` feito (2026-12-02); juiz adversarial: manual, a cargo do usuário (copia o `01-grill.md`; a crítica pode ser salva em `01b-judge.md`) |
-| 2 | 02-prd.md | não iniciado (fora desta sessão) |
-| 3 | 03-harness.md | não iniciado |
+| 2 | [02-prd.md](02-prd.md) | gerado e **revisado em 2026-12-02** após o juiz adversarial manual (GPT e Gemini; [triagem](02b-triagem.md)); **reescrito em 2026-12-02 para Free Edition + landing no MinIO** ([ADR 023](../../../docs/adr/023-lakehouse-no-free-edition-com-landing-no-minio.md), condicionada à prova do MinIO); R3 e R4 decididos; sem decisões abertas |
+| 3 | [03-harness.md](03-harness.md) | gerado e ajustado em 2026-12-02 (sem commit); decisões são propostas, sem entrevista; ordem de tasks começa pela prova do MinIO |
 | 4 | 04-tasks-index.md | não iniciado |
 | 5 | build | não iniciado |
 | 6 | 05-retro.md | não iniciado |

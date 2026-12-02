@@ -94,7 +94,7 @@
 | `pipeline-architect` | [`domain/pipeline-architect.md`](domain/pipeline-architect.md) | Especialista em orquestração — Airflow e Dagster: design de DAG, seleção de operator, dynamic task mapping, SLA e monitoramento. |
 | `uber-eats-case-expert` | [`domain/uber-eats-case-expert.md`](domain/uber-eats-case-expert.md) | Especialista no projeto uber-eats-case: fontes locais, ShadowTraffic, CDC, trilhas multi-cloud, dsv/prd e custo de nuvem. |
 | `cliente-financeiro` | [`domain/cliente-financeiro.md`](domain/cliente-financeiro.md) | Agente-cliente do Warehouse (Financeiro): julga se o dw resolve o fechamento financeiro; veredito reproduzível via matriz. Somente leitura; atua no azure-warehouse. |
-| `cliente-retencao` | [`domain/cliente-retencao.md`](domain/cliente-retencao.md) | Agente-cliente do Lakehouse (Produto/CRM): julga retenção e qualidade percebida. Somente leitura; criado para os projetos de Lakehouse, não atua no azure-warehouse. |
+| `cliente-retencao` | [`domain/cliente-retencao.md`](domain/cliente-retencao.md) | Agente-cliente do Lakehouse (Produto/CRM): julga se o Lakehouse responde aos pedidos perdidos (a receita que não entrou, ADR 022); nome histórico. Somente leitura; criado para os projetos de Lakehouse, não atua no azure-warehouse. |
 | `cliente-operacao` | [`domain/cliente-operacao.md`](domain/cliente-operacao.md) | Agente-cliente do Kappa (Operação): julga a torre de controle por cidade em minutos. Somente leitura; criado para os projetos de Kappa, não atua no azure-warehouse. |
 | `sql-capacity-expert` | [`domain/sql-capacity-expert.md`](domain/sql-capacity-expert.md) | Especialista no projeto **sql-capacity-prd** com foco em pipelines PySpark + SQL Server, execução em produção, troubl… |
 
