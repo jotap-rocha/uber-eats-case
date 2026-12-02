@@ -49,7 +49,7 @@ Retenção do cliente e qualidade percebida (Produto/CRM): "por que o cliente pa
 
 ## SI Assessment
 
-Nível: **a** (derivado dos invariantes do `CLAUDE.md`; confirmar no grill), dado 100% sintético. Sem
+Nível: **a** (derivado dos invariantes do `CLAUDE.md`; **confirmado pelo usuário em 2026-12-02**), dado 100% sintético. Sem
 `[AVISO_LGPD]` nem `rules/pii.md`. Valem `rules/seguranca.md` e os invariantes: não imprimir registros crus de
 `customers`/`drivers` (só contagens e agregados), bancos locais tratados como produção, nunca escrever em PRD.
 Ponto de atenção próprio deste projeto: o texto livre dos comentários de avaliação é sintético, mas a mesma regra
@@ -71,7 +71,8 @@ de não expor registro cru vale para exemplos em docs e PRs.
 | Campo | Valor |
 |---|---|
 | Runtime | databricks |
-| Declaração | herdada do azure-warehouse (2026-11-11); confirmar no grill |
+| Declaração | herdada do azure-warehouse (2026-11-11); confirmada no grill (Azure Databricks serverless, D5 e D13) |
+| AI-DEV-KIT (gate 4a-bis) | **sim**, confirmado pelo usuário em 2026-12-02 |
 
 ## Git
 
