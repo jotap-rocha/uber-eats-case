@@ -8,6 +8,7 @@ Dashboard das tasks locais (`tasks/{slug}/NN-titulo.md`). O `{slug}` é o mesmo 
 |---|---|---|---|
 | `regeracao-f5` | 01 a 20 | 01 a 16 feitas; **17 a 20 pausadas** (ver `.claude/projetos/azure-warehouse/PENDENCIA-REGERACAO.md`) | `.claude/projetos/regeracao-f5/04-tasks-index.md` |
 | `azure-warehouse` | 01 a 22 | 01 a 08 feitas (02 a 05 e 07 com um critério pendente com a conta); demais `not started` (criadas em 2026-11-20) | [04-tasks-index.md](../.claude/projetos/azure-warehouse/04-tasks-index.md) |
+| `azure-lakehouse` | 01 a 18 | todas `not started` (criadas em 2026-12-02); primeira: prova do MinIO (03) | [04-tasks-index.md](../.claude/projetos/azure-lakehouse/04-tasks-index.md) |
 
 ## azure-warehouse
 
@@ -44,3 +45,32 @@ task 17.
 
 Fases: **Etapa A** (01 a 13) e **Etapa B** (14 a 16) antes da conta; gate 17; **com a conta** 18 a 22 (a 18 é a
 primeira após o cadastro). Podem começar já: 01, 06 (sem bloqueio) e, depois da 01, 02, 04, 05 e 08.
+
+## azure-lakehouse
+
+**Objetivo:** Lakehouse medalhão (Bronze, Silver, Gold) dos **pedidos perdidos** (a receita que não entrou), desenho Azure executado no
+Databricks Free Edition com landing no MinIO ([ADR 023](../docs/adr/023-lakehouse-no-free-edition-com-landing-no-minio.md)), sem custo e sem conta Azure.
+
+Convenção: o que depende de execução no Databricks fica como **pendente de execução** (com waiver humano no manifesto), nunca verde.
+**Gate 1** = task 03 (prova do MinIO); **gate 2** = task 09 (prova vertical, com ponto de parada). O PR só abre na entrega final.
+
+| # | Task | Status | Bloqueada por |
+|---|---|---|---|
+| 01 | [Infra de teste do Lakehouse](azure-lakehouse/01-infra-de-teste-lakehouse.md) | not started | none |
+| 02 | [Freio do disparo do Job](azure-lakehouse/02-freio-do-disparo-do-job.md) | not started | 01 |
+| 03 | [Prova do MinIO e do Airbyte (gate 1)](azure-lakehouse/03-prova-do-minio-e-airbyte.md) | not started | 01 |
+| 04 | [Mapeamento Azure e inventário](azure-lakehouse/04-mapeamento-azure-e-inventario.md) | not started | 03 |
+| 05 | [Referência congelada](azure-lakehouse/05-referencia-congelada.md) | not started | 01 |
+| 06 | [Casos de mesa](azure-lakehouse/06-casos-de-mesa.md) | not started | 05 |
+| 07 | [Matriz do veredito preenchida](azure-lakehouse/07-matriz-do-veredito.md) | not started | 05, 06 |
+| 08 | [Contrato ODCS da Silver](azure-lakehouse/08-contrato-odcs-da-silver.md) | not started | 01 |
+| 09 | [Prova vertical no DEV (gate 2)](azure-lakehouse/09-prova-vertical-no-dev.md) | not started | 03, 08 |
+| 10 | [Bronze dos 11 conjuntos](azure-lakehouse/10-bronze-dos-11-conjuntos.md) | not started | 09 |
+| 11 | [Silver base](azure-lakehouse/11-silver-base.md) | not started | 10, 08 |
+| 12 | [Silver: causa, cascata e entrega falhada](azure-lakehouse/12-silver-causa-e-cascata.md) | not started | 11 |
+| 13 | [Silver: janelas, posição e status no tempo](azure-lakehouse/13-silver-janelas-e-status.md) | not started | 11, 07 |
+| 14 | [Gold G1 e conferências A1 a A5](azure-lakehouse/14-gold-g1-e-conferencias.md) | not started | 06, 07, 12, 13 |
+| 15 | [Gold G3 e conferência A7](azure-lakehouse/15-gold-g3-rupturas.md) | not started | 07, 11 |
+| 16 | [Gold G2 e conferência A6](azure-lakehouse/16-gold-g2-marca-exata.md) | not started | 14 |
+| 17 | [Job completo, A9, C1 e grants](azure-lakehouse/17-job-completo-e-a9.md) | not started | 14, 15, 16 |
+| 18 | [Veredito e encerramento](azure-lakehouse/18-veredito-e-encerramento.md) | not started | 17 |
