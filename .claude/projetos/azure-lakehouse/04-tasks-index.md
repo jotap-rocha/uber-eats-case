@@ -9,7 +9,7 @@ acesso ao MinIO é o usuário.
 
 | # | Task | Status | Bloqueada por |
 |---|---|---|---|
-| 01 | [Infra de teste do Lakehouse](../../../tasks/azure-lakehouse/01-infra-de-teste-lakehouse.md) | not started | none |
+| 01 | [Infra de teste do Lakehouse](../../../tasks/azure-lakehouse/01-infra-de-teste-lakehouse.md) | done (2026-12-02) | none |
 | 02 | [Freio do disparo do Job](../../../tasks/azure-lakehouse/02-freio-do-disparo-do-job.md) | not started | 01 |
 | 03 | [Prova do MinIO e do Airbyte (gate 1)](../../../tasks/azure-lakehouse/03-prova-do-minio-e-airbyte.md) | not started | 01 |
 | 04 | [Mapeamento Azure e inventário](../../../tasks/azure-lakehouse/04-mapeamento-azure-e-inventario.md) | not started | 03 |
