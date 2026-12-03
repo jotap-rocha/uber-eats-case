@@ -1,0 +1,46 @@
+task_id: "05"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_reference_export.py::test_single_readonly_repeatable_read_transaction"
+    test_paths:
+      - "azure/lakehouse/tests/test_reference_export.py"
+    exit_code: 0
+    log_path: "logs/05/ac1.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_reference_export.py::test_output_has_no_customer_id_or_raw_rows"
+    test_paths:
+      - "azure/lakehouse/tests/test_reference_export.py"
+    exit_code: 0
+    log_path: "logs/05/ac2.log"
+  ac3:
+    id: ac3
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_reference_queries.py::test_cutoff_on_business_timestamp_excludes_in_progress"
+    test_paths:
+      - "azure/lakehouse/tests/test_reference_queries.py"
+    exit_code: 0
+    log_path: "logs/05/ac3.log"
+  ac4:
+    id: ac4
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_reference_export.py::test_manifest_has_cutoff_hashes_and_version"
+    test_paths:
+      - "azure/lakehouse/tests/test_reference_export.py"
+    exit_code: 0
+    log_path: "logs/05/ac4.log"
+  ac5:
+    id: ac5
+    command: "python azure/lakehouse/src/reference_export.py --cutoff-ts '2026-11-12 23:59:59' --output-dir .cache/lakehouse_reference_2026-11-12 --pg-container postgres-ubereats --pg-db ubereats_db --pg-user usrUberEats --mongo-container mongo-ubereats --mongo-db ubereats"
+    exit_code: 0
+    log_path: "logs/05/ac5.log"
+    waiver:
+      human: true
+      reason: "execução real somente leitura sobre postgres-ubereats e mongo-ubereats (simulador desligado); só agregados registrados em azure/docs/REFERENCIA_CONGELADA_LAKEHOUSE.md"
+  ac6:
+    id: ac6
+    command: "manual: leitura de tasks/azure-warehouse/06-confirmar-delete-simulador.md e azure/docs/PROVA_LOCAL_AIRBYTE.md"
+    exit_code: 0
+    log_path: "logs/05/ac6.log"
+    waiver:
+      human: true
+      reason: "leitura de documento existente anotada em azure/docs/REFERENCIA_CONGELADA_LAKEHOUSE.md"
