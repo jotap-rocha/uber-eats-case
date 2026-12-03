@@ -1,0 +1,9 @@
+task_id: "03"
+criteria:
+  ac7:
+    id: ac7
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_minio_proof_report.py::test_no_secrets_in_report_and_config"
+    test_paths:
+      - "azure/lakehouse/tests/test_minio_proof_report.py"
+    exit_code: 0
+    log_path: "logs/03/ac7.log"
