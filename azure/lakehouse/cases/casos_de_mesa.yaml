@@ -1,0 +1,556 @@
+# Casos de mesa independentes (azure-lakehouse, Task 06)
+#
+# Regras:
+#   - 13 atendimentos reais do Postgres/MongoDB locais (lidos em somente leitura),
+#     com eventos brutos (somente IDs de atendimento/pedido/restaurante, status,
+#     horários, itens e janelas; NUNCA identificadores de cliente ou motorista,
+#     endereço ou dado pessoal).
+#   - Todos os valores em `esperado` foram calculados à mão a partir dos eventos
+#     brutos (`origem_esperado: manual`, `derivado_do_sql: false`), de forma
+#     independente de `azure/matrix/lakehouse_reference.sql` e do pipeline Lakeflow.
+#   - Pendente de revisão manual pelo usuário (ac4).
+
+versao: "1.0"
+cutoff_ts_referencia: "2026-11-12 23:59:59"
+origem_esperado: "manual"
+derivado_do_sql: false
+revisao_humana_ac4: "pendente"
+
+casos:
+  - case_id: "CM-01"
+    restaurant_order_id: 53
+    order_id: 49
+    restaurant_id: 180
+    city_id: 3550308
+    categorias: ["cascata_rn34"]
+    origem_esperado: "manual"
+    derivado_do_sql: false
+    eventos_brutos:
+      status_final: "cancelled"
+      end_reason: "other_restaurant_dropped"
+      delivery_status: "cancelled"
+      outro_atendimento_pedido:
+        restaurant_order_id: 52
+        status: "rejected"
+        end_reason: "restaurant_declined"
+      janelas_mongodb:
+        - {start_time: "06:30", end_time: "14:00"}
+      transicoes:
+        - {seq: 1, from: null, to: "in_analysis", actor: "customer", reason: null, at: "2025-11-10 08:19:41"}
+        - {seq: 2, from: "in_analysis", to: "accepted", actor: "restaurant", reason: null, at: "2025-11-10 08:23:16"}
+        - {seq: 3, from: "accepted", to: "preparing", actor: "restaurant", reason: null, at: "2025-11-10 08:23:57"}
+        - {seq: 4, from: "preparing", to: "cancelled", actor: "customer", reason: "other_restaurant_dropped", at: "2025-11-10 08:26:58"}
+      itens:
+        - {line: 1, product_id: 18003, unit_price: "39.90", quantity: 3, total_amount: "119.70"}
+        - {line: 2, product_id: 18001, unit_price: "14.90", quantity: 3, total_amount: "44.70"}
+        - {line: 3, product_id: 18008, unit_price: "18.90", quantity: 1, total_amount: "18.90"}
+    esperado:
+      encerrado: true
+      perdido: true
+      terminal_at: "2025-11-10 08:26:58"
+      valor_itens: "183.30"
+      qtd_itens: 7
+      causa: "recusa_ou_problema_do_restaurante"
+      responsavel: "restaurante"
+      controlavel: true
+      posicao_janela: "dentro"
+      minutos_ate_fim_janela: 334
+    justificativa_manual: >
+      Soma dos itens = 119.70 + 44.70 + 18.90 = 183.30 (7 unidades). Cancelado por
+      other_restaurant_dropped às 08:26:58; pela RN-34 herda a causa e o responsável do outro
+      atendimento do pedido 49 (ro=52, rejected por restaurant_declined -> recusa_ou_problema_do_restaurante,
+      restaurante, controlável). 08:26 está dentro de 06:30-14:00 (faltam 334 min até 14:00).
+
+  - case_id: "CM-02"
+    restaurant_order_id: 266
+    order_id: 242
+    restaurant_id: 84
+    city_id: 3550308
+    categorias: ["cascata_rn34"]
+    origem_esperado: "manual"
+    derivado_do_sql: false
+    eventos_brutos:
+      status_final: "cancelled"
+      end_reason: "other_restaurant_dropped"
+      delivery_status: "cancelled"
+      outro_atendimento_pedido:
+        restaurant_order_id: 265
+        status: "rejected"
+        end_reason: "restaurant_declined"
+      janelas_mongodb:
+        - {start_time: "11:00", end_time: "15:00"}
+        - {start_time: "18:00", end_time: "23:00"}
+      transicoes:
+        - {seq: 1, from: null, to: "in_analysis", actor: "customer", reason: null, at: "2025-11-10 12:08:21"}
+        - {seq: 2, from: "in_analysis", to: "accepted", actor: "restaurant", reason: null, at: "2025-11-10 12:11:56"}
+        - {seq: 3, from: "accepted", to: "preparing", actor: "restaurant", reason: null, at: "2025-11-10 12:14:17"}
+        - {seq: 4, from: "preparing", to: "cancelled", actor: "customer", reason: "other_restaurant_dropped", at: "2025-11-10 12:21:10"}
+      itens:
+        - {line: 1, product_id: 8402, unit_price: "36.90", quantity: 1, total_amount: "36.90"}
+        - {line: 2, product_id: 8403, unit_price: "34.90", quantity: 2, total_amount: "69.80"}
+        - {line: 3, product_id: 8407, unit_price: "14.90", quantity: 1, total_amount: "14.90"}
+        - {line: 4, product_id: 8405, unit_price: "29.90", quantity: 3, total_amount: "89.70"}
+    esperado:
+      encerrado: true
+      perdido: true
+      terminal_at: "2025-11-10 12:21:10"
+      valor_itens: "211.30"
+      qtd_itens: 7
+      causa: "recusa_ou_problema_do_restaurante"
+      responsavel: "restaurante"
+      controlavel: true
+      posicao_janela: "dentro"
+      minutos_ate_fim_janela: 159
+    justificativa_manual: >
+      Soma dos itens = 36.90 + 69.80 + 14.90 + 89.70 = 211.30 (7 unidades). Cascata RN-34
+      do pedido 242: herda de ro=265 (restaurant_declined -> recusa_ou_problema_do_restaurante,
+      restaurante, controlável). 12:21 está dentro da 1ª janela 11:00-15:00 (faltam 159 min).
+
+  - case_id: "CM-03"
+    restaurant_order_id: 337
+    order_id: 309
+    restaurant_id: 116
+    city_id: 3106200
+    categorias: ["ruptura_com_comprometido"]
+    origem_esperado: "manual"
+    derivado_do_sql: false
+    eventos_brutos:
+      status_final: "rejected"
+      end_reason: "out_of_stock"
+      delivery_status: "cancelled"
+      janelas_mongodb:
+        - {start_time: "06:30", end_time: "14:00"}
+      transicoes:
+        - {seq: 1, from: null, to: "in_analysis", actor: "customer", reason: null, at: "2025-11-10 12:38:55"}
+        - {seq: 2, from: "in_analysis", to: "rejected", actor: "restaurant", reason: "out_of_stock", at: "2025-11-10 12:40:16"}
+      itens:
+        - {line: 1, product_id: 11604, unit_price: "34.90", quantity: 3, total_amount: "104.70"}
+        - {line: 2, product_id: 11601, unit_price: "21.90", quantity: 3, total_amount: "65.70"}
+        - {line: 3, product_id: 11607, unit_price: "12.90", quantity: 1, total_amount: "12.90"}
+        - {line: 4, product_id: 11602, unit_price: "38.90", quantity: 2, total_amount: "77.80"}
+      estoque_no_instante_rejeicao:
+        - {stock_item_id: 11601, saldo_fisico: "3.000", comprometido: "3.000", necessario: "3.000", minutos_ate_reposicao: "1009.73"}
+        - {stock_item_id: 11607, saldo_fisico: "115.000", comprometido: "30.000", necessario: "90.000", minutos_ate_reposicao: "2449.73"}
+    esperado:
+      encerrado: true
+      perdido: true
+      terminal_at: "2025-11-10 12:40:16"
+      valor_itens: "261.10"
+      qtd_itens: 9
+      causa: "falta_de_estoque"
+      responsavel: "restaurante"
+      controlavel: true
+      posicao_janela: "dentro"
+      minutos_ate_fim_janela: 80
+      itens_faltantes:
+        - {stock_item_id: 11601, saldo_disponivel: "0.000", necessario: "3.000", minutos_ate_reposicao: "1009.73"}
+        - {stock_item_id: 11607, saldo_disponivel: "85.000", necessario: "90.000", minutos_ate_reposicao: "2449.73"}
+    justificativa_manual: >
+      Soma dos itens = 104.70 + 65.70 + 12.90 + 77.80 = 261.10 (9 unidades). Rejeitado por
+      out_of_stock às 12:40:16. Sem o comprometido, 11601 (3 >= 3) e 11607 (115 >= 90)
+      pareceriam suficientes; descontando o comprometido (3 e 30), saldo_disponivel cai para
+      0 < 3 e 85 < 90, gerando 2 linhas em G3. 12:40 está dentro de 06:30-14:00 (80 min).
+
+  - case_id: "CM-04"
+    restaurant_order_id: 7050
+    order_id: 6515
+    restaurant_id: 132
+    city_id: 4314902
+    categorias: ["ruptura_com_comprometido"]
+    origem_esperado: "manual"
+    derivado_do_sql: false
+    eventos_brutos:
+      status_final: "rejected"
+      end_reason: "out_of_stock"
+      delivery_status: "cancelled"
+      janelas_mongodb:
+        - {start_time: "17:00", end_time: "23:30"}
+      transicoes:
+        - {seq: 1, from: null, to: "in_analysis", actor: "customer", reason: null, at: "2025-11-15 21:24:19"}
+        - {seq: 2, from: "in_analysis", to: "rejected", actor: "restaurant", reason: "out_of_stock", at: "2025-11-15 21:27:11"}
+      itens:
+        - {line: 1, product_id: 13205, unit_price: "34.90", quantity: 2, total_amount: "69.80"}
+        - {line: 2, product_id: 13206, unit_price: "12.90", quantity: 1, total_amount: "12.90"}
+        - {line: 3, product_id: 13208, unit_price: "8.90", quantity: 1, total_amount: "8.90"}
+      estoque_no_instante_rejeicao:
+        - {stock_item_id: 13209, saldo_fisico: "85.000", comprometido: "60.000", necessario: "30.000", minutos_ate_reposicao: null}
+    esperado:
+      encerrado: true
+      perdido: true
+      terminal_at: "2025-11-15 21:27:11"
+      valor_itens: "91.60"
+      qtd_itens: 4
+      causa: "falta_de_estoque"
+      responsavel: "restaurante"
+      controlavel: true
+      posicao_janela: "dentro"
+      minutos_ate_fim_janela: 123
+      itens_faltantes:
+        - {stock_item_id: 13209, saldo_disponivel: "25.000", necessario: "30.000", minutos_ate_reposicao: null}
+    justificativa_manual: >
+      Soma dos itens = 69.80 + 12.90 + 8.90 = 91.60 (4 unidades). No instante 21:27:11 o item
+      13209 tem saldo físico 85 e comprometido 60 -> disponível 25 < 30; não há restock até o
+      corte, logo minutos_ate_reposicao deve ser nulo (nunca zero). 21:27 dentro de 17:00-23:30.
+
+  - case_id: "CM-05"
+    restaurant_order_id: 329
+    order_id: 301
+    restaurant_id: 72
+    city_id: 3550308
+    categorias: ["entrega_falhada"]
+    origem_esperado: "manual"
+    derivado_do_sql: false
+    eventos_brutos:
+      status_final: "picked_up"
+      end_reason: null
+      delivery_status: "undelivered"
+      delivery_failure_reason: "driver_unable"
+      delivery_finished_at: "2025-11-10 12:58:02"
+      janelas_mongodb:
+        - {start_time: "11:00", end_time: "15:00"}
+        - {start_time: "18:00", end_time: "23:00"}
+      transicoes:
+        - {seq: 1, from: null, to: "in_analysis", actor: "customer", reason: null, at: "2025-11-10 12:37:49"}
+        - {seq: 2, from: "in_analysis", to: "accepted", actor: "restaurant", reason: null, at: "2025-11-10 12:41:11"}
+        - {seq: 3, from: "accepted", to: "preparing", actor: "restaurant", reason: null, at: "2025-11-10 12:42:12"}
+        - {seq: 4, from: "preparing", to: "ready_for_pickup", actor: "restaurant", reason: null, at: "2025-11-10 12:44:37"}
+        - {seq: 5, from: "ready_for_pickup", to: "picked_up", actor: "driver", reason: null, at: "2025-11-10 12:51:13"}
+      itens:
+        - {line: 1, product_id: 7208, unit_price: "9.90", quantity: 1, total_amount: "9.90"}
+    esperado:
+      encerrado: true
+      perdido: true
+      terminal_at: "2025-11-10 12:58:02"
+      valor_itens: "9.90"
+      qtd_itens: 1
+      causa: "falha_na_entrega"
+      responsavel: "plataforma"
+      controlavel: true
+      posicao_janela: "dentro"
+      minutos_ate_fim_janela: 122
+    justificativa_manual: >
+      Item único = 9.90. Embora picked_up às 12:51:13, a entrega terminou undelivered por
+      driver_unable às 12:58:02: horário da perda = deliveries.finished_at, causa = falha_na_entrega,
+      responsável = plataforma, controlável = true. 12:58 dentro de 11:00-15:00 (122 min).
+
+  - case_id: "CM-06"
+    restaurant_order_id: 175
+    order_id: 163
+    restaurant_id: 70
+    city_id: 4314902
+    categorias: ["entrega_falhada"]
+    origem_esperado: "manual"
+    derivado_do_sql: false
+    eventos_brutos:
+      status_final: "picked_up"
+      end_reason: null
+      delivery_status: "undelivered"
+      delivery_failure_reason: "customer_absent"
+      delivery_finished_at: "2025-11-10 12:19:39"
+      janelas_mongodb:
+        - {start_time: "10:30", end_time: "14:30"}
+        - {start_time: "17:30", end_time: "22:00"}
+      transicoes:
+        - {seq: 1, from: null, to: "in_analysis", actor: "customer", reason: null, at: "2025-11-10 11:31:11"}
+        - {seq: 2, from: "in_analysis", to: "accepted", actor: "restaurant", reason: null, at: "2025-11-10 11:35:24"}
+        - {seq: 3, from: "accepted", to: "preparing", actor: "restaurant", reason: null, at: "2025-11-10 11:37:27"}
+        - {seq: 4, from: "preparing", to: "ready_for_pickup", actor: "restaurant", reason: null, at: "2025-11-10 11:37:57"}
+        - {seq: 5, from: "ready_for_pickup", to: "picked_up", actor: "driver", reason: null, at: "2025-11-10 11:44:24"}
+      itens:
+        - {line: 1, product_id: 7009, unit_price: "12.90", quantity: 1, total_amount: "12.90"}
+        - {line: 2, product_id: 7010, unit_price: "11.90", quantity: 2, total_amount: "23.80"}
+    esperado:
+      encerrado: true
+      perdido: true
+      terminal_at: "2025-11-10 12:19:39"
+      valor_itens: "36.70"
+      qtd_itens: 3
+      causa: "cliente_ausente"
+      responsavel: "cliente"
+      controlavel: false
+      posicao_janela: "dentro"
+      minutos_ate_fim_janela: 131
+    justificativa_manual: >
+      Soma dos itens = 12.90 + 23.80 = 36.70 (3 unidades). Retirado às 11:44:24, mas entrega
+      falhou por customer_absent às 12:19:39: horário = deliveries.finished_at, causa =
+      cliente_ausente, responsável = cliente, controlável = false (não entra no teste G2).
+
+  - case_id: "CM-07"
+    restaurant_order_id: 11
+    order_id: 10
+    restaurant_id: 80
+    city_id: 4106902
+    categorias: ["causa_sorteada"]
+    origem_esperado: "manual"
+    derivado_do_sql: false
+    eventos_brutos:
+      status_final: "rejected"
+      end_reason: "restaurant_declined"
+      delivery_status: "cancelled"
+      janelas_mongodb:
+        - {start_time: "06:30", end_time: "14:00"}
+      transicoes:
+        - {seq: 1, from: null, to: "in_analysis", actor: "customer", reason: null, at: "2025-11-10 07:00:51"}
+        - {seq: 2, from: "in_analysis", to: "rejected", actor: "restaurant", reason: "restaurant_declined", at: "2025-11-10 07:02:23"}
+      itens:
+        - {line: 1, product_id: 8007, unit_price: "19.90", quantity: 2, total_amount: "39.80"}
+        - {line: 2, product_id: 8004, unit_price: "46.90", quantity: 3, total_amount: "140.70"}
+        - {line: 3, product_id: 8003, unit_price: "21.90", quantity: 1, total_amount: "21.90"}
+    esperado:
+      encerrado: true
+      perdido: true
+      terminal_at: "2025-11-10 07:02:23"
+      valor_itens: "202.40"
+      qtd_itens: 6
+      causa: "recusa_ou_problema_do_restaurante"
+      responsavel: "restaurante"
+      controlavel: true
+      posicao_janela: "dentro"
+      minutos_ate_fim_janela: 418
+    justificativa_manual: >
+      Soma dos itens = 39.80 + 140.70 + 21.90 = 202.40 (6 unidades). Recusa sorteada no
+      simulador (restaurant_declined): causa = recusa_ou_problema_do_restaurante, responsável =
+      restaurante, controlável = true. 07:02 dentro de 06:30-14:00 (418 min até 14:00).
+
+  - case_id: "CM-08"
+    restaurant_order_id: 1
+    order_id: 1
+    restaurant_id: 83
+    city_id: 3550308
+    categorias: ["causa_sorteada"]
+    origem_esperado: "manual"
+    derivado_do_sql: false
+    eventos_brutos:
+      status_final: "rejected"
+      end_reason: "analysis_timeout"
+      delivery_status: "cancelled"
+      janelas_mongodb:
+        - {start_time: "06:30", end_time: "14:00"}
+      transicoes:
+        - {seq: 1, from: null, to: "in_analysis", actor: "customer", reason: null, at: "2025-11-10 06:30:09"}
+        - {seq: 2, from: "in_analysis", to: "rejected", actor: "platform", reason: "analysis_timeout", at: "2025-11-10 06:35:09"}
+      itens:
+        - {line: 1, product_id: 8308, unit_price: "19.90", quantity: 1, total_amount: "19.90"}
+        - {line: 2, product_id: 8302, unit_price: "39.90", quantity: 1, total_amount: "39.90"}
+        - {line: 3, product_id: 8309, unit_price: "9.90", quantity: 2, total_amount: "19.80"}
+    esperado:
+      encerrado: true
+      perdido: true
+      terminal_at: "2025-11-10 06:35:09"
+      valor_itens: "79.60"
+      qtd_itens: 4
+      causa: "restaurante_nao_respondeu"
+      responsavel: "restaurante"
+      controlavel: true
+      posicao_janela: "dentro"
+      minutos_ate_fim_janela: 445
+    justificativa_manual: >
+      Soma dos itens = 19.90 + 39.90 + 19.80 = 79.60 (4 unidades). Timeout de análise exato de
+      5 min (06:30:09 -> 06:35:09, RN-28), causa sorteada: restaurante_nao_respondeu,
+      responsável = restaurante, controlável = true. 06:35 dentro de 06:30-14:00 (445 min).
+
+  - case_id: "CM-09"
+    restaurant_order_id: 84
+    order_id: 78
+    restaurant_id: 20
+    city_id: 3304557
+    categorias: ["causa_sorteada"]
+    origem_esperado: "manual"
+    derivado_do_sql: false
+    eventos_brutos:
+      status_final: "cancelled"
+      end_reason: "customer_request"
+      delivery_status: "delivered"
+      delivery_finished_at: "2025-11-10 10:35:15"
+      janelas_mongodb:
+        - {start_time: "06:30", end_time: "14:00"}
+      transicoes:
+        - {seq: 1, from: null, to: "in_analysis", actor: "customer", reason: null, at: "2025-11-10 09:16:16"}
+        - {seq: 2, from: "in_analysis", to: "cancelled", actor: "customer", reason: "customer_request", at: "2025-11-10 09:17:27"}
+      itens:
+        - {line: 1, product_id: 2008, unit_price: "14.90", quantity: 1, total_amount: "14.90"}
+        - {line: 2, product_id: 2007, unit_price: "19.90", quantity: 2, total_amount: "39.80"}
+    esperado:
+      encerrado: true
+      perdido: true
+      terminal_at: "2025-11-10 09:17:27"
+      valor_itens: "54.70"
+      qtd_itens: 3
+      causa: "desistencia"
+      responsavel: "cliente"
+      controlavel: false
+      posicao_janela: "dentro"
+      minutos_ate_fim_janela: 283
+    justificativa_manual: >
+      Soma dos itens = 14.90 + 39.80 = 54.70 (3 unidades). Cancelamento parcial do atendimento 84
+      em análise por customer_request às 09:17:27 (o outro atendimento do pedido 78 seguiu e foi
+      entregue às 10:35:15, RN-10). Mesmo com delivery=delivered no pedido, este atendimento é
+      perdido por desistencia (cliente, controlável = false) no horário 09:17:27.
+
+  - case_id: "CM-10"
+    restaurant_order_id: 11981
+    order_id: 11075
+    restaurant_id: 226
+    city_id: 3304557
+    categorias: ["borda_janela_inicio", "causa_sorteada"]
+    origem_esperado: "manual"
+    derivado_do_sql: false
+    eventos_brutos:
+      status_final: "rejected"
+      end_reason: "restaurant_declined"
+      delivery_status: "cancelled"
+      janelas_mongodb:
+        - {start_time: "11:30", end_time: "15:30"}
+        - {start_time: "19:00", end_time: "23:30"}
+      transicoes:
+        - {seq: 1, from: null, to: "in_analysis", actor: "customer", reason: null, at: "2025-11-20 11:30:11"}
+        - {seq: 2, from: "in_analysis", to: "rejected", actor: "restaurant", reason: "restaurant_declined", at: "2025-11-20 11:30:30"}
+      itens:
+        - {line: 1, product_id: 22604, unit_price: "39.90", quantity: 3, total_amount: "119.70"}
+        - {line: 2, product_id: 22603, unit_price: "32.90", quantity: 3, total_amount: "98.70"}
+        - {line: 3, product_id: 22605, unit_price: "34.90", quantity: 1, total_amount: "34.90"}
+    esperado:
+      encerrado: true
+      perdido: true
+      terminal_at: "2025-11-20 11:30:30"
+      valor_itens: "253.30"
+      qtd_itens: 7
+      causa: "recusa_ou_problema_do_restaurante"
+      responsavel: "restaurante"
+      controlavel: true
+      posicao_janela: "dentro"
+      minutos_ate_fim_janela: 240
+    justificativa_manual: >
+      Soma dos itens = 119.70 + 98.70 + 34.90 = 253.30 (7 unidades). Rejeitado às 11:30:30,
+      exatamente no minuto de início da 1ª janela (11:30-15:30). Como o início da janela é
+      inclusivo, a posição é dentro com 15:30 - 11:30 = 240 min até o fim.
+
+  - case_id: "CM-11"
+    restaurant_order_id: 528
+    order_id: 484
+    restaurant_id: 63
+    city_id: 3550308
+    categorias: ["borda_janela_fim"]
+    origem_esperado: "manual"
+    derivado_do_sql: false
+    eventos_brutos:
+      status_final: "picked_up"
+      end_reason: null
+      delivery_status: "delivered"
+      delivery_finished_at: "2025-11-10 14:28:44"
+      janelas_mongodb:
+        - {start_time: "10:30", end_time: "14:30"}
+        - {start_time: "17:30", end_time: "22:00"}
+      transicoes:
+        - {seq: 1, from: null, to: "in_analysis", actor: "customer", reason: null, at: "2025-11-10 14:01:23"}
+        - {seq: 2, from: "in_analysis", to: "accepted", actor: "restaurant", reason: null, at: "2025-11-10 14:03:53"}
+        - {seq: 3, from: "accepted", to: "preparing", actor: "restaurant", reason: null, at: "2025-11-10 14:05:16"}
+        - {seq: 4, from: "preparing", to: "ready_for_pickup", actor: "restaurant", reason: null, at: "2025-11-10 14:13:15"}
+        - {seq: 5, from: "ready_for_pickup", to: "picked_up", actor: "driver", reason: null, at: "2025-11-10 14:23:29"}
+      itens:
+        - {line: 1, product_id: 6301, unit_price: "38.90", quantity: 2, total_amount: "77.80"}
+        - {line: 2, product_id: 6302, unit_price: "34.90", quantity: 3, total_amount: "104.70"}
+    esperado:
+      encerrado: true
+      perdido: false
+      terminal_at: "2025-11-10 14:28:44"
+      valor_itens: "182.50"
+      qtd_itens: 5
+      causa: null
+      responsavel: null
+      controlavel: null
+      posicao_janela: "dentro"
+      minutos_ate_fim_janela: 2
+    justificativa_manual: >
+      Soma dos itens = 77.80 + 104.70 = 182.50 (5 unidades). Atendimento concretizado
+      (picked_up + delivered) às 14:28:44, 2 minutos antes do fim exclusivo da 1ª janela
+      (10:30-14:30) -> dentro, minutos_ate_fim_janela = 2.
+
+  - case_id: "CM-12"
+    restaurant_order_id: 361
+    order_id: 330
+    restaurant_id: 121
+    city_id: 4106902
+    categorias: ["borda_janela_fim"]
+    origem_esperado: "manual"
+    derivado_do_sql: false
+    eventos_brutos:
+      status_final: "picked_up"
+      end_reason: null
+      delivery_status: "delivered"
+      delivery_finished_at: "2025-11-10 14:03:57"
+      janelas_mongodb:
+        - {start_time: "06:30", end_time: "14:00"}
+      transicoes:
+        - {seq: 1, from: null, to: "in_analysis", actor: "customer", reason: null, at: "2025-11-10 12:47:17"}
+        - {seq: 2, from: "in_analysis", to: "accepted", actor: "restaurant", reason: null, at: "2025-11-10 12:48:57"}
+        - {seq: 3, from: "accepted", to: "preparing", actor: "restaurant", reason: null, at: "2025-11-10 12:50:35"}
+        - {seq: 4, from: "preparing", to: "ready_for_pickup", actor: "restaurant", reason: null, at: "2025-11-10 13:06:42"}
+        - {seq: 5, from: "ready_for_pickup", to: "picked_up", actor: "driver", reason: null, at: "2025-11-10 13:20:41"}
+      itens:
+        - {line: 1, product_id: 12107, unit_price: "4.00", quantity: 1, total_amount: "4.00"}
+        - {line: 2, product_id: 12102, unit_price: "36.90", quantity: 3, total_amount: "110.70"}
+    esperado:
+      encerrado: true
+      perdido: false
+      terminal_at: "2025-11-10 14:03:57"
+      valor_itens: "114.70"
+      qtd_itens: 4
+      causa: null
+      responsavel: null
+      controlavel: null
+      posicao_janela: "fora"
+      minutos_ate_proxima_janela: 987
+    justificativa_manual: >
+      Soma dos itens = 4.00 + 110.70 = 114.70 (4 unidades). Concretizado às 14:03:57, após o
+      fim exclusivo da janela única 06:30-14:00 -> fora; próxima janela às 06:30 do dia seguinte:
+      (1440 - 843) + 390 = 987 min.
+
+  - case_id: "CM-13"
+    restaurant_order_id: 2
+    order_id: 2
+    restaurant_id: 128
+    city_id: 3106200
+    categorias: ["instante_borda_status"]
+    origem_esperado: "manual"
+    derivado_do_sql: false
+    eventos_brutos:
+      status_final: "picked_up"
+      end_reason: null
+      delivery_status: "delivered"
+      delivery_finished_at: "2025-11-10 07:29:24"
+      janelas_mongodb:
+        - {start_time: "06:30", end_time: "14:00"}
+      transicoes:
+        - {seq: 1, from: null, to: "in_analysis", actor: "customer", reason: null, at: "2025-11-10 06:46:16"}
+        - {seq: 2, from: "in_analysis", to: "accepted", actor: "restaurant", reason: null, at: "2025-11-10 06:48:11"}
+        - {seq: 3, from: "accepted", to: "preparing", actor: "restaurant", reason: null, at: "2025-11-10 06:48:42"}
+        - {seq: 4, from: "preparing", to: "ready_for_pickup", actor: "restaurant", reason: null, at: "2025-11-10 07:02:34"}
+        - {seq: 5, from: "ready_for_pickup", to: "picked_up", actor: "driver", reason: null, at: "2025-11-10 07:10:16"}
+      itens:
+        - {line: 1, product_id: 12808, unit_price: "13.90", quantity: 1, total_amount: "13.90"}
+        - {line: 2, product_id: 12804, unit_price: "34.90", quantity: 1, total_amount: "34.90"}
+        - {line: 3, product_id: 12805, unit_price: "56.90", quantity: 3, total_amount: "170.70"}
+    esperado:
+      encerrado: true
+      perdido: false
+      terminal_at: "2025-11-10 07:29:24"
+      valor_itens: "219.50"
+      qtd_itens: 5
+      causa: null
+      responsavel: null
+      controlavel: null
+      posicao_janela: "dentro"
+      minutos_ate_fim_janela: 391
+      consultas_status_no_tempo:
+        - {instante: "2025-11-10 06:46:15", cenario: "antes_da_criacao", status_esperado: null}
+        - {instante: "2025-11-10 06:46:16", cenario: "exatamente_na_transicao", status_esperado: "in_analysis"}
+        - {instante: "2025-11-10 06:48:11", cenario: "exatamente_na_transicao", status_esperado: "accepted"}
+        - {instante: "2025-11-10 06:55:00", cenario: "entre_transicoes", status_esperado: "preparing"}
+        - {instante: "2025-11-10 07:10:16", cenario: "exatamente_na_transicao", status_esperado: "picked_up"}
+        - {instante: "2025-11-10 08:00:00", cenario: "apos_o_fim", status_esperado: "picked_up"}
+    justificativa_manual: >
+      Soma dos itens = 13.90 + 34.90 + 170.70 = 219.50 (5 unidades). Atendimento concretizado
+      com ciclo completo de 5 transições; intervalos semiabertos [valid_from, valid_to) validam
+      A8 antes da criação (null), exatamente nas transições (status novo), entre transições e
+      após o fim (picked_up). 07:29 dentro de 06:30-14:00 (391 min).
