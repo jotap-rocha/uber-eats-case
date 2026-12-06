@@ -14,7 +14,7 @@ versao: "1.0"
 cutoff_ts_referencia: "2026-11-12 23:59:59"
 origem_esperado: "manual"
 derivado_do_sql: false
-revisao_humana_ac4: "pendente"
+revisao_humana_ac4: "aprovada"
 
 casos:
   - case_id: "CM-01"

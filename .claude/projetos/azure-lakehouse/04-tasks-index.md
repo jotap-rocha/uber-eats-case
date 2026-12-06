@@ -14,7 +14,7 @@ acesso ao MinIO é o usuário.
 | 03 | [Prova do MinIO e do Airbyte (gate 1)](../../../tasks/azure-lakehouse/03-prova-do-minio-e-airbyte.md) | in progress (ac1-ac6 manuais; ac7 ok) | 01 |
 | 04 | [Mapeamento Azure e inventário](../../../tasks/azure-lakehouse/04-mapeamento-azure-e-inventario.md) | not started | 03 |
 | 05 | [Referência congelada](../../../tasks/azure-lakehouse/05-referencia-congelada.md) | done (2026-12-03) | 01 |
-| 06 | [Casos de mesa](../../../tasks/azure-lakehouse/06-casos-de-mesa.md) | in progress (ac1-ac3 ok; ac4 revisão humana) | 05 |
+| 06 | [Casos de mesa](../../../tasks/azure-lakehouse/06-casos-de-mesa.md) | done (2026-12-05) | 05 |
 | 07 | [Matriz do veredito preenchida](../../../tasks/azure-lakehouse/07-matriz-do-veredito.md) | done (2026-12-03) | 05, 06 |
 | 08 | [Contrato ODCS da Silver](../../../tasks/azure-lakehouse/08-contrato-odcs-da-silver.md) | done (2026-12-03) | 01 |
 | 09 | [Prova vertical no DEV (gate 2)](../../../tasks/azure-lakehouse/09-prova-vertical-no-dev.md) | not started | 03, 08 |

@@ -21,3 +21,11 @@ criteria:
       - "azure/lakehouse/tests/test_casos_de_mesa.py"
     exit_code: 0
     log_path: "logs/06/ac3.log"
+  ac4:
+    id: ac4
+    command: "manual: revisao humana dos 13 casos em azure/lakehouse/cases/casos_de_mesa.yaml"
+    exit_code: 0
+    log_path: "logs/06/ac4.log"
+    waiver:
+      human: true
+      reason: "revisao manual dos 13 esperados aprovada pelo usuario em 2026-12-05"
