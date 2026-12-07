@@ -1,10 +1,10 @@
 ---
-description: Lakehouse (desenho Azure, executado no Databricks Free Edition com landing no MinIO); carrega ao tocar azure/lakehouse.
+description: Lakehouse (desenho Azure, executado no Databricks Free Edition com ingestão via Airbyte destination-databricks); carrega ao tocar azure/lakehouse.
 globs: ["azure/lakehouse/**", "azure/matrix/lakehouse_*", "azure/docs/MATRIZ_VEREDITO_LAKEHOUSE.md"]
 alwaysApply: false
 ---
 
-# Lakehouse (Free Edition + MinIO)
+# Lakehouse (Free Edition + Airbyte destination-databricks)
 
 Valem os invariantes de custo, ambiente e dados do `CLAUDE.md`. Aqui ficam só as regras que o agente esquece ao editar.
 
@@ -12,22 +12,18 @@ Valem os invariantes de custo, ambiente e dados do `CLAUDE.md`. Aqui ficam só a
 
 - Código em **`azure/lakehouse/`** (bundle próprio `databricks.yml`, pipeline Lakeflow, conferências, contrato ODCS). O `databricks.yml` da raiz
   **não** é alterado. **`shared/pipeline/` está congelada**: não editar, não importar (modelo antigo).
-- O desenho é Azure; a execução é o **Databricks Free Edition** (`DEV`; `PRD` só por decisão do usuário) com landing no **MinIO** (ADR 023).
-  **Não há Terraform nem workspace Azure** para o Lakehouse.
+- O desenho é Azure; a execução é o **Databricks Free Edition** (`DEV`), com ingestão direta pelo **`airbyte/destination-databricks`** (ADR 024, que revisou o MinIO da ADR 023 após o Gate 1). **Não há Terraform nem workspace Azure** para o Lakehouse.
 
-## Landing (MinIO)
+## Landing (Airbyte → Databricks, ADR 024)
 
-- Bucket **novo** do Lakehouse. O bucket `uber-eats` da primeira versão, o contêiner `minio-ubereats` e o volume `minio_data` são produção
-  local: **nunca** apagar, recriar, mudar o `docker-compose.yml` ou expor sem confirmação.
-- Duas chaves: **escrita** (Airbyte local) e **somente leitura** (Databricks), com política restrita ao bucket. Nada de chave no git.
-- O caminho pelo qual o Databricks alcança o MinIO (endpoint informado na external location; sem túnel) é superfície exposta: só enquanto o
-  Job roda; ao fim da sessão, **listar e perguntar** se fecha.
-- O formato real do JSONL do destino S3 do Airbyte vem da **prova do MinIO**; não assumir o envelope do Warehouse.
+- Catálogo de prova/ensaio: **`uber_eats_tst`** (schema próprio do Airbyte + `airbyte_internal`). Catálogo de desenvolvimento do pipeline: **`uber_eats`** (conferir schemas existentes por leitura antes de criar para não colidir com a v1).
+- O contêiner `minio-ubereats`, o volume `minio_data` e o bucket `uber-eats` seguem intocados como produção local; nenhuma porta local precisa ser exposta à internet.
+- `restaurant_profiles` (MongoDB, estático) usa `Full Refresh | Append` (CDC trava em banco ocioso); os 10 conjuntos do Postgres usam CDC (`pgoutput` + heartbeat).
 
 ## Pipeline (Lakeflow, serverless do Free Edition)
 
-- **Bronze fiel à fonte:** schema **explícito** em `read_files`, sem inferência. Campos monetários (`unit_price`, `total_amount`) lidos como
-  **texto** e convertidos para `DECIMAL(12,2)` no primeiro passo, com `expect_or_fail` se um valor não nulo virar nulo e `_rescued_data` vazio.
+- **Bronze fiel à fonte:** leitura da tabela bruta `airbyte_internal` (`_airbyte_data` em `STRING`) via `from_json` com **schema explícito**, sem inferência. Campos monetários (`unit_price`, `total_amount`) lidos como
+  **texto** e convertidos para `DECIMAL(12,2)` no primeiro passo, com `expect_or_fail` se um valor não nulo virar nulo.
   Nunca `DOUBLE`.
 - **Contrato `cdc_*`** (`cdc_operation`, `cdc_commit_ts`, `cdc_sequence`, `cdc_source_system`) na Bronze. A Silver **nunca** lê `_ab_cdc_*`
   nem o envelope do Airbyte.

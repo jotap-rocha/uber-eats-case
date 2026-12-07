@@ -58,7 +58,7 @@ Convenção: o que depende de execução no Databricks fica como **pendente de e
 |---|---|---|---|
 | 01 | [Infra de teste do Lakehouse](azure-lakehouse/01-infra-de-teste-lakehouse.md) | done (2026-12-02) | none |
 | 02 | [Freio do disparo do Job](azure-lakehouse/02-freio-do-disparo-do-job.md) | done (2026-12-02) | 01 |
-| 03 | [Prova do MinIO e do Airbyte (gate 1)](azure-lakehouse/03-prova-do-minio-e-airbyte.md) | in progress (ac1-ac6 manuais; ac7 ok) | 01 |
+| 03 | [Prova do MinIO e do Airbyte (gate 1)](azure-lakehouse/03-prova-do-minio-e-airbyte.md) | done (2026-12-06, ADR 024) | 01 |
 | 04 | [Mapeamento Azure e inventário](azure-lakehouse/04-mapeamento-azure-e-inventario.md) | not started | 03 |
 | 05 | [Referência congelada](azure-lakehouse/05-referencia-congelada.md) | done (2026-12-03) | 01 |
 | 06 | [Casos de mesa](azure-lakehouse/06-casos-de-mesa.md) | done (2026-12-05) | 05 |

@@ -31,4 +31,5 @@ revista não é editada — ganha uma ADR nova que a substitui.
 | [020](020-esteira-de-cd-depois-da-conta-azure.md) | Esteira de CD depois da conta Azure | Aceita (revisa 015 e 016) | 2026-11-26 |
 | [021](021-problema-do-kappa-falhas-sistemicas.md) | Problema do Kappa: falhas sistêmicas, seis tabelas e reprocessamento | Aceita | 2026-11-29 |
 | [022](022-lakehouse-pedidos-perdidos-no-azure-databricks.md) | Lakehouse: pedidos perdidos, no Azure Databricks serverless | Aceita (revisa 015; decisões 3 a 6 revistas pela 023) | 2026-12-01 |
-| [023](023-lakehouse-no-free-edition-com-landing-no-minio.md) | Lakehouse no Databricks Free Edition, com landing no MinIO | Aceita, condicionada à prova do MinIO (revisa 022, 014 e 010) | 2026-12-02 |
+| [023](023-lakehouse-no-free-edition-com-landing-no-minio.md) | Lakehouse no Databricks Free Edition, com landing no MinIO | Aceita (decisões 2 e 3 revistas pela 024 após Gate 1) | 2026-12-02 |
+| [024](024-ingestao-direta-no-databricks-via-airbyte.md) | Ingestão direta no Databricks Free Edition via Airbyte (`destination-databricks`) | Aceita (revisa 023) | 2026-12-06 |
