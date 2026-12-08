@@ -11,6 +11,7 @@ CREATE OR REFRESH STREAMING TABLE ${schema_prefix}bronze.prova_cities (
   CONSTRAINT bronze_cities_payload_present EXPECT (city_id IS NOT NULL) ON VIOLATION FAIL UPDATE
 )
 COMMENT "Bronze da prova vertical: cities com contrato canônico cdc_*"
+TBLPROPERTIES ('delta.feature.timestampNtz' = 'supported')
 AS
 SELECT
   parsed.city_id,
@@ -40,6 +41,7 @@ CREATE OR REFRESH STREAMING TABLE ${schema_prefix}bronze.prova_order_items (
   CONSTRAINT bronze_items_no_delete EXPECT (cdc_operation <> 'd') ON VIOLATION FAIL UPDATE
 )
 COMMENT "Bronze da prova vertical: order_items (chave composta, monetário lido como STRING -> DECIMAL(12,2), proibido DELETE)"
+TBLPROPERTIES ('delta.feature.timestampNtz' = 'supported')
 AS
 SELECT
   parsed.restaurant_order_id,
