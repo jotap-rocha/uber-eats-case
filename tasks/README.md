@@ -72,5 +72,5 @@ Convenção: o que depende de execução no Databricks fica como **pendente de e
 | 14 | [Gold G1 e conferências A1 a A5](azure-lakehouse/14-gold-g1-e-conferencias.md) | in progress (ac1 ok; ac2-ac7 pendentes de execução no DEV) | 06, 07, 12, 13 |
 | 15 | [Gold G3 e conferência A7](azure-lakehouse/15-gold-g3-rupturas.md) | in progress (ac2, ac5 ok; ac1, ac3, ac4 pendentes de execução no DEV) | 07, 11 |
 | 16 | [Gold G2 e conferência A6](azure-lakehouse/16-gold-g2-marca-exata.md) | in progress (ac1-ac5 ok; ac6 pendente de execução no DEV) | 14 |
-| 17 | [Job completo, A9, C1 e grants](azure-lakehouse/17-job-completo-e-a9.md) | not started | 14, 15, 16 |
+| 17 | [Job completo, A9, C1 e grants](azure-lakehouse/17-job-completo-e-a9.md) | in progress (ac1, ac2, ac7 ok; ac3-ac6 pendentes de execução no DEV) | 14, 15, 16 |
 | 18 | [Veredito e encerramento](azure-lakehouse/18-veredito-e-encerramento.md) | not started | 17 |
