@@ -1,0 +1,14 @@
+task_id: "13"
+criteria:
+  ac2:
+    id: ac2
+    command: "pytest -q azure/lakehouse/tests/test_a8_sample.py::test_fixed_sample_covers_mandatory_categories"
+    test_paths:
+    exit_code: 0
+    log_path: "logs/13/ac2.log"
+  ac5:
+    id: ac5
+    command: "pytest -q azure/lakehouse/tests/test_silver_sql.py::test_menu_not_in_silver"
+    test_paths:
+    exit_code: 0
+    log_path: "logs/13/ac5.log"

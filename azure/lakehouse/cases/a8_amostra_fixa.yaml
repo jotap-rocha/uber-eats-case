@@ -1,0 +1,174 @@
+version: '1.0'
+cutoff_ts: '2026-11-12 23:59:59'
+source: postgres-ubereats (REPEATABLE READ, READ ONLY)
+description: Amostra fixa de 42 entradas (7 por categoria obrigatória) para conferência
+  A8 (status no tempo).
+entries:
+- restaurant_order_id: 1
+  query_ts: '2025-11-10 06:29:59'
+  expected_status: null
+  categoria: antes_da_criacao
+- restaurant_order_id: 2
+  query_ts: '2025-11-10 06:46:06'
+  expected_status: null
+  categoria: antes_da_criacao
+- restaurant_order_id: 3
+  query_ts: '2025-11-10 06:46:29'
+  expected_status: null
+  categoria: antes_da_criacao
+- restaurant_order_id: 4
+  query_ts: '2025-11-10 06:48:15'
+  expected_status: null
+  categoria: antes_da_criacao
+- restaurant_order_id: 5
+  query_ts: '2025-11-10 06:51:18'
+  expected_status: null
+  categoria: antes_da_criacao
+- restaurant_order_id: 6
+  query_ts: '2025-11-10 06:51:22'
+  expected_status: null
+  categoria: antes_da_criacao
+- restaurant_order_id: 7
+  query_ts: '2025-11-10 06:52:48'
+  expected_status: null
+  categoria: antes_da_criacao
+- restaurant_order_id: 101
+  query_ts: '2025-11-10 09:56:06'
+  expected_status: accepted
+  categoria: no_instante_exato
+- restaurant_order_id: 102
+  query_ts: '2025-11-10 09:56:00'
+  expected_status: accepted
+  categoria: no_instante_exato
+- restaurant_order_id: 103
+  query_ts: '2025-11-10 10:01:24'
+  expected_status: accepted
+  categoria: no_instante_exato
+- restaurant_order_id: 104
+  query_ts: '2025-11-10 10:06:19'
+  expected_status: rejected
+  categoria: no_instante_exato
+- restaurant_order_id: 105
+  query_ts: '2025-11-10 10:04:51'
+  expected_status: accepted
+  categoria: no_instante_exato
+- restaurant_order_id: 106
+  query_ts: '2025-11-10 10:09:08'
+  expected_status: accepted
+  categoria: no_instante_exato
+- restaurant_order_id: 107
+  query_ts: '2025-11-10 10:07:20'
+  expected_status: accepted
+  categoria: no_instante_exato
+- restaurant_order_id: 201
+  query_ts: '2025-11-10 11:42:03'
+  expected_status: in_analysis
+  categoria: entre_transicoes
+- restaurant_order_id: 201
+  query_ts: '2025-11-10 11:43:01'
+  expected_status: accepted
+  categoria: entre_transicoes
+- restaurant_order_id: 201
+  query_ts: '2025-11-10 11:51:57'
+  expected_status: preparing
+  categoria: entre_transicoes
+- restaurant_order_id: 201
+  query_ts: '2025-11-10 12:02:57'
+  expected_status: ready_for_pickup
+  categoria: entre_transicoes
+- restaurant_order_id: 202
+  query_ts: '2025-11-10 11:43:27'
+  expected_status: in_analysis
+  categoria: entre_transicoes
+- restaurant_order_id: 202
+  query_ts: '2025-11-10 11:45:31'
+  expected_status: accepted
+  categoria: entre_transicoes
+- restaurant_order_id: 202
+  query_ts: '2025-11-10 11:56:42'
+  expected_status: preparing
+  categoria: entre_transicoes
+- restaurant_order_id: 301
+  query_ts: '2025-11-10 13:49:54'
+  expected_status: picked_up
+  categoria: apos_o_fim
+- restaurant_order_id: 302
+  query_ts: '2025-11-10 13:46:57'
+  expected_status: picked_up
+  categoria: apos_o_fim
+- restaurant_order_id: 303
+  query_ts: '2025-11-10 14:13:30'
+  expected_status: picked_up
+  categoria: apos_o_fim
+- restaurant_order_id: 304
+  query_ts: '2025-11-10 14:01:00'
+  expected_status: picked_up
+  categoria: apos_o_fim
+- restaurant_order_id: 305
+  query_ts: '2025-11-10 13:50:07'
+  expected_status: picked_up
+  categoria: apos_o_fim
+- restaurant_order_id: 306
+  query_ts: '2025-11-10 13:45:50'
+  expected_status: picked_up
+  categoria: apos_o_fim
+- restaurant_order_id: 307
+  query_ts: '2025-11-10 13:45:27'
+  expected_status: picked_up
+  categoria: apos_o_fim
+- restaurant_order_id: 53
+  query_ts: '2025-11-10 08:31:58'
+  expected_status: cancelled
+  categoria: cascata
+- restaurant_order_id: 266
+  query_ts: '2025-11-10 12:26:10'
+  expected_status: cancelled
+  categoria: cascata
+- restaurant_order_id: 447
+  query_ts: '2025-11-10 13:41:04'
+  expected_status: cancelled
+  categoria: cascata
+- restaurant_order_id: 751
+  query_ts: '2025-11-10 19:56:14'
+  expected_status: cancelled
+  categoria: cascata
+- restaurant_order_id: 1463
+  query_ts: '2025-11-11 12:13:04'
+  expected_status: cancelled
+  categoria: cascata
+- restaurant_order_id: 2130
+  query_ts: '2025-11-11 20:51:47'
+  expected_status: cancelled
+  categoria: cascata
+- restaurant_order_id: 2178
+  query_ts: '2025-11-11 21:14:03'
+  expected_status: cancelled
+  categoria: cascata
+- restaurant_order_id: 175
+  query_ts: '2025-11-10 11:49:24'
+  expected_status: picked_up
+  categoria: entrega_falhada
+- restaurant_order_id: 181
+  query_ts: '2025-11-10 11:52:43'
+  expected_status: picked_up
+  categoria: entrega_falhada
+- restaurant_order_id: 329
+  query_ts: '2025-11-10 12:56:13'
+  expected_status: picked_up
+  categoria: entrega_falhada
+- restaurant_order_id: 371
+  query_ts: '2025-11-10 13:24:33'
+  expected_status: picked_up
+  categoria: entrega_falhada
+- restaurant_order_id: 386
+  query_ts: '2025-11-10 13:26:50'
+  expected_status: picked_up
+  categoria: entrega_falhada
+- restaurant_order_id: 394
+  query_ts: '2025-11-10 13:23:02'
+  expected_status: picked_up
+  categoria: entrega_falhada
+- restaurant_order_id: 573
+  query_ts: '2025-11-10 15:56:19'
+  expected_status: picked_up
+  categoria: entrega_falhada
