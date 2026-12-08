@@ -39,6 +39,8 @@ resources:
       libraries:
         - glob:
             include: ./pipeline/bronze/*.sql
+        - glob:
+            include: ./pipeline/silver/*.sql
 
   jobs:
     lakehouse_run:
