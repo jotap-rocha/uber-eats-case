@@ -43,6 +43,8 @@ resources:
             include: ./pipeline/silver/*.sql
         - glob:
             include: ./pipeline/gold/*.sql
+        - glob:
+            include: ./pipeline/gold/*.py
 
   jobs:
     lakehouse_run:
