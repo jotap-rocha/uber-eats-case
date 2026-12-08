@@ -38,13 +38,11 @@ resources:
         spark.sql.session.timeZone: "America/Sao_Paulo"
       libraries:
         - glob:
-            include: ./pipeline/bronze/*.sql
+            include: ./pipeline/bronze/**
         - glob:
-            include: ./pipeline/silver/*.sql
+            include: ./pipeline/silver/**
         - glob:
-            include: ./pipeline/gold/*.sql
-        - glob:
-            include: ./pipeline/gold/*.py
+            include: ./pipeline/gold/**
 
   jobs:
     lakehouse_run:
