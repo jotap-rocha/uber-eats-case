@@ -34,5 +34,5 @@ que ele deve voltar à janela do `regeracao-f5`. A ADR 014 **já está na `main`
 | 2 | [02-prd.md](02-prd.md) | gerado e **revisado em 2026-12-02** após o juiz adversarial manual (GPT e Gemini; [triagem](02b-triagem.md)); **reescrito em 2026-12-02 para Free Edition + landing no MinIO** ([ADR 023](../../../docs/adr/023-lakehouse-no-free-edition-com-landing-no-minio.md), condicionada à prova do MinIO); R3 e R4 decididos; sem decisões abertas |
 | 3 | [03-harness.md](03-harness.md) | gerado e ajustado em 2026-12-02 (sem commit); decisões são propostas, sem entrevista; ordem de tasks começa pela prova do MinIO |
 | 4 | [04-tasks-index.md](04-tasks-index.md) | 18 tasks criadas em 2026-12-02 (sem commit); próxima: task 01 e a prova do MinIO (03) |
-| 5 | build | não iniciado |
+| 5 | build | em andamento (2026-12-08): tasks 01–09 `done`; **Gate 1** (ADR 024) e **Gate 2** (prova vertical 4/4 verde no DEV, consumo baixo sem alerta de cota) **aprovados**; decisão do usuário: seguir para Tasks 10–18 no catálogo `uber_eats` (schemas `bronze`, `silver`, `gold`, `ctl` sem prefixo `lh_`, tabelas `<layer>_<tabela_original>` e `gold_<objetivo>`) |
 | 6 | 05-retro.md | não iniciado |
