@@ -1,0 +1,14 @@
+task_id: "15"
+criteria:
+  ac2:
+    id: ac2
+    command: "pytest -q azure/lakehouse/tests/test_gold_g3.py::test_grain_one_row_per_missing_item"
+    test_paths:
+    exit_code: 0
+    log_path: "logs/15/ac2.log"
+  ac5:
+    id: ac5
+    command: "pytest -q azure/lakehouse/tests/test_gold_g3.py::test_columns_and_comments"
+    test_paths:
+    exit_code: 0
+    log_path: "logs/15/ac5.log"

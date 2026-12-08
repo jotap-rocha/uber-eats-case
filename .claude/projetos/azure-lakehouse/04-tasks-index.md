@@ -23,7 +23,7 @@ acesso ao MinIO é o usuário.
 | 12 | [Silver: causa, cascata e entrega falhada](../../../tasks/azure-lakehouse/12-silver-causa-e-cascata.md) | in progress (ac1-ac2 ok; ac3-ac5 pendentes de execução no DEV) | 11 |
 | 13 | [Silver: janelas, posição e status no tempo](../../../tasks/azure-lakehouse/13-silver-janelas-e-status.md) | in progress (ac2, ac5 ok; ac1, ac3, ac4 pendentes de execução no DEV) | 11, 07 |
 | 14 | [Gold G1 e conferências A1 a A5](../../../tasks/azure-lakehouse/14-gold-g1-e-conferencias.md) | in progress (ac1 ok; ac2-ac7 pendentes de execução no DEV) | 06, 07, 12, 13 |
-| 15 | [Gold G3 e conferência A7](../../../tasks/azure-lakehouse/15-gold-g3-rupturas.md) | not started | 07, 11 |
+| 15 | [Gold G3 e conferência A7](../../../tasks/azure-lakehouse/15-gold-g3-rupturas.md) | in progress (ac2, ac5 ok; ac1, ac3, ac4 pendentes de execução no DEV) | 07, 11 |
 | 16 | [Gold G2 e conferência A6](../../../tasks/azure-lakehouse/16-gold-g2-marca-exata.md) | not started | 14 |
 | 17 | [Job completo, A9, C1 e grants](../../../tasks/azure-lakehouse/17-job-completo-e-a9.md) | not started | 14, 15, 16 |
 | 18 | [Veredito e encerramento](../../../tasks/azure-lakehouse/18-veredito-e-encerramento.md) | not started | 17 |
