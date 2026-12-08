@@ -1,0 +1,14 @@
+task_id: "12"
+criteria:
+  ac1:
+    id: ac1
+    command: "pytest -q azure/lakehouse/tests/test_motivo_causa.py::test_table_matches_objectives_section2"
+    test_paths:
+    exit_code: 0
+    log_path: "logs/12/ac1.log"
+  ac2:
+    id: ac2
+    command: "pytest -q azure/lakehouse/tests/test_motivo_causa.py::test_no_scattered_case_for_cause"
+    test_paths:
+    exit_code: 0
+    log_path: "logs/12/ac2.log"

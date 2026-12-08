@@ -20,7 +20,7 @@ acesso ao MinIO é o usuário.
 | 09 | [Prova vertical no DEV (gate 2)](../../../tasks/azure-lakehouse/09-prova-vertical-no-dev.md) | done (2026-12-08) | 03, 08 |
 | 10 | [Bronze dos 11 conjuntos](../../../tasks/azure-lakehouse/10-bronze-dos-11-conjuntos.md) | in progress (ac1-ac3 ok; ac4-ac5 pendentes de execução no DEV) | 09 |
 | 11 | [Silver base](../../../tasks/azure-lakehouse/11-silver-base.md) | in progress (ac1-ac4 ok; ac5 pendente de execução no DEV) | 10, 08 |
-| 12 | [Silver: causa, cascata e entrega falhada](../../../tasks/azure-lakehouse/12-silver-causa-e-cascata.md) | not started | 11 |
+| 12 | [Silver: causa, cascata e entrega falhada](../../../tasks/azure-lakehouse/12-silver-causa-e-cascata.md) | in progress (ac1-ac2 ok; ac3-ac5 pendentes de execução no DEV) | 11 |
 | 13 | [Silver: janelas, posição e status no tempo](../../../tasks/azure-lakehouse/13-silver-janelas-e-status.md) | not started | 11, 07 |
 | 14 | [Gold G1 e conferências A1 a A5](../../../tasks/azure-lakehouse/14-gold-g1-e-conferencias.md) | not started | 06, 07, 12, 13 |
 | 15 | [Gold G3 e conferência A7](../../../tasks/azure-lakehouse/15-gold-g3-rupturas.md) | not started | 07, 11 |
