@@ -41,6 +41,8 @@ resources:
             include: ./pipeline/bronze/*.sql
         - glob:
             include: ./pipeline/silver/*.sql
+        - glob:
+            include: ./pipeline/gold/*.sql
 
   jobs:
     lakehouse_run:
