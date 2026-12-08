@@ -6,14 +6,14 @@ bundle:
 
 variables:
   catalog:
-    description: "Catálogo Unity Catalog (uber_eats_tst na prova; uber_eats no pipeline completo)"
-    default: "uber_eats_tst"
-  schema_prefix:
-    description: "Prefixo próprio para não colidir com bronze/silver/gold da v1"
-    default: "lh_"
+    description: "Catálogo Unity Catalog do pipeline (uber_eats, decisão do usuário após Gate 2)"
+    default: "uber_eats"
   raw_schema:
     description: "Schema onde o Airbyte destination-databricks grava as tabelas brutas"
     default: "airbyte_internal"
+  raw_prefix:
+    description: "Prefixo de schema da tabela bruta gravada pelo Airbyte em airbyte_internal"
+    default: "landing"
   warehouse_id:
     description: "ID do SQL Warehouse serverless 2X-Small para a tarefa de conferências"
     default: "227bfea954ee6801"
@@ -26,19 +26,19 @@ resources:
     lakehouse_pipeline:
       name: "lakehouse_perdidos_${bundle.target}"
       catalog: "${var.catalog}"
-      schema: "${var.schema_prefix}bronze"
+      schema: "bronze"
       serverless: true
       channel: "CURRENT"
       photon: true
       configuration:
         catalog: "${var.catalog}"
-        schema_prefix: "${var.schema_prefix}"
         raw_schema: "${var.raw_schema}"
+        raw_prefix: "${var.raw_prefix}"
         cutoff_ts: "${var.cutoff_ts}"
         spark.sql.session.timeZone: "America/Sao_Paulo"
       libraries:
-        - file:
-            path: ./pipeline/prova_vertical.sql
+        - glob:
+            include: ./pipeline/bronze/*.sql
 
   jobs:
     lakehouse_run:
@@ -60,10 +60,11 @@ resources:
           sql_task:
             warehouse_id: "${var.warehouse_id}"
             file:
-              path: ./conferencias/prova_vertical_check.sql
+              path: ./conferencias/bronze_check.sql
             parameters:
               catalog: "${var.catalog}"
-              schema_prefix: "${var.schema_prefix}"
+              raw_schema: "${var.raw_schema}"
+              raw_prefix: "${var.raw_prefix}"
               cutoff_ts: "${var.cutoff_ts}"
 
 targets:
@@ -73,7 +74,7 @@ targets:
     workspace:
       host: https://dbc-029603a1-3b9b.cloud.databricks.com
     variables:
-      catalog: "uber_eats_tst"
+      catalog: "uber_eats"
 
   prd:
     mode: production

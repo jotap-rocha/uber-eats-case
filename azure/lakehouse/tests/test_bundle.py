@@ -53,8 +53,9 @@ def test_bundle_structure_and_invariants() -> None:
     assert cfg["bundle"]["name"] == "azure-lakehouse-perdidos"
 
     variables = cfg["variables"]
-    assert "catalog" in variables
-    assert variables["schema_prefix"]["default"].startswith("lh_")
+    assert variables["catalog"]["default"] == "uber_eats"
+    assert "raw_schema" in variables
+    assert "raw_prefix" in variables
 
     job = cfg["resources"]["jobs"]["lakehouse_run"]
     assert job["max_concurrent_runs"] == 1

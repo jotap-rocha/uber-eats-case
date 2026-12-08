@@ -65,7 +65,7 @@ Convenção: o que depende de execução no Databricks fica como **pendente de e
 | 07 | [Matriz do veredito preenchida](azure-lakehouse/07-matriz-do-veredito.md) | done (2026-12-03) | 05, 06 |
 | 08 | [Contrato ODCS da Silver](azure-lakehouse/08-contrato-odcs-da-silver.md) | done (2026-12-03) | 01 |
 | 09 | [Prova vertical no DEV (gate 2)](azure-lakehouse/09-prova-vertical-no-dev.md) | done (2026-12-08) | 03, 08 |
-| 10 | [Bronze dos 11 conjuntos](azure-lakehouse/10-bronze-dos-11-conjuntos.md) | not started | 09 |
+| 10 | [Bronze dos 11 conjuntos](azure-lakehouse/10-bronze-dos-11-conjuntos.md) | in progress (ac1-ac3 ok; ac4-ac5 pendentes de execução no DEV) | 09 |
 | 11 | [Silver base](azure-lakehouse/11-silver-base.md) | not started | 10, 08 |
 | 12 | [Silver: causa, cascata e entrega falhada](azure-lakehouse/12-silver-causa-e-cascata.md) | not started | 11 |
 | 13 | [Silver: janelas, posição e status no tempo](azure-lakehouse/13-silver-janelas-e-status.md) | not started | 11, 07 |
