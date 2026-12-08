@@ -26,6 +26,7 @@ resources:
     lakehouse_pipeline:
       name: "lakehouse_perdidos_${bundle.target}"
       catalog: "${var.catalog}"
+      schema: "${var.schema_prefix}bronze"
       serverless: true
       channel: "CURRENT"
       photon: true
