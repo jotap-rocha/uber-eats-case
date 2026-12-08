@@ -1,0 +1,16 @@
+task_id: "09"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m pytest -q -p no:cacheprovider -m databricks azure/lakehouse/tests/test_bundle.py::test_bundle_validate_dsv"
+    test_paths:
+      - "azure/lakehouse/tests/test_bundle.py"
+    exit_code: 0
+    log_path: "logs/09/ac1.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_prova_fixtures.py::test_fixture_generator_covers_seven_cases"
+    test_paths:
+      - "azure/lakehouse/tests/test_prova_fixtures.py"
+    exit_code: 0
+    log_path: "logs/09/ac2.log"
