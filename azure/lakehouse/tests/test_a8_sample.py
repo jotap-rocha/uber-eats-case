@@ -49,7 +49,7 @@ VALID_STATUSES: frozenset[str] = frozenset(
     }
 )
 
-_TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$")
+_TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d{1,6})?$")
 
 
 def test_fixed_sample_covers_mandatory_categories() -> None:

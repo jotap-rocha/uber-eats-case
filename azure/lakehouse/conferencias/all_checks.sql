@@ -21,6 +21,9 @@ CREATE TABLE IF NOT EXISTS IDENTIFIER(:catalog || '.ctl.conferencias') (
   detalhe STRING
 ) USING DELTA;
 
+DELETE FROM IDENTIFIER(:catalog || '.ctl.conferencias')
+WHERE run_id = 'all_checks';
+
 -- 1. BRONZE (Task 10 ac4/ac5)
 INSERT INTO IDENTIFIER(:catalog || '.ctl.conferencias')
 WITH bronze_counts AS (

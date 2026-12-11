@@ -221,7 +221,7 @@ SELECT
     WHEN next_restock_at IS NULL THEN NULL
     ELSE CAST(
       ROUND(
-        (UNIX_TIMESTAMP(CAST(next_restock_at AS TIMESTAMP)) - UNIX_TIMESTAMP(CAST(rejected_at AS TIMESTAMP))) / 60.0,
+        (UNIX_MICROS(CAST(next_restock_at AS TIMESTAMP)) - UNIX_MICROS(CAST(rejected_at AS TIMESTAMP))) / 60000000.0,
         2
       ) AS DECIMAL(12, 2)
     )

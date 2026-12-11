@@ -6,9 +6,9 @@ CREATE TEMPORARY VIEW silver_rost_cdc_guard (
 )
 AS
 SELECT *
-FROM STREAM(bronze.bronze_restaurant_order_status_transitions);
+FROM bronze.bronze_restaurant_order_status_transitions;
 
-CREATE OR REFRESH STREAMING TABLE silver.silver_restaurant_order_status_transitions (
+CREATE OR REFRESH MATERIALIZED VIEW silver.silver_restaurant_order_status_transitions (
   CONSTRAINT silver_rost_pk_not_null EXPECT (
     restaurant_order_id IS NOT NULL AND sequence_number IS NOT NULL
   ) ON VIOLATION FAIL UPDATE,
@@ -26,13 +26,17 @@ CREATE OR REFRESH STREAMING TABLE silver.silver_restaurant_order_status_transiti
     from_status IS NULL OR from_status IN ('in_analysis', 'accepted', 'preparing', 'ready_for_pickup')
   )
 )
-COMMENT "Silver: histórico append-only de transições de status dos atendimentos (base da visão de intervalos A8)"
+COMMENT "Silver: histórico append-only de transições de status dos atendimentos (deduplicado contra retries de ingestão; base A8)"
 TBLPROPERTIES ('delta.feature.timestampNtz' = 'supported')
 AS
--- 1. LEITURA (Bronze via guarda de DELETE)
+-- 1. LEITURA (Bronze via guarda de DELETE, deduplicando retries de snapshot do Airbyte por PK)
 WITH bronze_table AS (
   SELECT *
-  FROM STREAM(silver_rost_cdc_guard)
+  FROM silver_rost_cdc_guard
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY restaurant_order_id, sequence_number
+    ORDER BY cdc_sequence DESC, cdc_commit_ts DESC, _ingested_at DESC
+  ) = 1
 ),
 
 -- 2. TIPAGEM E PADRONIZAÇÃO
