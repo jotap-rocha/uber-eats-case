@@ -2,7 +2,7 @@
 -- Ficha técnica por produto e item de estoque (premissa: imutável no ano).
 -- Política de DELETE v1: cdc_operation = 'd' não é aplicado (vai para ctl.deletes_ignorados).
 
-CREATE TEMPORARY STREAMING VIEW silver_product_recipes_stg (
+CREATE TEMPORARY VIEW silver_product_recipes_stg (
   CONSTRAINT silver_pr_pk_not_null EXPECT (
     product_id IS NOT NULL AND stock_item_id IS NOT NULL
   ) ON VIOLATION FAIL UPDATE,

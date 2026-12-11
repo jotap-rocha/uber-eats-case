@@ -2,7 +2,7 @@
 -- Política de DELETE v1: qualquer cdc_operation = 'd' derruba a execução (ON VIOLATION FAIL UPDATE).
 -- Monetários em DECIMAL(12,2), sem COALESCE inventivo.
 
-CREATE TEMPORARY STREAMING VIEW silver_order_items_cdc_guard (
+CREATE TEMPORARY VIEW silver_order_items_cdc_guard (
   CONSTRAINT silver_order_items_no_delete EXPECT (cdc_operation <> 'd') ON VIOLATION FAIL UPDATE
 )
 AS

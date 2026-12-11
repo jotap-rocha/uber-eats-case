@@ -2,7 +2,7 @@
 -- Referência geográfica canônica (código IBGE e UF padronizada em 2 letras maiúsculas).
 -- Política de DELETE v1: cdc_operation = 'd' não é aplicado (vai para ctl.deletes_ignorados).
 
-CREATE TEMPORARY STREAMING VIEW silver_cities_stg (
+CREATE TEMPORARY VIEW silver_cities_stg (
   CONSTRAINT silver_cities_pk_not_null EXPECT (city_id IS NOT NULL) ON VIOLATION FAIL UPDATE,
   CONSTRAINT silver_cities_name_not_null EXPECT (name IS NOT NULL AND LENGTH(name) > 0) ON VIOLATION FAIL UPDATE,
   CONSTRAINT silver_cities_state_not_null EXPECT (state_code IS NOT NULL) ON VIOLATION FAIL UPDATE,

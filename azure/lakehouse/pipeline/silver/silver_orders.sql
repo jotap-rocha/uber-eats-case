@@ -3,7 +3,7 @@
 -- Sem customer_id, tracking_code nem checkout_id (contrato ODCS T2).
 -- Política de DELETE v1: cdc_operation = 'd' não é aplicado (vai para ctl.deletes_ignorados).
 
-CREATE TEMPORARY STREAMING VIEW silver_orders_stg (
+CREATE TEMPORARY VIEW silver_orders_stg (
   CONSTRAINT silver_orders_pk_not_null EXPECT (order_id IS NOT NULL) ON VIOLATION FAIL UPDATE,
   CONSTRAINT silver_orders_city_not_null EXPECT (city_id IS NOT NULL) ON VIOLATION FAIL UPDATE,
   CONSTRAINT silver_orders_placed_at_not_null EXPECT (placed_at IS NOT NULL) ON VIOLATION FAIL UPDATE,

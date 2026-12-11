@@ -2,7 +2,7 @@
 -- Endereço e coordenadas (dropoff_address, dropoff_latitude, dropoff_longitude) ficam na Bronze e NÃO sobem.
 -- Política de DELETE v1: cdc_operation = 'd' não é aplicado (vai para ctl.deletes_ignorados).
 
-CREATE TEMPORARY STREAMING VIEW silver_deliveries_stg (
+CREATE TEMPORARY VIEW silver_deliveries_stg (
   CONSTRAINT silver_deliveries_pk_not_null EXPECT (delivery_id IS NOT NULL) ON VIOLATION FAIL UPDATE,
   CONSTRAINT silver_deliveries_order_id_not_null EXPECT (order_id IS NOT NULL) ON VIOLATION FAIL UPDATE,
   CONSTRAINT silver_deliveries_status_valid EXPECT (

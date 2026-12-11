@@ -3,7 +3,7 @@
 -- Cardápio permanece somente na Bronze (D9 / Task 13 ac5).
 -- Política de DELETE v1: cdc_operation = 'd' não é aplicado (vai para ctl.deletes_ignorados).
 
-CREATE TEMPORARY STREAMING VIEW silver_restaurant_profiles_stg (
+CREATE TEMPORARY VIEW silver_restaurant_profiles_stg (
   CONSTRAINT silver_rp_id_not_null EXPECT (restaurant_id IS NOT NULL) ON VIOLATION FAIL UPDATE
 )
 AS

@@ -1,7 +1,7 @@
 -- Silver: stock_movements (append-only, histórico de consumo e reposição de estoque; base de G3).
 -- Política de DELETE v1: qualquer cdc_operation = 'd' derruba a execução (ON VIOLATION FAIL UPDATE).
 
-CREATE TEMPORARY STREAMING VIEW silver_sm_cdc_guard (
+CREATE TEMPORARY VIEW silver_sm_cdc_guard (
   CONSTRAINT silver_sm_no_delete EXPECT (cdc_operation <> 'd') ON VIOLATION FAIL UPDATE
 )
 AS

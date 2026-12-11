@@ -2,7 +2,7 @@
 -- Grão base do Lakehouse (atendimento por restaurante dentro de um pedido).
 -- Política de DELETE v1: cdc_operation = 'd' não é aplicado (vai para ctl.deletes_ignorados).
 
-CREATE TEMPORARY STREAMING VIEW silver_restaurant_orders_stg (
+CREATE TEMPORARY VIEW silver_restaurant_orders_stg (
   CONSTRAINT silver_ro_pk_not_null EXPECT (restaurant_order_id IS NOT NULL) ON VIOLATION FAIL UPDATE,
   CONSTRAINT silver_ro_order_id_not_null EXPECT (order_id IS NOT NULL) ON VIOLATION FAIL UPDATE,
   CONSTRAINT silver_ro_restaurant_id_not_null EXPECT (restaurant_id IS NOT NULL) ON VIOLATION FAIL UPDATE,

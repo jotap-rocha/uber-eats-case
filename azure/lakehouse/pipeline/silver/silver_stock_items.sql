@@ -2,7 +2,7 @@
 -- Itens de estoque dos restaurantes (saldo e unidade).
 -- Política de DELETE v1: cdc_operation = 'd' não é aplicado (vai para ctl.deletes_ignorados).
 
-CREATE TEMPORARY STREAMING VIEW silver_stock_items_stg (
+CREATE TEMPORARY VIEW silver_stock_items_stg (
   CONSTRAINT silver_si_pk_not_null EXPECT (stock_item_id IS NOT NULL) ON VIOLATION FAIL UPDATE,
   CONSTRAINT silver_si_restaurant_not_null EXPECT (restaurant_id IS NOT NULL) ON VIOLATION FAIL UPDATE,
   CONSTRAINT silver_si_name_not_null EXPECT (name IS NOT NULL AND LENGTH(name) > 0) ON VIOLATION FAIL UPDATE,

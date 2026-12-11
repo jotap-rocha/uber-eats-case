@@ -2,7 +2,7 @@
 -- CNPJ, telefone, endereço e coordenadas ficam na Bronze e NÃO sobem (contrato ODCS T2).
 -- Política de DELETE v1: cdc_operation = 'd' não é aplicado (vai para ctl.deletes_ignorados).
 
-CREATE TEMPORARY STREAMING VIEW silver_restaurants_stg (
+CREATE TEMPORARY VIEW silver_restaurants_stg (
   CONSTRAINT silver_restaurants_pk_not_null EXPECT (restaurant_id IS NOT NULL) ON VIOLATION FAIL UPDATE,
   CONSTRAINT silver_restaurants_name_not_null EXPECT (name IS NOT NULL AND LENGTH(name) > 0) ON VIOLATION FAIL UPDATE,
   CONSTRAINT silver_restaurants_city_not_null EXPECT (city_id IS NOT NULL) ON VIOLATION FAIL UPDATE,
