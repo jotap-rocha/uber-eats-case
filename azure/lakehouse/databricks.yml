@@ -64,7 +64,7 @@ resources:
           sql_task:
             warehouse_id: "${var.warehouse_id}"
             file:
-              path: ./conferencias/bronze_check.sql
+              path: ./conferencias/all_checks.sql
             parameters:
               catalog: "${var.catalog}"
               raw_schema: "${var.raw_schema}"

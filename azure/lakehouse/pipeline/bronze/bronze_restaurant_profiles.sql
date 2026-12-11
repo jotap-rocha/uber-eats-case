@@ -10,7 +10,7 @@ COMMENT "Bronze fiel à fonte: restaurant_profiles (MongoDB) — inclui service_
 TBLPROPERTIES ('delta.feature.timestampNtz' = 'supported')
 AS
 SELECT
-  CAST(parsed._id AS BIGINT) AS _id,
+  CAST(parsed.data._id AS BIGINT) AS _id,
   parsed.data.service_windows AS service_windows,
   parsed.data.menu_items AS menu_items,
   CAST(from_utc_timestamp(CAST(parsed.data.created_at AS TIMESTAMP), 'America/Sao_Paulo') AS TIMESTAMP_NTZ) AS created_at,
