@@ -4,17 +4,52 @@ criteria:
     id: ac1
     command: "pytest -q azure/lakehouse/tests/test_job_definition.py::test_job_has_two_tasks_timeout_and_schedule_off"
     test_paths:
+      - "azure/lakehouse/tests/test_job_definition.py"
     exit_code: 0
     log_path: "logs/17/ac1.log"
   ac2:
     id: ac2
     command: "pytest -q azure/lakehouse/tests/test_canonical_hash.py::test_hash_independent_of_row_order_and_volatile_columns"
     test_paths:
+      - "azure/lakehouse/tests/test_canonical_hash.py"
     exit_code: 0
     log_path: "logs/17/ac2.log"
   ac7:
     id: ac7
     command: "pytest -q azure/lakehouse/tests/test_recovery_doc.py::test_recovery_covers_six_scenarios"
     test_paths:
+      - "azure/lakehouse/tests/test_recovery_doc.py"
     exit_code: 0
     log_path: "logs/17/ac7.log"
+  ac3:
+    id: ac3
+    command: "A9: hash canonico Gold identico entre Execucao 1 e Execucao 2 (Full Refresh)"
+    exit_code: 0
+    log_path: "logs/17/ac3.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"
+  ac4:
+    id: ac4
+    command: "C1: uber_eats.information_schema.columns (11 Silver) vs silver.odcs.yaml"
+    exit_code: 0
+    log_path: "logs/17/ac4.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"
+  ac5:
+    id: ac5
+    command: "Casos de mesa: 13/13 conferidos no DEV contra G1 e G3"
+    exit_code: 0
+    log_path: "logs/17/ac5.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"
+  ac6:
+    id: ac6
+    command: "SHOW GRANTS ON SCHEMA uber_eats.{bronze,silver,gold} no Databricks Free Edition"
+    exit_code: 0
+    log_path: "logs/17/ac6.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"

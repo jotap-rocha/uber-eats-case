@@ -25,8 +25,8 @@ acesso ao MinIO é o usuário.
 | 14 | [Gold G1 e conferências A1 a A5](../../../tasks/azure-lakehouse/14-gold-g1-e-conferencias.md) | done (2026-12-11) | 06, 07, 12, 13 |
 | 15 | [Gold G3 e conferência A7](../../../tasks/azure-lakehouse/15-gold-g3-rupturas.md) | done (2026-12-11) | 07, 11 |
 | 16 | [Gold G2 e conferência A6](../../../tasks/azure-lakehouse/16-gold-g2-marca-exata.md) | done (2026-12-11) | 14 |
-| 17 | [Job completo, A9, C1 e grants](../../../tasks/azure-lakehouse/17-job-completo-e-a9.md) | in progress (ac1, ac2, ac4-ac7 ok; falta ac3 A9 2ª execução full-refresh) | 14, 15, 16 |
-| 18 | [Veredito e encerramento](../../../tasks/azure-lakehouse/18-veredito-e-encerramento.md) | not started | 17 |
+| 17 | [Job completo, A9, C1 e grants](../../../tasks/azure-lakehouse/17-job-completo-e-a9.md) | done (2026-12-11) | 14, 15, 16 |
+| 18 | [Veredito e encerramento](../../../tasks/azure-lakehouse/18-veredito-e-encerramento.md) | done (2026-12-11, veredito: resolve) | 17 |
 
 ## Convenção dos critérios
 

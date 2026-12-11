@@ -8,7 +8,7 @@ Dashboard das tasks locais (`tasks/{slug}/NN-titulo.md`). O `{slug}` é o mesmo 
 |---|---|---|---|
 | `regeracao-f5` | 01 a 20 | 01 a 16 feitas; **17 a 20 pausadas** (ver `.claude/projetos/azure-warehouse/PENDENCIA-REGERACAO.md`) | `.claude/projetos/regeracao-f5/04-tasks-index.md` |
 | `azure-warehouse` | 01 a 22 | 01 a 08 feitas (02 a 05 e 07 com um critério pendente com a conta); demais `not started` (criadas em 2026-11-20) | [04-tasks-index.md](../.claude/projetos/azure-warehouse/04-tasks-index.md) |
-| `azure-lakehouse` | 01 a 18 | todas `not started` (criadas em 2026-12-02); primeira: prova do MinIO (03) | [04-tasks-index.md](../.claude/projetos/azure-lakehouse/04-tasks-index.md) |
+| `azure-lakehouse` | 01 a 18 | **18/18 feitas** (veredito: `resolve`, `DEV` / `uber_eats`, 2026-12-11; `PRD` fora de escopo por decisão do usuário) | [04-tasks-index.md](../.claude/projetos/azure-lakehouse/04-tasks-index.md) |
 
 ## azure-warehouse
 
@@ -72,5 +72,5 @@ Convenção: o que depende de execução no Databricks fica como **pendente de e
 | 14 | [Gold G1 e conferências A1 a A5](azure-lakehouse/14-gold-g1-e-conferencias.md) | done (2026-12-11) | 06, 07, 12, 13 |
 | 15 | [Gold G3 e conferência A7](azure-lakehouse/15-gold-g3-rupturas.md) | done (2026-12-11) | 07, 11 |
 | 16 | [Gold G2 e conferência A6](azure-lakehouse/16-gold-g2-marca-exata.md) | done (2026-12-11) | 14 |
-| 17 | [Job completo, A9, C1 e grants](azure-lakehouse/17-job-completo-e-a9.md) | in progress (ac1, ac2, ac4-ac7 ok; falta ac3 A9 2ª execução full-refresh) | 14, 15, 16 |
-| 18 | [Veredito e encerramento](azure-lakehouse/18-veredito-e-encerramento.md) | not started | 17 |
+| 17 | [Job completo, A9, C1 e grants](azure-lakehouse/17-job-completo-e-a9.md) | done (2026-12-11) | 14, 15, 16 |
+| 18 | [Veredito e encerramento](azure-lakehouse/18-veredito-e-encerramento.md) | done (2026-12-11, veredito: resolve) | 17 |
