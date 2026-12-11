@@ -14,7 +14,7 @@ Pipeline completo de engenharia de dados construido como portfolio profissional,
 | Componente | Descricao | Observacao |
 |------------|-----------|------------|
 | `aws/` | Trilha de ingestao AWS (Fase 2) | `aws/src/` (Lambdas), `aws/infra/` (Terraform: DMS, Kinesis, DataSync, Redshift, Glue), `aws/tests/`, `aws/requirements.txt` |
-| `azure/` | Trilha de ingestao Azure (Fase 1) | `azure/src/`, `azure/infra/`, `azure/tests/`, `azure/docs/` |
+| `azure/` | Trilha de ingestao Azure (Fase 1) | `azure/src/`, `azure/infra/`, `azure/lakehouse/` (bundle DABs, Bronze/Silver/Gold SQL+Python, ODCS, conferências A1–A8), `azure/tests/`, `azure/docs/` |
 | `gcp/` | Trilha de ingestao GCP (Fase 3) | `gcp/src/`, `gcp/infra/`, `gcp/tests/`, `gcp/docs/`, `gcp/requirements.txt` |
 | `shared/` | Comum as 3 nuvens | `shared/pipeline/` (Bronze/Silver/Gold Databricks), `shared/gen/` (ShadowTraffic), `shared/mongo/`, `shared/sql/`, `shared/docs/` |
 | `shared/gen/simulator/` | Simulador de pedidos da F5.2 (ADR 009) | Um processo, um escritor: cria compra, ciclo do atendimento, entrega, repasses, avaliacoes, incidentes e reembolsos no Postgres. Le `customers`/`drivers` (Oracle) e janelas (Mongo). Roda no Windows com `shared/gen/.venv`; detalhes em "Simulador" abaixo |
@@ -75,7 +75,8 @@ Variaveis: as do `shared/gen/.env` mais `TRACKING_SALT_ORDER` e `TRACKING_SALT_P
 | `.cursor/sdd/architecture/PIPELINE_MANDATORY_PRACTICES.yaml` | **Mandatos pipeline** — Teams, drift, quarentena, sentinela |
 | `shared/docs/MANDATOS_PIPELINE_DADOS.md` | Guia humano dos mandatos |
 | `.cursor/agents/domain/uber-eats-case-expert.md` | Agente especialista deste projeto |
-| `.cursor/agents/domain/cliente-{financeiro,retencao,operacao}.md` | Agentes-cliente (somente leitura): veredito de negócio por arquitetura; no azure-warehouse só o `cliente-financeiro` atua (matriz em `azure/docs/MATRIZ_VEREDITO_FINANCEIRO.md`) |
+| `.cursor/agents/domain/cliente-{financeiro,retencao,operacao}.md` | Agentes-cliente (somente leitura): veredito de negócio por arquitetura; no azure-warehouse só o `cliente-financeiro` atua (matriz em `azure/docs/MATRIZ_VEREDITO_FINANCEIRO.md`); o `cliente-retencao` (nome histórico) julga os **pedidos perdidos** do Lakehouse (ADR 022; matriz em `azure/docs/MATRIZ_VEREDITO_LAKEHOUSE.md`) |
+| `.claude/rules/azure-lakehouse.md` e `.claude/projetos/azure-lakehouse/` | Regra de edição do Lakehouse (desenho Azure, executado no Databricks Free Edition `DEV` catálogo `uber_eats` com ingestão direta Airbyte `destination-databricks` via Service Principal OAuth; ADRs 022, 023 e 024; 18/18 tasks `done`, veredito `resolve` em `azure/docs/VEREDITO_LAKEHOUSE.md`) |
 | `.claude/rules/azure-warehouse-{sql,infra}.md` e skill `azure-warehouse-encerrar-sessao` | Regras do SQL/Terraform do Warehouse Azure e o procedimento de fim de sessão com recurso pago |
 | `agent-policies.yaml` (família `azure-cli`, `terraform apply`, PRD) | Freio mecânico: `apply` e pausa pedem ok; resume do pool, disparo do ADF e escrita em PRD são bloqueados |
 | `get_started/DEV_LOOP_Guia_Comandos.md` | Guia passo a passo do Dev Loop (L2): requirements → design → `/dev` |

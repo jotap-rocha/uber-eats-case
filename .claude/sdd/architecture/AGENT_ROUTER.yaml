@@ -343,7 +343,7 @@ agents:
 - id: cliente-retencao
   file: .claude/agents/domain/cliente-retencao.md
   roster_group: domain_platform
-  specialty_en: Agente-cliente do Lakehouse (Produto/CRM) - critérios da seção 2 dos objetivos (retenção e qualidade percebida), veredito via matriz. Somente leitura. Use PROATIVAMENTE ao avaliar se um Lakehouse resolve a retenção.
+  specialty_en: Agente-cliente do Lakehouse (Produto/CRM) - critérios A1 a A9 da seção 2 dos objetivos (pedidos perdidos, a receita que não entrou; ADR 022), veredito via matriz. Somente leitura. O nome é histórico (o problema antigo era retenção). Use PROATIVAMENTE ao avaliar se um Lakehouse resolve os pedidos perdidos.
 - id: cliente-operacao
   file: .claude/agents/domain/cliente-operacao.md
   roster_group: domain_platform

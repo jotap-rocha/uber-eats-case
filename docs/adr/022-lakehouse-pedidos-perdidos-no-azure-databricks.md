@@ -1,6 +1,6 @@
 # 022 — Lakehouse: pedidos perdidos, no Azure Databricks serverless
 
-**Status:** Aceita  
+**Status:** Aceita (decisões 3 a 6 **revistas pela [ADR 023](023-lakehouse-no-free-edition-com-landing-no-minio.md)**: o Lakehouse roda no Free Edition, com landing no MinIO)  
 **Data:** 2026-12-01  
 **Autores:** time  
 **Revisa:** a decisão 5 da [ADR 015](015-orquestrador-e-relogio-da-free-account-azure.md) (só para o Lakehouse da Azure) e

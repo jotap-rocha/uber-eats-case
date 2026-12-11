@@ -1,0 +1,30 @@
+task_id: "02"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_agent_policies_lakehouse.py -k test_dispatch_commands_ask"
+    test_paths:
+      - "azure/lakehouse/tests/test_agent_policies_lakehouse.py"
+    exit_code: 0
+    log_path: "logs/02/ac1.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_agent_policies_lakehouse.py -k test_read_commands_are_free"
+    test_paths:
+      - "azure/lakehouse/tests/test_agent_policies_lakehouse.py"
+    exit_code: 0
+    log_path: "logs/02/ac2.log"
+  ac3:
+    id: ac3
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_agent_policies_lakehouse.py -k test_prd_write_still_denied"
+    test_paths:
+      - "azure/lakehouse/tests/test_agent_policies_lakehouse.py"
+    exit_code: 0
+    log_path: "logs/02/ac3.log"
+  ac4:
+    id: ac4
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_agent_policies_lakehouse.py -k test_policies_check_green"
+    test_paths:
+      - "azure/lakehouse/tests/test_agent_policies_lakehouse.py"
+    exit_code: 0
+    log_path: "logs/02/ac4.log"

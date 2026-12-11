@@ -1,0 +1,23 @@
+task_id: "01"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_infra.py::test_marker_databricks_outside_addopts"
+    test_paths:
+      - "azure/lakehouse/tests/test_infra.py"
+    exit_code: 0
+    log_path: "logs/01/ac1.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_infra.py::test_ruff_config_covers_lakehouse"
+    test_paths:
+      - "azure/lakehouse/tests/test_infra.py"
+    exit_code: 0
+    log_path: "logs/01/ac2.log"
+  ac3:
+    id: ac3
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_infra.py::test_no_import_of_frozen_pipeline"
+    test_paths:
+      - "azure/lakehouse/tests/test_infra.py"
+    exit_code: 0
+    log_path: "logs/01/ac3.log"

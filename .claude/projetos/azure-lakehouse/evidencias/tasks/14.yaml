@@ -1,0 +1,57 @@
+task_id: "14"
+criteria:
+  ac1:
+    id: ac1
+    command: "pytest -q azure/lakehouse/tests/test_gold_g1.py::test_columns_and_comments"
+    test_paths:
+      - "azure/lakehouse/tests/test_gold_g1.py"
+    exit_code: 0
+    log_path: "logs/14/ac1.log"
+  ac2:
+    id: ac2
+    command: "ctl.conferencias: A1_chaves_valor_horario_status=0 divergencias"
+    exit_code: 0
+    log_path: "logs/14/ac2.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"
+  ac3:
+    id: ac3
+    command: "ctl.conferencias: A2_receita_mes_cidade_causa=0 divergencias (R$ 0,00)"
+    exit_code: 0
+    log_path: "logs/14/ac3.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"
+  ac4:
+    id: ac4
+    command: "ctl.conferencias: A3_causa_responsavel_cascata=0 divergencias"
+    exit_code: 0
+    log_path: "logs/14/ac4.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"
+  ac5:
+    id: ac5
+    command: "ctl.conferencias: A4_controlavel_vs_cliente_mes=0 divergencias (R$ 0,00)"
+    exit_code: 0
+    log_path: "logs/14/ac5.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"
+  ac6:
+    id: ac6
+    command: "ctl.conferencias: A5_posicao_janela=0 divergencias"
+    exit_code: 0
+    log_path: "logs/14/ac6.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"
+  ac7:
+    id: ac7
+    command: "ctl.conferencias + 13/13 casos de mesa G1"
+    exit_code: 0
+    log_path: "logs/14/ac7.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"

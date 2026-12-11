@@ -1,0 +1,40 @@
+task_id: "15"
+criteria:
+  ac2:
+    id: ac2
+    command: "pytest -q azure/lakehouse/tests/test_gold_g3.py::test_grain_one_row_per_missing_item"
+    test_paths:
+      - "azure/lakehouse/tests/test_gold_g3.py"
+    exit_code: 0
+    log_path: "logs/15/ac2.log"
+  ac5:
+    id: ac5
+    command: "pytest -q azure/lakehouse/tests/test_gold_g3.py::test_columns_and_comments"
+    test_paths:
+      - "azure/lakehouse/tests/test_gold_g3.py"
+    exit_code: 0
+    log_path: "logs/15/ac5.log"
+  ac1:
+    id: ac1
+    command: "ctl.conferencias: premissa_saldo_reconstruido=0 divergencias"
+    exit_code: 0
+    log_path: "logs/15/ac1.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"
+  ac3:
+    id: ac3
+    command: "ctl.conferencias: A7_rupturas_e_reposicao=0 divergencias"
+    exit_code: 0
+    log_path: "logs/15/ac3.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"
+  ac4:
+    id: ac4
+    command: "ctl.conferencias + casos de mesa G3 (CM-03, CM-04)"
+    exit_code: 0
+    log_path: "logs/15/ac4.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"

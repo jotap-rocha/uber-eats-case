@@ -1,0 +1,40 @@
+task_id: "09"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m pytest -q -p no:cacheprovider -m databricks azure/lakehouse/tests/test_bundle.py::test_bundle_validate_dsv"
+    test_paths:
+      - "azure/lakehouse/tests/test_bundle.py"
+    exit_code: 0
+    log_path: "logs/09/ac1.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_prova_fixtures.py::test_fixture_generator_covers_seven_cases"
+    test_paths:
+      - "azure/lakehouse/tests/test_prova_fixtures.py"
+    exit_code: 0
+    log_path: "logs/09/ac2.log"
+  ac3:
+    id: ac3
+    command: "manual: conferencia da prova vertical em uber_eats_tst.lh_ctl.conferencias (4/4 passou=true)"
+    exit_code: 0
+    log_path: "logs/09/ac3.log"
+    waiver:
+      human: true
+      reason: "execucao no Databricks Free Edition feita pelo usuario; update, dedup, quarentena de DELETE, DECIMAL(12,2) e chave composta validados"
+  ac4:
+    id: ac4
+    command: "manual: Job lakehouse_run_dsv de 2 tarefas (pipeline_lakeflow -> conferencias) gravou prova_resumo e lh_ctl.conferencias"
+    exit_code: 0
+    log_path: "logs/09/ac4.log"
+    waiver:
+      human: true
+      reason: "execucao no Databricks Free Edition feita pelo usuario; Gold minima e 4 conferencias persistidas"
+  ac5:
+    id: ac5
+    command: "manual: registro de consumo do Free Edition e decisao humana de seguir no Gate 2"
+    exit_code: 0
+    log_path: "logs/09/ac5.log"
+    waiver:
+      human: true
+      reason: "decisao humana registrada em 2026-12-08 (seguir para Tasks 10-18 no catalogo uber_eats sem prefixo lh_)"

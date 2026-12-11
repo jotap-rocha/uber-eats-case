@@ -1,0 +1,39 @@
+task_id: "10"
+criteria:
+  ac1:
+    id: ac1
+    command: "pytest -q azure/lakehouse/tests/test_bronze_schema.py::test_bronze_schema_matches_ddl"
+    test_paths:
+      - "azure/lakehouse/tests/test_bronze_schema.py"
+    exit_code: 0
+    log_path: "logs/10/ac1.log"
+  ac2:
+    id: ac2
+    command: "pytest -q azure/lakehouse/tests/test_bronze_schema.py::test_money_not_float_and_checked"
+    test_paths:
+      - "azure/lakehouse/tests/test_bronze_schema.py"
+    exit_code: 0
+    log_path: "logs/10/ac2.log"
+  ac3:
+    id: ac3
+    command: "pytest -q azure/lakehouse/tests/test_bronze_schema.py::test_cdc_contract_columns_present"
+    test_paths:
+      - "azure/lakehouse/tests/test_bronze_schema.py"
+    exit_code: 0
+    log_path: "logs/10/ac3.log"
+  ac4:
+    id: ac4
+    command: "ctl.conferencias: bronze (11 contagens == landing; _rescued_data vazio)"
+    exit_code: 0
+    log_path: "logs/10/ac4.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"
+  ac5:
+    id: ac5
+    command: "ctl.conferencias: deliveries_endereco_e_coordenadas_presentes"
+    exit_code: 0
+    log_path: "logs/10/ac5.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"

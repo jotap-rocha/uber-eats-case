@@ -1,37 +1,31 @@
 # STATUS — azure-lakehouse
 
 **Projeto:** Lakehouse da Azure (Fase 1 do roadmap multi-cloud): pedidos perdidos (ADR 022), com
-Bronze, Silver e Gold no Databricks sobre a landing do ADLS. Um dos 9 projetos `{cloud}-{arquitetura}`.  
+Bronze, Silver e Gold no Databricks sobre `uber_eats`. Um dos 9 projetos `{cloud}-{arquitetura}`.  
 **Slug:** azure-lakehouse  
 **Iniciado em:** 2026-11-29  
-**Tipo:** pipeline cloud (Azure Databricks serverless + ADLS; Airbyte local)  
-**Fase atual:** 1 (grill) concluída em 2026-12-01; próxima: `harness-define` (sessão futura)
+**Concluído em:** 2026-12-11  
+**Tipo:** pipeline (desenho Azure; executado no Databricks Free Edition `DEV` com ingestão direta Airbyte via Service Principal OAuth — ADR 024)  
+
+## Fase atual: CONCLUÍDO — Projeto arquivado
+
+## Resultado final
+Entregue o medalhão completo em `uber_eats` (`11` Bronze, `11` Silver base + causa/cascata + janelas + intervalos de status, `3` Gold — `gold_atendimentos_perdidos`, `gold_restaurantes_perda_mensal`, `gold_rupturas_estoque`), validado no Databricks Free Edition `DEV` com **38/38 conferências PASS**, **A1–A9 = 0 divergências** (incluindo A9 bit a bit idêntico em 2ª execução *Full refresh*), **C1 = 0 diffs** e **13/13 casos de mesa**. Veredito `cliente-retencao`: **resolve** ([`azure/docs/VEREDITO_LAKEHOUSE.md`](../../../azure/docs/VEREDITO_LAKEHOUSE.md)). Ambiente `PRD` mantido fora de escopo por decisão do usuário.
 
 ## SI assessment
 
-Nível **a** (a confirmar): dado 100% sintético. Sem PII real e sem `[AVISO_LGPD]`. Bancos locais tratados como
-produção; o agente nunca escreve em PRD. Detalhes nos invariantes do `CLAUDE.md`.
-
-## Restrições desta fase
-
-- Nada toca a Azure (ADR 015: a conta só abre com as três arquiteturas prontas sem conta).
-- Não ligar gerador, simulador nem Airbyte.
-- Mudanças no gerador e no histórico viram **pendência para o `regeracao-f5`**, não execução daqui.
-- Não alterar arquivos do `azure-warehouse` nem do `regeracao-f5`.
+Nível **a**, **confirmado em 2026-12-02**: dado 100% sintético. Sem PII real e sem `[AVISO_LGPD]`. Bancos locais tratados como produção; nenhuma escrita em `PRD`.
 
 ## Pendência cruzada: voltar à regeração
 
-Item do checklist de encerramento (ver `.claude/projetos/azure-warehouse/PENDENCIA-REGERACAO.md`): levar a ADR 014
-à `main` e avisar o usuário de que ele deve voltar à janela do `regeracao-f5`.
+Lembrete entregue ao usuário no encerramento: retornar à janela do `regeracao-f5` (tasks 17–20 pausadas; ver `.claude/projetos/azure-warehouse/PENDENCIA-REGERACAO.md`).
 
 ## Checklist de fases
 
-| Fase | Artefato | Estado |
-|---|---|---|
-| 0 | [00-ideia.md](00-ideia.md) | ok (2026-11-29) |
-| 1 | [01-grill.md](01-grill.md) + [ADR 022](../../../docs/adr/022-lakehouse-pedidos-perdidos-no-azure-databricks.md) | grill concluído (2026-12-01); falta o `harness-define` |
-| 2 | 02-prd.md | não iniciado (fora desta sessão) |
-| 3 | 03-harness.md | não iniciado |
-| 4 | 04-tasks-index.md | não iniciado |
-| 5 | build | não iniciado |
-| 6 | 05-retro.md | não iniciado |
+- [x] 0. Ideia ([00-ideia.md](00-ideia.md)) — 2026-11-29
+- [x] 1. Grill + Define ([01-grill.md](01-grill.md), [ADR 022](../../../docs/adr/022-lakehouse-pedidos-perdidos-no-azure-databricks.md)) — 2026-12-02
+- [x] 2. PRD ([02-prd.md](02-prd.md), [ADR 023](../../../docs/adr/023-lakehouse-no-free-edition-com-landing-no-minio.md)) — 2026-12-02
+- [x] 3. Harness ([03-harness.md](03-harness.md)) — 2026-12-02
+- [x] 4. Tasks ([04-tasks-index.md](04-tasks-index.md)) — 18 tasks criadas em 2026-12-02
+- [x] 5. Build — 18/18 tasks `done` (2026-12-11; Gates 1 e 2 aprovados; ADR 024; 87/87 critérios no `evidence_gate`)
+- [x] 6. Ship / retrospectiva ([05-retro.md](05-retro.md)) — 2026-12-11
