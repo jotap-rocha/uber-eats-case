@@ -4,11 +4,37 @@ criteria:
     id: ac1
     command: "pytest -q azure/lakehouse/tests/test_motivo_causa.py::test_table_matches_objectives_section2"
     test_paths:
+      - "azure/lakehouse/tests/test_motivo_causa.py"
     exit_code: 0
     log_path: "logs/12/ac1.log"
   ac2:
     id: ac2
     command: "pytest -q azure/lakehouse/tests/test_motivo_causa.py::test_no_scattered_case_for_cause"
     test_paths:
+      - "azure/lakehouse/tests/test_motivo_causa.py"
     exit_code: 0
     log_path: "logs/12/ac2.log"
+  ac3:
+    id: ac3
+    command: "ctl.conferencias + 13/13 casos de mesa (cascata e entrega falhada)"
+    exit_code: 0
+    log_path: "logs/12/ac3.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"
+  ac4:
+    id: ac4
+    command: "ctl.conferencias: cascata_sem_causa_valida=0 e perdidos_sem_causa_mapeada=0"
+    exit_code: 0
+    log_path: "logs/12/ac4.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"
+  ac5:
+    id: ac5
+    command: "ctl.conferencias: entrega_falhada_somente_retirados=0"
+    exit_code: 0
+    log_path: "logs/12/ac5.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"

@@ -4,29 +4,42 @@ criteria:
     id: ac1
     command: "pytest -q azure/lakehouse/tests/test_binomial_test.py::test_exact_pvalue_matches_scipy_grid"
     test_paths:
+      - "azure/lakehouse/tests/test_binomial_test.py"
     exit_code: 0
     log_path: "logs/16/ac1.log"
   ac2:
     id: ac2
     command: "pytest -q azure/lakehouse/tests/test_binomial_test.py::test_bonferroni_alpha"
     test_paths:
+      - "azure/lakehouse/tests/test_binomial_test.py"
     exit_code: 0
     log_path: "logs/16/ac2.log"
   ac3:
     id: ac3
     command: "pytest -q azure/lakehouse/tests/test_binomial_test.py::test_reference_is_independent_implementation"
     test_paths:
+      - "azure/lakehouse/tests/test_binomial_test.py"
     exit_code: 0
     log_path: "logs/16/ac3.log"
   ac4:
     id: ac4
     command: "pytest -q azure/lakehouse/tests/test_gold_g2.py::test_base_only_restaurant_causes"
     test_paths:
+      - "azure/lakehouse/tests/test_gold_g2.py"
     exit_code: 0
     log_path: "logs/16/ac4.log"
   ac5:
     id: ac5
     command: "pytest -q azure/lakehouse/tests/test_gold_g2.py::test_annual_columns_and_no_empty_months"
     test_paths:
+      - "azure/lakehouse/tests/test_gold_g2.py"
     exit_code: 0
     log_path: "logs/16/ac5.log"
+  ac6:
+    id: ac6
+    command: "ctl.conferencias: A6_marca_binomial_bonferroni=0 divergencias"
+    exit_code: 0
+    log_path: "logs/16/ac6.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"

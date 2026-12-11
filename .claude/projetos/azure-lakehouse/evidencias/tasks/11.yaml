@@ -4,23 +4,35 @@ criteria:
     id: ac1
     command: "pytest -q azure/lakehouse/tests/test_silver_sql.py::test_columns_match_contract"
     test_paths:
+      - "azure/lakehouse/tests/test_silver_sql.py"
     exit_code: 0
     log_path: "logs/11/ac1.log"
   ac2:
     id: ac2
     command: "pytest -q azure/lakehouse/tests/test_silver_sql.py::test_no_coalesce_inventing_values"
     test_paths:
+      - "azure/lakehouse/tests/test_silver_sql.py"
     exit_code: 0
     log_path: "logs/11/ac2.log"
   ac3:
     id: ac3
     command: "pytest -q azure/lakehouse/tests/test_silver_sql.py::test_delete_policy_declared"
     test_paths:
+      - "azure/lakehouse/tests/test_silver_sql.py"
     exit_code: 0
     log_path: "logs/11/ac3.log"
   ac4:
     id: ac4
     command: "pytest -q azure/lakehouse/tests/test_silver_sql.py::test_expectations_blocking_vs_warning"
     test_paths:
+      - "azure/lakehouse/tests/test_silver_sql.py"
     exit_code: 0
     log_path: "logs/11/ac4.log"
+  ac5:
+    id: ac5
+    command: "ctl.conferencias: silver_base (11/11 unicidade e contagem == bronze_pk)"
+    exit_code: 0
+    log_path: "logs/11/ac5.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"

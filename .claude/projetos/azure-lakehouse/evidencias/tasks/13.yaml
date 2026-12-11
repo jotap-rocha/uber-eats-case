@@ -4,11 +4,37 @@ criteria:
     id: ac2
     command: "pytest -q azure/lakehouse/tests/test_a8_sample.py::test_fixed_sample_covers_mandatory_categories"
     test_paths:
+      - "azure/lakehouse/tests/test_a8_sample.py"
     exit_code: 0
     log_path: "logs/13/ac2.log"
   ac5:
     id: ac5
     command: "pytest -q azure/lakehouse/tests/test_silver_sql.py::test_menu_not_in_silver"
     test_paths:
+      - "azure/lakehouse/tests/test_silver_sql.py"
     exit_code: 0
     log_path: "logs/13/ac5.log"
+  ac1:
+    id: ac1
+    command: "ctl.conferencias: restaurantes_com_1_a_2_janelas=0, contagem_sem_janela=0"
+    exit_code: 0
+    log_path: "logs/13/ac1.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"
+  ac3:
+    id: ac3
+    command: "ctl.conferencias: A8_amostra_fixa_42_casos=0 divergencias"
+    exit_code: 0
+    log_path: "logs/13/ac3.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"
+  ac4:
+    id: ac4
+    command: "ctl.conferencias: A5_posicao_janela=0 divergencias"
+    exit_code: 0
+    log_path: "logs/13/ac4.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"

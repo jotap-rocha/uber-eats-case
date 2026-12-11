@@ -21,3 +21,19 @@ criteria:
       - "azure/lakehouse/tests/test_bronze_schema.py"
     exit_code: 0
     log_path: "logs/10/ac3.log"
+  ac4:
+    id: ac4
+    command: "ctl.conferencias: bronze (11 contagens == landing; _rescued_data vazio)"
+    exit_code: 0
+    log_path: "logs/10/ac4.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"
+  ac5:
+    id: ac5
+    command: "ctl.conferencias: deliveries_endereco_e_coordenadas_presentes"
+    exit_code: 0
+    log_path: "logs/10/ac5.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"
