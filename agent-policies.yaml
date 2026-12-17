@@ -135,6 +135,12 @@ families:
         match: 'databricks\s+jobs\s+delete\b'
         tool_deny: "Bash(databricks jobs delete:*)"
         message: "databricks jobs delete exige confirmação"
+      # azure-lakehouse (ADR 015, ADR 023): só o usuário dispara a carga; o agente pede ok a cada disparo
+      job-dispatch:
+        severity: ask
+        match: '(?is)\bdatabricks\b.*\b(bundle\s+run|jobs\s+run-now|pipelines\s+start-update)\b'
+        tool_deny: "Bash(databricks bundle run:*)"
+        message: "Disparar o Job ou o pipeline do Lakehouse (cota do Free Edition) exige ok do usuário"
       # azure-warehouse (invariante dsv/prd): leitura no PRD é livre, escrita nunca
       prd-write:
         severity: deny

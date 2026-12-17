@@ -1,0 +1,431 @@
+apiVersion: v3.0.1
+kind: DataContract
+id: urn:ubereats:azure-lakehouse:silver:v1
+name: silver-pedidos-perdidos
+version: 1.0.0
+status: active
+domain: pedidos-perdidos
+dataProduct: azure-lakehouse-silver
+description:
+  purpose: >
+    Camada Silver do Lakehouse de pedidos perdidos (desenho Azure, executado no
+    Databricks Free Edition com landing no MinIO). Tipada, deduplicada por
+    AUTO CDC INTO (SCD1 para cadastros/estado, append-only para histórico) e
+    livre de dados de pessoas e coordenadas.
+  usage: >
+    Alimentada pela camada Bronze (contrato canônico cdc_*; nunca lê _ab_cdc_*
+    diretamente). Consumida pela camada Gold (G1, G2, G3) e pelas conferências
+    do Job lakehouse_run (A1 a A9, C1).
+
+producer:
+  name: lakehouse-silver-pipeline
+  layer: silver
+  engine: databricks-lakeflow-dlt
+
+consumers:
+  - name: lakehouse-gold-pipeline
+    layer: gold
+    usage: Construção das tabelas Gold G1 (atendimentos), G2 (restaurantes/mês) e G3 (rupturas)
+  - name: lakehouse-conferencias
+    layer: ctl
+    usage: Conferências A1 a A9, casos de mesa e C1 (estrutura e semântica)
+
+classification:
+  level: internal
+  synthetic: true
+  containsPersonalData: false
+  omittedSensitiveNote: >
+    Oracle fora do Lakehouse; customer_id, dropoff_address, dropoff_latitude,
+    dropoff_longitude, address, latitude, longitude, cnpj, phone_number e
+    menu_items não passam da Bronze para a Silver.
+
+slaProperties:
+  - property: freshness
+    value: 4
+    unit: hours
+    description: Recorte de ano fechado disponível em até 4 h após disparo manual do Job
+  - property: completeness
+    value: 100
+    unit: percent
+    description: Nenhum descarte silencioso; nulos preservados sem COALESCE inventivo
+
+quality:
+  silentDropAllowed: false
+  coalesceInventingValuesAllowed: false
+  blocking:
+    - id: pk_not_null_or_duplicate
+      enforcement: expect_or_fail
+      severity: error
+      description: Chave do atendimento ou de qualquer conjunto Silver nula ou duplicada derruba a execução
+    - id: loss_reason_mapped
+      enforcement: expect_or_fail
+      severity: error
+      description: Motivo de perda ausente em ctl.motivo_causa (ou cascata sem causa válida no outro atendimento) derruba a execução
+    - id: item_amount_non_negative
+      enforcement: expect_or_fail
+      severity: error
+      description: Valor de item (unit_price ou total_amount) nulo, negativo ou falhando conversão para DECIMAL(12,2) derruba a execução
+    - id: closed_order_has_final_status
+      enforcement: expect_or_fail
+      severity: error
+      description: Atendimento encerrado sem status final coerente derruba a execução
+    - id: no_delete_on_history_tables
+      enforcement: expect_or_fail
+      severity: error
+      description: Operação cdc_operation='d' em tabelas de histórico (restaurant_order_status_transitions, stock_movements, order_items) derruba a execução; nos demais conjuntos vai para ctl.deletes_ignorados
+  warning:
+    - id: text_out_of_pattern
+      enforcement: expect
+      severity: warning
+      description: Texto fora do padrão esperado é contado e registrado sem descartar a linha
+    - id: missing_restaurant_window
+      enforcement: expect
+      severity: warning
+      description: Restaurante sem perfil/janela no MongoDB recebe posição sem_janela (contado à parte em A5)
+    - id: cross_table_arrival_delay
+      enforcement: expect
+      severity: warning
+      description: Atraso de chegada entre tabelas relacionadas é contado e registrado sem descarte silencioso
+
+schema:
+  - name: orders
+    physicalType: table
+    sourceSystem: postgres-ubereats
+    loadPattern: scd1
+    description: Pedidos aprovados (sem customer_id, tracking_code ou checkout_id)
+    properties:
+      - name: order_id
+        logicalType: integer
+        physicalType: BIGINT
+        primaryKey: true
+        required: true
+      - name: city_id
+        logicalType: integer
+        physicalType: INT
+        required: true
+      - name: status
+        logicalType: string
+        physicalType: STRING
+        required: true
+      - name: placed_at
+        logicalType: timestamp
+        physicalType: TIMESTAMP_NTZ
+        timeZoneSemantics: local_america_sao_paulo
+        required: true
+
+  - name: restaurant_orders
+    physicalType: table
+    sourceSystem: postgres-ubereats
+    loadPattern: scd1
+    description: Atendimentos por restaurante dentro de um pedido (grão base do Lakehouse)
+    properties:
+      - name: restaurant_order_id
+        logicalType: integer
+        physicalType: BIGINT
+        primaryKey: true
+        required: true
+      - name: order_id
+        logicalType: integer
+        physicalType: BIGINT
+        required: true
+      - name: restaurant_id
+        logicalType: integer
+        physicalType: BIGINT
+        required: true
+      - name: status
+        logicalType: string
+        physicalType: STRING
+        required: true
+      - name: estimated_prep_min
+        logicalType: integer
+        physicalType: INT
+        required: false
+      - name: accepted_at
+        logicalType: timestamp
+        physicalType: TIMESTAMP_NTZ
+        timeZoneSemantics: local_america_sao_paulo
+        required: false
+      - name: driver_arrived_at
+        logicalType: timestamp
+        physicalType: TIMESTAMP_NTZ
+        timeZoneSemantics: local_america_sao_paulo
+        required: false
+      - name: picked_up_at
+        logicalType: timestamp
+        physicalType: TIMESTAMP_NTZ
+        timeZoneSemantics: local_america_sao_paulo
+        required: false
+      - name: end_reason
+        logicalType: string
+        physicalType: STRING
+        required: false
+
+  - name: order_items
+    physicalType: table
+    sourceSystem: postgres-ubereats
+    loadPattern: append_only
+    description: Itens de cada atendimento (preços congelados em DECIMAL(12,2))
+    properties:
+      - name: restaurant_order_id
+        logicalType: integer
+        physicalType: BIGINT
+        primaryKey: true
+        required: true
+      - name: line_number
+        logicalType: integer
+        physicalType: SMALLINT
+        primaryKey: true
+        required: true
+      - name: product_id
+        logicalType: integer
+        physicalType: BIGINT
+        required: true
+      - name: unit_price
+        logicalType: number
+        physicalType: DECIMAL(12,2)
+        required: true
+      - name: quantity
+        logicalType: integer
+        physicalType: INT
+        required: true
+      - name: total_amount
+        logicalType: number
+        physicalType: DECIMAL(12,2)
+        required: true
+
+  - name: restaurant_order_status_transitions
+    physicalType: table
+    sourceSystem: postgres-ubereats
+    loadPattern: append_only
+    description: Histórico append-only de transições de status dos atendimentos (base de A8)
+    properties:
+      - name: restaurant_order_id
+        logicalType: integer
+        physicalType: BIGINT
+        primaryKey: true
+        required: true
+      - name: sequence_number
+        logicalType: integer
+        physicalType: SMALLINT
+        primaryKey: true
+        required: true
+      - name: from_status
+        logicalType: string
+        physicalType: STRING
+        required: false
+      - name: to_status
+        logicalType: string
+        physicalType: STRING
+        required: true
+      - name: actor
+        logicalType: string
+        physicalType: STRING
+        required: true
+      - name: reason
+        logicalType: string
+        physicalType: STRING
+        required: false
+      - name: occurred_at
+        logicalType: timestamp
+        physicalType: TIMESTAMP_NTZ
+        timeZoneSemantics: local_america_sao_paulo
+        required: true
+
+  - name: deliveries
+    physicalType: table
+    sourceSystem: postgres-ubereats
+    loadPattern: scd1
+    description: Entregas por pedido (sem dropoff_address, dropoff_latitude ou dropoff_longitude)
+    properties:
+      - name: delivery_id
+        logicalType: integer
+        physicalType: BIGINT
+        primaryKey: true
+        required: true
+      - name: order_id
+        logicalType: integer
+        physicalType: BIGINT
+        required: true
+      - name: status
+        logicalType: string
+        physicalType: STRING
+        required: true
+      - name: distance_km
+        logicalType: number
+        physicalType: DECIMAL(6,2)
+        required: false
+      - name: promised_at
+        logicalType: timestamp
+        physicalType: TIMESTAMP_NTZ
+        timeZoneSemantics: local_america_sao_paulo
+        required: false
+      - name: finished_at
+        logicalType: timestamp
+        physicalType: TIMESTAMP_NTZ
+        timeZoneSemantics: local_america_sao_paulo
+        required: false
+      - name: failure_reason
+        logicalType: string
+        physicalType: STRING
+        required: false
+
+  - name: restaurants
+    physicalType: table
+    sourceSystem: postgres-ubereats
+    loadPattern: scd1
+    description: Cadastro analítico de restaurantes (sem CNPJ, telefone, endereço ou coordenadas)
+    properties:
+      - name: restaurant_id
+        logicalType: integer
+        physicalType: BIGINT
+        primaryKey: true
+        required: true
+      - name: name
+        logicalType: string
+        physicalType: STRING
+        required: true
+      - name: city_id
+        logicalType: integer
+        physicalType: INT
+        required: true
+      - name: cuisine_type
+        logicalType: string
+        physicalType: STRING
+        required: true
+      - name: status
+        logicalType: string
+        physicalType: STRING
+        required: true
+
+  - name: cities
+    physicalType: table
+    sourceSystem: postgres-ubereats
+    loadPattern: scd1
+    description: Referência geográfica canônica (código IBGE)
+    properties:
+      - name: city_id
+        logicalType: integer
+        physicalType: INT
+        primaryKey: true
+        required: true
+      - name: name
+        logicalType: string
+        physicalType: STRING
+        required: true
+      - name: state_code
+        logicalType: string
+        physicalType: STRING
+        required: true
+
+  - name: product_recipes
+    physicalType: table
+    sourceSystem: postgres-ubereats
+    loadPattern: scd1
+    description: "Ficha técnica por produto e item de estoque (premissa: imutável no ano)"
+    properties:
+      - name: product_id
+        logicalType: integer
+        physicalType: BIGINT
+        primaryKey: true
+        required: true
+      - name: stock_item_id
+        logicalType: integer
+        physicalType: BIGINT
+        primaryKey: true
+        required: true
+      - name: quantity
+        logicalType: number
+        physicalType: DECIMAL(12,3)
+        required: true
+
+  - name: stock_items
+    physicalType: table
+    sourceSystem: postgres-ubereats
+    loadPattern: scd1
+    description: Itens de estoque dos restaurantes (saldo e unidade)
+    properties:
+      - name: stock_item_id
+        logicalType: integer
+        physicalType: BIGINT
+        primaryKey: true
+        required: true
+      - name: restaurant_id
+        logicalType: integer
+        physicalType: BIGINT
+        required: true
+      - name: name
+        logicalType: string
+        physicalType: STRING
+        required: true
+      - name: kind
+        logicalType: string
+        physicalType: STRING
+        required: true
+      - name: unit
+        logicalType: string
+        physicalType: STRING
+        required: true
+      - name: quantity_on_hand
+        logicalType: number
+        physicalType: DECIMAL(12,3)
+        required: true
+
+  - name: stock_movements
+    physicalType: table
+    sourceSystem: postgres-ubereats
+    loadPattern: append_only
+    description: Movimentos append-only de consumo e reposição de estoque (base de G3)
+    properties:
+      - name: stock_movement_id
+        logicalType: integer
+        physicalType: BIGINT
+        primaryKey: true
+        required: true
+      - name: stock_item_id
+        logicalType: integer
+        physicalType: BIGINT
+        required: true
+      - name: movement_type
+        logicalType: string
+        physicalType: STRING
+        required: true
+      - name: quantity
+        logicalType: number
+        physicalType: DECIMAL(12,3)
+        required: true
+      - name: restaurant_order_id
+        logicalType: integer
+        physicalType: BIGINT
+        required: false
+      - name: occurred_at
+        logicalType: timestamp
+        physicalType: TIMESTAMP_NTZ
+        timeZoneSemantics: local_america_sao_paulo
+        required: true
+
+  - name: restaurant_profiles
+    physicalType: table
+    sourceSystem: mongodb-ubereats
+    loadPattern: scd1
+    description: Janelas diárias de funcionamento por restaurante (explodidas do MongoDB; sem menu_items)
+    properties:
+      - name: restaurant_id
+        logicalType: integer
+        physicalType: BIGINT
+        primaryKey: true
+        required: true
+      - name: window_number
+        logicalType: integer
+        physicalType: INT
+        primaryKey: true
+        required: true
+      - name: start_time
+        logicalType: string
+        physicalType: STRING
+        timeZoneSemantics: local_america_sao_paulo
+        required: true
+      - name: end_time
+        logicalType: string
+        physicalType: STRING
+        timeZoneSemantics: local_america_sao_paulo
+        required: true

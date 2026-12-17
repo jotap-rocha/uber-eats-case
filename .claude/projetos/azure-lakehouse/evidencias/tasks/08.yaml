@@ -1,0 +1,37 @@
+task_id: "08"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_silver_contract.py::test_contract_is_valid_odcs"
+    test_paths:
+      - "azure/lakehouse/tests/test_silver_contract.py"
+    exit_code: 0
+    log_path: "logs/08/ac1.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_silver_contract.py::test_columns_match_t2"
+    test_paths:
+      - "azure/lakehouse/tests/test_silver_contract.py"
+    exit_code: 0
+    log_path: "logs/08/ac2.log"
+  ac3:
+    id: ac3
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_silver_contract.py::test_excluded_columns_absent_and_money_decimal"
+    test_paths:
+      - "azure/lakehouse/tests/test_silver_contract.py"
+    exit_code: 0
+    log_path: "logs/08/ac3.log"
+  ac4:
+    id: ac4
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_silver_contract.py::test_quality_blocking_vs_warning"
+    test_paths:
+      - "azure/lakehouse/tests/test_silver_contract.py"
+    exit_code: 0
+    log_path: "logs/08/ac4.log"
+  ac5:
+    id: ac5
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_silver_contract.py::test_temporal_columns_declare_timezone"
+    test_paths:
+      - "azure/lakehouse/tests/test_silver_contract.py"
+    exit_code: 0
+    log_path: "logs/08/ac5.log"

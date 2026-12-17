@@ -1,0 +1,53 @@
+task_id: "03"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_minio_proof_report.py::test_report_records_bucket_and_keys_without_secrets"
+    test_paths:
+      - "azure/lakehouse/tests/test_minio_proof_report.py"
+    exit_code: 0
+    log_path: "logs/03/ac1.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_minio_proof_report.py::test_report_documents_jsonl_envelope"
+    test_paths:
+      - "azure/lakehouse/tests/test_minio_proof_report.py"
+    exit_code: 0
+    log_path: "logs/03/ac2.log"
+  ac3:
+    id: ac3
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_minio_proof_report.py::test_report_documents_mongodb_findings"
+    test_paths:
+      - "azure/lakehouse/tests/test_minio_proof_report.py"
+    exit_code: 0
+    log_path: "logs/03/ac3.log"
+  ac4:
+    id: ac4
+    command: "manual: validacao de chegada e leitura em uber_eats_tst.airbyte_internal no Databricks DEV (Jobs 44 e 45)"
+    exit_code: 0
+    log_path: "logs/03/ac4.log"
+    waiver:
+      human: true
+      reason: "execucao no Databricks Free Edition feita pelo usuario; 5 linhas em cities e 250 em restaurant_profiles confirmadas"
+  ac5:
+    id: ac5
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_minio_proof_report.py::test_report_documents_delete_and_snapshot"
+    test_paths:
+      - "azure/lakehouse/tests/test_minio_proof_report.py"
+    exit_code: 0
+    log_path: "logs/03/ac5.log"
+  ac6:
+    id: ac6
+    command: "manual: registro da decisao arquitetural na ADR 024 e em PROVA_MINIO_AIRBYTE_LAKEHOUSE.md"
+    exit_code: 0
+    log_path: "logs/03/ac6.log"
+    waiver:
+      human: true
+      reason: "External Location s3:// exigiu AWS IAM Role ARN; decidida ingestao direta via airbyte/destination-databricks na ADR 024"
+  ac7:
+    id: ac7
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_minio_proof_report.py::test_no_secrets_in_report_and_config"
+    test_paths:
+      - "azure/lakehouse/tests/test_minio_proof_report.py"
+    exit_code: 0
+    log_path: "logs/03/ac7.log"

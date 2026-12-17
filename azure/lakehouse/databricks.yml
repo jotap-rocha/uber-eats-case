@@ -1,0 +1,89 @@
+# Bundle próprio do projeto azure-lakehouse (o databricks.yml da raiz não é alterado).
+# Desenho Azure executado no Databricks Free Edition serverless (ADRs 022, 023 e 024).
+
+bundle:
+  name: azure-lakehouse-perdidos
+
+variables:
+  catalog:
+    description: "Catálogo Unity Catalog do pipeline (uber_eats, decisão do usuário após Gate 2)"
+    default: "uber_eats"
+  raw_schema:
+    description: "Schema onde o Airbyte destination-databricks grava as tabelas brutas"
+    default: "airbyte_internal"
+  raw_prefix:
+    description: "Prefixo de schema da tabela bruta gravada pelo Airbyte em airbyte_internal"
+    default: "landing"
+  warehouse_id:
+    description: "ID do SQL Warehouse serverless 2X-Small para a tarefa de conferências"
+    default: "227bfea954ee6801"
+  cutoff_ts:
+    description: "Corte temporal sobre o instante terminal de negócio (hora de Brasília)"
+    default: "2026-11-12 23:59:59"
+
+resources:
+  pipelines:
+    lakehouse_pipeline:
+      name: "lakehouse_perdidos_${bundle.target}"
+      catalog: "${var.catalog}"
+      schema: "bronze"
+      serverless: true
+      channel: "CURRENT"
+      photon: true
+      configuration:
+        catalog: "${var.catalog}"
+        raw_schema: "${var.raw_schema}"
+        raw_prefix: "${var.raw_prefix}"
+        cutoff_ts: "${var.cutoff_ts}"
+        spark.sql.session.timeZone: "America/Sao_Paulo"
+      libraries:
+        - glob:
+            include: ./pipeline/bronze/**
+        - glob:
+            include: ./pipeline/silver/**
+        - glob:
+            include: ./pipeline/gold/**
+
+  jobs:
+    lakehouse_run:
+      name: "lakehouse_run_${bundle.target}"
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: "America/Sao_Paulo"
+        pause_status: "PAUSED"
+      tasks:
+        - task_key: "pipeline_lakeflow"
+          pipeline_task:
+            pipeline_id: "${resources.pipelines.lakehouse_pipeline.id}"
+            full_refresh: false
+        - task_key: "conferencias"
+          depends_on:
+            - task_key: "pipeline_lakeflow"
+          sql_task:
+            warehouse_id: "${var.warehouse_id}"
+            file:
+              path: ./conferencias/all_checks.sql
+            parameters:
+              catalog: "${var.catalog}"
+              raw_schema: "${var.raw_schema}"
+              raw_prefix: "${var.raw_prefix}"
+              cutoff_ts: "${var.cutoff_ts}"
+
+targets:
+  dsv:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-029603a1-3b9b.cloud.databricks.com
+    variables:
+      catalog: "uber_eats"
+
+  prd:
+    mode: production
+    workspace:
+      host: https://dbc-30ffc0e9-e96a.cloud.databricks.com
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: "uber_eats"

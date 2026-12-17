@@ -1,0 +1,48 @@
+task_id: "18"
+criteria:
+  ac1:
+    id: ac1
+    command: "pytest -q azure/lakehouse/tests/test_verdict.py::test_verdict_file_has_all_criteria"
+    test_paths:
+      - "azure/lakehouse/tests/test_verdict.py"
+    exit_code: 0
+    log_path: "logs/18/ac1.log"
+  ac2:
+    id: ac2
+    command: "pytest -q azure/lakehouse/tests/test_verdict.py::test_evidence_has_no_personal_data"
+    test_paths:
+      - "azure/lakehouse/tests/test_verdict.py"
+    exit_code: 0
+    log_path: "logs/18/ac2.log"
+  ac3:
+    id: ac3
+    command: "Avaliacao cliente-retencao registrada em veredito-retencao.md e VEREDITO_LAKEHOUSE.md"
+    exit_code: 0
+    log_path: "logs/18/ac3.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"
+  ac4:
+    id: ac4
+    command: "Checagem fim de sessao: MinIO nunca exposto ao Databricks (ADR 024) + servicos locais listados"
+    exit_code: 0
+    log_path: "logs/18/ac4.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"
+  ac5:
+    id: ac5
+    command: "Indices e documentacao atualizados (tasks/README.md, 04-tasks-index.md, VEREDITO_LAKEHOUSE.md)"
+    exit_code: 0
+    log_path: "logs/18/ac5.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"
+  ac6:
+    id: ac6
+    command: "Lembrete de retorno ao regeracao-f5 (tasks 17-20 pausadas) registrado e entregue ao usuario"
+    exit_code: 0
+    log_path: "logs/18/ac6.log"
+    waiver:
+      human: true
+      reason: "execução no Databricks Free Edition; sem teste local"

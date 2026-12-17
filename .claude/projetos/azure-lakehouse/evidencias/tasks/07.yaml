@@ -1,0 +1,30 @@
+task_id: "07"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_matrix.py::test_all_criteria_filled"
+    test_paths:
+      - "azure/lakehouse/tests/test_matrix.py"
+    exit_code: 0
+    log_path: "logs/07/ac1.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_matrix.py::test_tolerances_match_objectives"
+    test_paths:
+      - "azure/lakehouse/tests/test_matrix.py"
+    exit_code: 0
+    log_path: "logs/07/ac2.log"
+  ac3:
+    id: ac3
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_matrix.py::test_questions_mapped"
+    test_paths:
+      - "azure/lakehouse/tests/test_matrix.py"
+    exit_code: 0
+    log_path: "logs/07/ac3.log"
+  ac4:
+    id: ac4
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_matrix.py::test_queries_exist"
+    test_paths:
+      - "azure/lakehouse/tests/test_matrix.py"
+    exit_code: 0
+    log_path: "logs/07/ac4.log"

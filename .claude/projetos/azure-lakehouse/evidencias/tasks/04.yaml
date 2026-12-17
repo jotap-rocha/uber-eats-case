@@ -1,0 +1,23 @@
+task_id: "04"
+criteria:
+  ac1:
+    id: ac1
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_mapping_doc.py::test_mapping_covers_adr023_rows"
+    test_paths:
+      - "azure/lakehouse/tests/test_mapping_doc.py"
+    exit_code: 0
+    log_path: "logs/04/ac1.log"
+  ac2:
+    id: ac2
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_mapping_doc.py::test_inventory_separates_owned_from_shared"
+    test_paths:
+      - "azure/lakehouse/tests/test_mapping_doc.py"
+    exit_code: 0
+    log_path: "logs/04/ac2.log"
+  ac3:
+    id: ac3
+    command: "python -m pytest -q -p no:cacheprovider azure/lakehouse/tests/test_mapping_doc.py::test_documents_what_is_not_exercised"
+    test_paths:
+      - "azure/lakehouse/tests/test_mapping_doc.py"
+    exit_code: 0
+    log_path: "logs/04/ac3.log"
