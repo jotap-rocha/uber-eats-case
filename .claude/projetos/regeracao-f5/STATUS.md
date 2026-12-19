@@ -20,35 +20,23 @@ nos invariantes do `CLAUDE.md`.
 | 1 | [01-grill.md](01-grill.md) | ok (aponta para o grill de 2026-10-17 e a revisão adversarial) |
 | 2 | [02-prd.md](02-prd.md) | ok (os modelos conceitual, lógico e físico fazem o papel de PRD) |
 | 3 | [03-harness.md](03-harness.md) | ok (invariantes do `CLAUDE.md` e rules) |
-| 4 | [04-tasks-index.md](04-tasks-index.md) | ok; tasks 15 a 20 aprovadas em 2026-11-10 |
-| 5 | build | **PAUSADO** em 2026-11-20: 16 tasks feitas, 17 a 20 aguardam a revisão das arquiteturas (ver "Pausa") |
+| 4 | [04-tasks-index.md](04-tasks-index.md) | ok; tasks 15–16 feitas, tasks 17–20 reescritas via `harness-iterate` em 2026-12-19 |
+| 5 | build | **RETOMADO** em 2026-12-19: 16 tasks feitas, tasks 17 a 20 prontas para execução (branch `feat/regeracao-f5-retomada`) |
 | 6 | 05-retro.md | ao fim (`harness-ship`) |
 
 ## Tasks
 
 Detalhe em [04-tasks-index.md](04-tasks-index.md). Resumo: 1 a 12 feitas (retroativas, ver nota), 13 e 14 feitas,
-15 e 16 feitas em 2026-11-20 (histórico de 1 ano com 400.743 pedidos; gate do banco 47/47), 17 a 20 pausadas.
+15 e 16 feitas em 2026-11-20 (histórico de 1 ano com 400.743 pedidos; gate do banco 47/47), 17 a 20 reescritas em
+2026-12-19 (ADRs 014, 021 e 025 + `shm_size` do `postgres-ubereats`) e prontas para build.
 
-## Pausa (2026-11-20): retomar aqui
+## Histórico de mudanças
 
-**Não executar as tasks 17 a 20 como estão escritas.** Elas planejam Redpanda, Kafka Connect e conectores Debezium
-para o batch, o que a [ADR 014](../../../docs/adr/014-ingestao-batch-pelo-airbyte-e-debezium-so-no-kappa.md) substituiu:
-Airbyte no batch de Warehouse e Lakehouse, Debezium e Kafka Connect só no Kappa, registrados na fase dele. A ADR 014
-vive na branch `feat/planejamento-conta-azure` e ainda não chegou à `main`; a [ADR 013](../../../docs/adr/013-snapshot-inicial-aceito-na-regeracao.md)
-(conectores depois do gate) fica sem objeto para o batch e precisa de nota de revisão ou de uma ADR nova.
+- **2026-12-19 (`harness-iterate`):** retomada pós-conclusão do desenho das 3 arquiteturas Azure (`azure-warehouse` PR #26, `azure-lakehouse` PR #28, `azure-kappa` PR #29). Fase afetada: `00-ideia` → `02-prd` → `tasks` (17–20) + nota de revisão na ADR 013. Removidos Redpanda, Kafka Connect, conectores Debezium locais e conexão de teste MongoDB no Airbyte (ADRs 014, 024 e 025); incluídos `shm_size` do `postgres-ubereats` (task 17), 2 cenários de falha dirigidos no simulador da ADR 021 (task 18), higienização das fontes locais e desativação de conexões antigas no Airbyte (task 19), e skill de operação + validação controlada em `-Live` (task 20).
 
-Combinado com o usuário:
+## Pausa (2026-11-20) — encerrada em 2026-12-19
 
-1. O usuário refina as arquiteturas **Lakehouse** e **Kappa** (o Warehouse já tem grill) na janela do `azure-warehouse` e
-   commita lá a ADR 014 e o resto da Azure.
-2. Quando terminar, volta a **esta janela** (projeto `regeracao-f5`) para o avanço prático.
-3. **Só com o ok explícito dele**, rodar `harness-iterate` para reescrever as tasks 17 a 20 conforme a ADR 014 e
-   propor a revisão da ADR 013. Nada disso antes.
-
-Ao retomar: confirmar que a ADR 014 já está na `main`, reler as tasks 17 a 20 e o impacto de cada uma
-(17 e 18 dependem de conectores Debezium; 19, Airbyte MongoDB e desativar a conexão antiga do Postgres, passa a ser o
-centro; 20 continua com escopo ajustado). Pendência pequena e independente: `shm_size` do `postgres-ubereats`
-(o gate só rodou com `max_parallel_workers_per_gather=0` por causa dos 64 MB de `/dev/shm`).
+A pausa aguardando o desenho das arquiteturas Azure foi encerrada com as ADRs 014, 021 e 025 na `main` (`636b04c`), nota de revisão registrada na [ADR 013](../../../docs/adr/013-snapshot-inicial-aceito-na-regeracao.md) e tasks 17 a 20 reescritas via `harness-iterate`.
 
 ## Nota sobre as métricas retroativas
 

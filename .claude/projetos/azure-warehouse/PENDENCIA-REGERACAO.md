@@ -1,4 +1,6 @@
-# Pendência cruzada: voltar à regeração (registrada em 2026-11-20)
+# Pendência cruzada: voltar à regeração (registrada em 2026-11-20 — retomada em 2026-12-19)
+
+> **Status:** **ENCERRADA / RETOMADA em 2026-12-19** na branch `feat/regeracao-f5-retomada` (a partir da `main` `636b04c`, com ADRs 014, 021 e 025). Nota de revisão aplicada na ADR 013 e tasks 17–20 reescritas via `harness-iterate` (incluindo `shm_size` do `postgres-ubereats` e os 2 cenários de falha dirigidos da ADR 021). Ver `.claude/projetos/regeracao-f5/STATUS.md`.
 
 > Arquivo de **passagem de bastão** entre a janela do `azure-warehouse` (desenho das arquiteturas) e a janela do
 > projeto `regeracao-f5` (avanço prático dos dados). Quem ler isto numa sessão nova deve seguir o que está aqui.
