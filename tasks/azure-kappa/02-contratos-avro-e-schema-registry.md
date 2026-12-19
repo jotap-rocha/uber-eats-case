@@ -1,6 +1,6 @@
 # Contratos Avro e compatibilidade Schema Registry
 
-**Status:** not started  
+**Status:** done (2026-12-19)  
 **Blocked by:** tasks/azure-kappa/01-harness-freios-e-cliente-operacao.md
 
 ## What to build

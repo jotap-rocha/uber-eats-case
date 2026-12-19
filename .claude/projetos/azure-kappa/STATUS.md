@@ -4,7 +4,7 @@
 **Slug:** azure-kappa  
 **Iniciado em:** 2026-12-17  
 **Tipo:** arquitetura de streaming em nuvem (desenho e especificação; sem execução em ambiente)  
-**Fase atual:** 4 — Tasks criadas em 2026-12-19 ([04-tasks-index.md](04-tasks-index.md), 13 tasks em `tasks/azure-kappa/`); **planejamento/desenho concluído** (pronto para commitar Fase 4 ou iniciar Etapa A sem conta quando desejar).
+**Fase atual:** 5 — **Etapa A sem conta concluída (01–06 `done`, 07 montada e pausada)** em 2026-12-19. **Etapa B (08–13) PAUSADA** até o usuário abrir o trial em `confluent.io` e alcançar o estágio de execução do Kappa.
 
 ## SI assessment
 
@@ -36,5 +36,5 @@ Item do checklist de encerramento (ver `.claude/projetos/azure-warehouse/PENDENC
 | 2 | [02-prd.md](02-prd.md) | ok (2026-12-19); revisão adversarial opcional |
 | 3 | [03-harness.md](03-harness.md) | ok (2026-12-19) |
 | 4 | [04-tasks-index.md](04-tasks-index.md) + `tasks/azure-kappa/` (13 tasks) | ok (2026-12-19) |
-| 5 | build | fora do escopo desta etapa (desenho puro) |
+| 5 | build | **Etapa A concluída (01–06 done, 07 pausada)**; **Etapa B (08–13) pausada** aguardando conta Confluent |
 | 6 | 05-retro.md | ao fim |

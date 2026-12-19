@@ -1,0 +1,9 @@
+# Copie para dsv.tfvars (git-ignorado) somente na Etapa B, após abrir o trial em confluent.io.
+# NUNCA commitar chaves reais.
+
+confluent_cloud_api_key    = "REPLACE_WITH_CONFLUENT_CLOUD_API_KEY"
+confluent_cloud_api_secret = "REPLACE_WITH_CONFLUENT_CLOUD_API_SECRET"
+environment_name           = "ubereats-kappa-azure-dsv"
+azure_region               = "brazilsouth"
+flink_max_cfu              = 5
+enable_replay_v2_topic     = true

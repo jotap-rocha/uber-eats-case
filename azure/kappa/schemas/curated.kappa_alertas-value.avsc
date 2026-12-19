@@ -1,0 +1,125 @@
+{
+  "type": "record",
+  "name": "KappaAlertaValue",
+  "namespace": "com.ubereats.kappa.curated",
+  "doc": "Contrato público (append-only / delete, compatibilidade BACKWARD) do tópico curated.kappa_alertas.",
+  "fields": [
+    {
+      "name": "alert_id",
+      "type": "string",
+      "doc": "Identificador determinístico da instância do alerta ({alert_type}:{entity_id}:{opened_at_epoch_ms})."
+    },
+    {
+      "name": "event_type",
+      "type": {
+        "type": "enum",
+        "name": "KappaAlertEventType",
+        "symbols": [
+          "ALERT_OPENED",
+          "ALERT_CLOSED",
+          "AVOIDABLE_LOSS_RECORDED",
+          "LATE_EVENT_DETECTED",
+          "SOURCE_STALLED"
+        ]
+      },
+      "doc": "Tipo de evento discreto no ciclo de vida do alerta ou saúde do stream."
+    },
+    {
+      "name": "alert_type",
+      "type": {
+        "type": "enum",
+        "name": "KappaAlertType",
+        "symbols": [
+          "RESTAURANT_UNRESPONSIVE",
+          "CITY_NO_DRIVERS",
+          "RESTAURANT_PREP_DELAY_SERIES",
+          "DRIVER_STALE_SHIFT",
+          "SYSTEM_HEALTH"
+        ]
+      },
+      "doc": "Regra de falha sistêmica ou evento de saúde do pipeline."
+    },
+    {
+      "name": "entity_type",
+      "type": {
+        "type": "enum",
+        "name": "KappaAlertEntityType",
+        "symbols": [
+          "restaurant",
+          "city",
+          "driver_shift",
+          "pipeline"
+        ]
+      },
+      "doc": "Tipo da entidade alvo do alerta."
+    },
+    {
+      "name": "entity_id",
+      "type": "string",
+      "doc": "Identificador da entidade alvo (restaurant_id, city_id ou shift_id)."
+    },
+    {
+      "name": "entity_name",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Nome do restaurante (restaurants.name) ou cidade/UF (cities.name - state_code)."
+    },
+    {
+      "name": "city_id",
+      "type": ["null", "int"],
+      "default": null,
+      "doc": "Código IBGE da cidade afetada."
+    },
+    {
+      "name": "city_name",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Nome da cidade (cities.name)."
+    },
+    {
+      "name": "rule_version",
+      "type": "string",
+      "doc": "Versão dos parâmetros da regra (ex.: v1, v2-replay)."
+    },
+    {
+      "name": "trigger_metric_value",
+      "type": ["null", "double"],
+      "default": null,
+      "doc": "Valor observado no disparo (ex.: rejeições consecutivas, tamanho da fila, horas de turno)."
+    },
+    {
+      "name": "avoidable_lost_orders",
+      "type": ["null", "int"],
+      "default": null,
+      "doc": "Contagem acumulada de pedidos perdidos após o disparo do alerta (Pergunta 9; sem dinheiro)."
+    },
+    {
+      "name": "event_time",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      },
+      "doc": "Horário de negócio (epoch ms) em que a condição se tornou verdadeira ou encerrou."
+    },
+    {
+      "name": "emitted_at",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      },
+      "doc": "Horário de emissão no Apache Flink (base para latência A4)."
+    },
+    {
+      "name": "close_reason",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Motivo do encerramento (restaurant_responded, window_closed, queue_normalized, shift_closed, assignment_received)."
+    },
+    {
+      "name": "details_json",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Metadados estruturados de auditoria (IDs dos atendimentos/entregas que dispararam a regra)."
+    }
+  ]
+}

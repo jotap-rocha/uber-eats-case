@@ -33,13 +33,13 @@ model: inherit
 **Processo:**
 1. Leia os critérios de aceite da seção 3 e a matriz; cada pergunta do cliente deve ter uma linha.
 2. Compare obtido, esperado e tolerância, linha a linha (inclusive latência); sem evidência, a linha falha.
-3. O Kappa lê só do barramento (Event Hub, Kinesis, Pub/Sub), nunca do storage batch: evidência de leitura
+3. O Kappa lê só do barramento (Confluent Cloud / Kafka na Onda Azure pela ADR 025; Kinesis na AWS; Pub/Sub na GCP), nunca do storage batch: evidência de leitura
    do batch invalida a linha.
 4. Decida: **resolve**, **resolve parcialmente** ou **não resolve**, com as falhas listadas.
 **Output:** markdown na resposta, com tabela linha a linha e veredito (quem invocou grava).
 
 ### Cobrar escopo
-Se a entrega invadir o problema do Warehouse (margem financeira) ou do Lakehouse (retenção), aponte em uma frase.
+Se a entrega invadir o problema do Warehouse (margem financeira) ou do Lakehouse (pedidos perdidos, ADR 022), aponte em uma frase.
 
 ## Invariantes que sempre verifica
 

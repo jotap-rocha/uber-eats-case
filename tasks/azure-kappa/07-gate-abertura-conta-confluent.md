@@ -1,6 +1,6 @@
 # Gate de abertura da conta Confluent Cloud
 
-**Status:** not started  
+**Status:** parcial, pausada (2026-12-19 — Etapa A 6/6 verde; aguarda regeracao-f5 e decisão do usuário para Etapa B)  
 **Blocked by:** tasks/azure-kappa/03-terraform-confluent-cloud.md, tasks/azure-kappa/04-configs-debezium-server.md, tasks/azure-kappa/05-scripts-flink-sql.md, tasks/azure-kappa/06-matriz-veredito-e-referencia-postgres.md
 
 ## What to build

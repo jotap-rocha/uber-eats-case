@@ -1,6 +1,6 @@
 # Configurações do Debezium Server (protocolo em 2 estágios)
 
-**Status:** not started  
+**Status:** done (2026-12-19)  
 **Blocked by:** tasks/azure-kappa/01-harness-freios-e-cliente-operacao.md, tasks/azure-kappa/02-contratos-avro-e-schema-registry.md
 
 ## What to build

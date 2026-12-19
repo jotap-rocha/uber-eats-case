@@ -1,0 +1,44 @@
+# Debezium Server — Perfil Estágio 1: MongoDB (restaurant_profiles) -> Confluent Cloud (Avro)
+# Protocolo em 2 estágios (ADR 025): rodar Estágio 1 -> confirmar snapshot -> DESLIGAR MongoDB local e este contêiner.
+# Copie para mongo.properties (git-ignorado) e preencha variáveis somente na Etapa B.
+
+debezium.sink.type=kafka
+debezium.sink.kafka.producer.bootstrap.servers=${CONFLUENT_BOOTSTRAP_SERVERS}
+debezium.sink.kafka.producer.security.protocol=SASL_SSL
+debezium.sink.kafka.producer.sasl.mechanism=PLAIN
+debezium.sink.kafka.producer.sasl.jaas.config=org.apache.kafka.common.security.plain.PlainLoginModule required username="${CONFLUENT_KAFKA_API_KEY}" password="${CONFLUENT_KAFKA_API_SECRET}";
+debezium.sink.kafka.producer.acks=all
+debezium.sink.kafka.producer.enable.idempotence=true
+debezium.sink.kafka.producer.compression.type=lz4
+
+# Serialização Avro integrada ao Confluent Schema Registry
+debezium.format.key=avro
+debezium.format.value=avro
+debezium.format.key.schema.registry.url=${CONFLUENT_SR_URL}
+debezium.format.value.schema.registry.url=${CONFLUENT_SR_URL}
+debezium.format.key.basic.auth.credentials.source=USER_INFO
+debezium.format.value.basic.auth.credentials.source=USER_INFO
+debezium.format.key.basic.auth.user.info=${CONFLUENT_SR_API_KEY}:${CONFLUENT_SR_API_SECRET}
+debezium.format.value.basic.auth.user.info=${CONFLUENT_SR_API_KEY}:${CONFLUENT_SR_API_SECRET}
+
+# Fonte MongoDB (replica set rs0; apenas restaurant_profiles)
+debezium.source.connector.class=io.debezium.connector.mongodb.MongoDbConnector
+debezium.source.mongodb.connection.string=${MONGO_CONNECTION_STRING}
+debezium.source.topic.prefix=ref.mongo
+debezium.source.collection.include.list=${MONGO_DB}.restaurant_profiles
+debezium.source.snapshot.mode=initial
+debezium.source.capture.mode=change_streams_update_full
+
+# Retém apenas identificador e janelas de funcionamento (exclui cardápio/menu)
+debezium.source.field.exclude.list=${MONGO_DB}.restaurant_profiles.menu,${MONGO_DB}.restaurant_profiles.sections
+
+# Roteia para o tópico pré-criado ref.mongo.restaurant_profiles (cleanup.policy=compact)
+debezium.transforms=route
+debezium.transforms.route.type=org.apache.kafka.connect.transforms.RegexRouter
+debezium.transforms.route.regex=ref\.mongo\.[^.]+\.restaurant_profiles
+debezium.transforms.route.replacement=ref.mongo.restaurant_profiles
+
+# Offset local persistente
+debezium.source.offset.storage=org.apache.kafka.connect.storage.FileOffsetBackingStore
+debezium.source.offset.storage.file.filename=/debezium/data/mongo-offsets.dat
+debezium.source.offset.flush.interval.ms=5000

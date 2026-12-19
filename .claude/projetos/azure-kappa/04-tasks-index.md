@@ -3,7 +3,7 @@
 Arquivos em [tasks/azure-kappa/](../../../tasks/azure-kappa/). Ordem de implementação = numeração.  
 Criadas em 2026-12-19 a partir do [PRD](02-prd.md), do [harness](03-harness.md) e da [ADR 025](../../../docs/adr/025-kappa-confluent-cloud-flink-e-debezium-server.md). Dashboard: [tasks/README.md](../../../tasks/README.md).
 
-**Progresso:** 0/13 feitas (Fase 4 concluída — somente desenho e planejamento, sem execução em ambiente).
+**Progresso:** **Etapa A concluída (01 a 06 `done`, 07 montada e pausada)** em 2026-12-19; **Etapa B (08 a 13) pausada** até a abertura da conta trial em `confluent.io` pelo usuário.
 
 **Regra:** o que depende do trial Confluent Cloud (`confluent.io`, US$ 400 / 30 dias, independente da Azure Free Account) fica na **Etapa B** e só começa depois do gate da task 07.
 

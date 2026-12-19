@@ -9,7 +9,7 @@ Dashboard das tasks locais (`tasks/{slug}/NN-titulo.md`). O `{slug}` é o mesmo 
 | `regeracao-f5` | 01 a 20 | 01 a 16 feitas; **17 a 20 pausadas** (ver `.claude/projetos/azure-warehouse/PENDENCIA-REGERACAO.md`) | `.claude/projetos/regeracao-f5/04-tasks-index.md` |
 | `azure-warehouse` | 01 a 22 | 01 a 08 feitas (02 a 05 e 07 com um critério pendente com a conta); demais `not started` (criadas em 2026-11-20) | [04-tasks-index.md](../.claude/projetos/azure-warehouse/04-tasks-index.md) |
 | `azure-lakehouse` | 01 a 18 | **18/18 feitas** (veredito: `resolve`, `DEV` / `uber_eats`, 2026-12-11; `PRD` fora de escopo por decisão do usuário) | [04-tasks-index.md](../.claude/projetos/azure-lakehouse/04-tasks-index.md) |
-| `azure-kappa` | 01 a 13 | **Planejamento fechado (Fases 0–4)** em 2026-12-19; 01 a 13 `not started` (Etapa A sem conta: 01–07; Etapa B trial Confluent: 08–13) | [04-tasks-index.md](../.claude/projetos/azure-kappa/04-tasks-index.md) |
+| `azure-kappa` | 01 a 13 | **Etapa A sem conta concluída (01–06 `done`, 07 montada e pausada)** em 2026-12-19; **Etapa B (08–13) pausada** aguardando conta Confluent | [04-tasks-index.md](../.claude/projetos/azure-kappa/04-tasks-index.md) |
 
 ## azure-warehouse
 
@@ -82,13 +82,13 @@ Convenção: o que depende de execução no Databricks fica como **pendente de e
 
 | # | Task | Status | Bloqueada por |
 |---|---|---|---|
-| 01 | [Harness, freios e cliente-operacao](azure-kappa/01-harness-freios-e-cliente-operacao.md) | not started | none |
-| 02 | [Contratos Avro e Schema Registry](azure-kappa/02-contratos-avro-e-schema-registry.md) | not started | 01 |
-| 03 | [Terraform Confluent Cloud (Azure)](azure-kappa/03-terraform-confluent-cloud.md) | not started | 01 |
-| 04 | [Configs Debezium Server (2 estágios)](azure-kappa/04-configs-debezium-server.md) | not started | 01, 02 |
-| 05 | [Scripts Flink SQL stateful e replay v2](azure-kappa/05-scripts-flink-sql.md) | not started | 02, 04 |
-| 06 | [Matriz do veredito e referência Postgres](azure-kappa/06-matriz-veredito-e-referencia-postgres.md) | not started | 02, 05 |
-| 07 | [Gate de abertura da conta Confluent](azure-kappa/07-gate-abertura-conta-confluent.md) | not started | 03, 04, 05, 06 |
+| 01 | [Harness, freios e cliente-operacao](azure-kappa/01-harness-freios-e-cliente-operacao.md) | done (2026-12-19) | none |
+| 02 | [Contratos Avro e Schema Registry](azure-kappa/02-contratos-avro-e-schema-registry.md) | done (2026-12-19) | 01 |
+| 03 | [Terraform Confluent Cloud (Azure)](azure-kappa/03-terraform-confluent-cloud.md) | done (2026-12-19) | 01 |
+| 04 | [Configs Debezium Server (2 estágios)](azure-kappa/04-configs-debezium-server.md) | done (2026-12-19) | 01, 02 |
+| 05 | [Scripts Flink SQL stateful e replay v2](azure-kappa/05-scripts-flink-sql.md) | done (2026-12-19) | 02, 04 |
+| 06 | [Matriz do veredito e referência Postgres](azure-kappa/06-matriz-veredito-e-referencia-postgres.md) | done (2026-12-19) | 02, 05 |
+| 07 | [Gate de abertura da conta Confluent](azure-kappa/07-gate-abertura-conta-confluent.md) | parcial, pausada (2026-12-19; aguarda regeracao-f5 e conta) | 03, 04, 05, 06 |
 | 08 | [Provisionamento Confluent Cloud](azure-kappa/08-provisionamento-confluent-cloud.md) | not started | 07 |
 | 09 | [Estágio 1: MongoDB → tópico compactado](azure-kappa/09-estagio1-mongodb-topico-compactado.md) | not started | 08 |
 | 10 | [Estágio 2: PostgreSQL → tópicos raw](azure-kappa/10-estagio2-postgres-topicos-raw.md) | not started | 09 |

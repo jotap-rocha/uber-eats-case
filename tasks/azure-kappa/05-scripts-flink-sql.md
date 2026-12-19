@@ -1,6 +1,6 @@
 # Scripts Flink SQL stateful e query de replay v2
 
-**Status:** not started  
+**Status:** done (2026-12-19)  
 **Blocked by:** tasks/azure-kappa/02-contratos-avro-e-schema-registry.md, tasks/azure-kappa/04-configs-debezium-server.md
 
 ## What to build

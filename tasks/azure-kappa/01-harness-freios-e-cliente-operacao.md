@@ -1,6 +1,6 @@
 # Harness, freios e ajuste do cliente-operacao
 
-**Status:** not started  
+**Status:** done (2026-12-19)  
 **Blocked by:** none
 
 ## What to build

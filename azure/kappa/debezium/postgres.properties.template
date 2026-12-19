@@ -1,0 +1,51 @@
+# Debezium Server — Perfil Estágio 2: PostgreSQL (ubereats.*) -> Confluent Cloud (Avro)
+# Protocolo em 2 estágios (ADR 025): executar somente com o MongoDB local DESLIGADO.
+# Copie para postgres.properties (git-ignorado) e preencha variáveis somente na Etapa B.
+
+debezium.sink.type=kafka
+debezium.sink.kafka.producer.bootstrap.servers=${CONFLUENT_BOOTSTRAP_SERVERS}
+debezium.sink.kafka.producer.security.protocol=SASL_SSL
+debezium.sink.kafka.producer.sasl.mechanism=PLAIN
+debezium.sink.kafka.producer.sasl.jaas.config=org.apache.kafka.common.security.plain.PlainLoginModule required username="${CONFLUENT_KAFKA_API_KEY}" password="${CONFLUENT_KAFKA_API_SECRET}";
+debezium.sink.kafka.producer.acks=all
+debezium.sink.kafka.producer.enable.idempotence=true
+debezium.sink.kafka.producer.compression.type=lz4
+
+# Serialização Avro integrada ao Confluent Schema Registry
+debezium.format.key=avro
+debezium.format.value=avro
+debezium.format.key.schema.registry.url=${CONFLUENT_SR_URL}
+debezium.format.value.schema.registry.url=${CONFLUENT_SR_URL}
+debezium.format.key.basic.auth.credentials.source=USER_INFO
+debezium.format.value.basic.auth.credentials.source=USER_INFO
+debezium.format.key.basic.auth.user.info=${CONFLUENT_SR_API_KEY}:${CONFLUENT_SR_API_SECRET}
+debezium.format.value.basic.auth.user.info=${CONFLUENT_SR_API_KEY}:${CONFLUENT_SR_API_SECRET}
+
+# Fonte PostgreSQL (schema real ubereats; 6 transacionais + 2 referências compactadas)
+debezium.source.connector.class=io.debezium.connector.postgresql.PostgresConnector
+debezium.source.database.hostname=${PG_HOST}
+debezium.source.database.port=5432
+debezium.source.database.user=${PG_USER}
+debezium.source.database.password=${PG_PASSWORD}
+debezium.source.database.dbname=${PG_DB}
+debezium.source.topic.prefix=raw.pg
+debezium.source.plugin.name=pgoutput
+debezium.source.slot.name=debezium_ubereats_kappa
+debezium.source.publication.name=ubereats_kappa_pub
+debezium.source.publication.autocreate.mode=disabled
+debezium.source.snapshot.mode=initial
+
+# 8 tabelas reais no schema ubereats (ADR 021 + ADR 025)
+debezium.source.table.include.list=ubereats.orders,ubereats.restaurant_orders,ubereats.restaurant_order_status_transitions,ubereats.deliveries,ubereats.driver_assignments,ubereats.shifts,ubereats.restaurants,ubereats.cities
+
+# Exclusão de colunas sensíveis/PII na origem (ADR 021 + ADR 025)
+debezium.source.column.exclude.list=ubereats.deliveries.dropoff_address,ubereats.deliveries.dropoff_latitude,ubereats.deliveries.dropoff_longitude,ubereats.orders.customer_id,ubereats.restaurants.cnpj,ubereats.restaurants.phone_number,ubereats.restaurants.address,ubereats.restaurants.postal_code,ubereats.restaurants.latitude,ubereats.restaurants.longitude
+
+# Heartbeat (mantém LSN/slot avançando e sinaliza saúde da fonte para A8)
+debezium.source.heartbeat.interval.ms=30000
+debezium.source.heartbeat.topics.prefix=raw.pg.heartbeat
+
+# Offset local em volume persistente (Quarkus standalone, sem Kafka Connect distribuído)
+debezium.source.offset.storage=org.apache.kafka.connect.storage.FileOffsetBackingStore
+debezium.source.offset.storage.file.filename=/debezium/data/pg-offsets.dat
+debezium.source.offset.flush.interval.ms=5000

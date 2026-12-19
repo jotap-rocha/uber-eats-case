@@ -1,6 +1,6 @@
 # Matriz do veredito e consultas de referência no Postgres
 
-**Status:** not started  
+**Status:** done (2026-12-19)  
 **Blocked by:** tasks/azure-kappa/02-contratos-avro-e-schema-registry.md, tasks/azure-kappa/05-scripts-flink-sql.md
 
 ## What to build
