@@ -1,0 +1,129 @@
+{
+  "type": "record",
+  "name": "KappaPainelValue",
+  "namespace": "com.ubereats.kappa.curated",
+  "doc": "Contrato público (upsert / compact, compatibilidade BACKWARD) do tópico curated.kappa_painel.",
+  "fields": [
+    {
+      "name": "panel_key",
+      "type": "string",
+      "doc": "Chave de compactação (city:{id}, delivery:{id}, ro:{id})."
+    },
+    {
+      "name": "entity_type",
+      "type": {
+        "type": "enum",
+        "name": "KappaPanelEntityType",
+        "symbols": [
+          "city_snapshot",
+          "delivery_state",
+          "restaurant_order_state"
+        ]
+      },
+      "doc": "Tipo de entidade projetada para o painel operacional."
+    },
+    {
+      "name": "city_id",
+      "type": "int",
+      "doc": "Código IBGE da cidade."
+    },
+    {
+      "name": "city_name",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Nome da cidade + UF (cities)."
+    },
+    {
+      "name": "restaurant_id",
+      "type": ["null", "long"],
+      "default": null,
+      "doc": "ID do restaurante (quando aplicável)."
+    },
+    {
+      "name": "restaurant_name",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Nome do restaurante (restaurants.name)."
+    },
+    {
+      "name": "order_id",
+      "type": ["null", "long"],
+      "default": null,
+      "doc": "ID do pedido (quando aplicável)."
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "doc": "Status atual da entidade ou active para city_snapshot."
+    },
+    {
+      "name": "open_orders_count",
+      "type": ["null", "int"],
+      "default": null,
+      "doc": "Pedidos abertos na cidade (Pergunta 3)."
+    },
+    {
+      "name": "free_drivers_count",
+      "type": ["null", "int"],
+      "default": null,
+      "doc": "Motoristas com turno aberto e sem atribuição vigente (RN-06, Pergunta 3)."
+    },
+    {
+      "name": "waiting_driver_count",
+      "type": ["null", "int"],
+      "default": null,
+      "doc": "Entregas esperando motorista na cidade (Pergunta 4)."
+    },
+    {
+      "name": "wait_minutes",
+      "type": ["null", "double"],
+      "default": null,
+      "doc": "Tempo de espera/análise/preparo/retirada em minutos (Perguntas 4, 5, 6, 8)."
+    },
+    {
+      "name": "symptom_flags",
+      "type": {
+        "type": "array",
+        "items": "string"
+      },
+      "default": [],
+      "doc": "Sintomas ativos: IN_ANALYSIS_4M, PREP_LATE_50PCT, SLA_RISK_10M, SLA_BREACHED, DRIVER_WAITING_PICKUP, WAITING_DRIVER_3M."
+    },
+    {
+      "name": "is_within_window",
+      "type": ["null", "boolean"],
+      "default": null,
+      "doc": "Indica se o instante do evento está dentro da janela de funcionamento (ref.mongo.restaurant_profiles)."
+    },
+    {
+      "name": "late_events_count",
+      "type": ["null", "long"],
+      "default": null,
+      "doc": "Contador de eventos atrasados (> 30 s) recebidos (A8)."
+    },
+    {
+      "name": "event_time",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      },
+      "doc": "Horário de negócio do último evento aplicado."
+    },
+    {
+      "name": "data_up_to_ts",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      },
+      "doc": "Maior event_time / watermark conhecido (mostra até que horário os dados vão se a fonte parar — A8)."
+    },
+    {
+      "name": "emitted_at",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      },
+      "doc": "Horário de emissão no Apache Flink (base para latência A5)."
+    }
+  ]
+}

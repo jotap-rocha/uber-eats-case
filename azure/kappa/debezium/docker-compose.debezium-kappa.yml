@@ -1,0 +1,30 @@
+# Debezium Server (Quarkus standalone) — Protocolo em 2 estágios (ADR 025)
+# Uso na Etapa B (NUNCA subir ambos os profiles simultaneamente):
+#   Estágio 1: docker compose -f azure/kappa/debezium/docker-compose.debezium-kappa.yml --profile mongo-stage1 up -d
+#              (aguardar snapshot em ref.mongo.restaurant_profiles e depois: ... --profile mongo-stage1 down)
+#   Estágio 2: docker compose -f azure/kappa/debezium/docker-compose.debezium-kappa.yml --profile postgres-stage2 up -d
+
+services:
+  debezium-kappa-mongo:
+    image: quay.io/debezium/server:3.1.0.Final
+    container_name: debezium-kappa-mongo
+    profiles: ["mongo-stage1"]
+    restart: "no"
+    env_file:
+      - .env.kappa
+    volumes:
+      - ./mongo.properties:/debezium/conf/application.properties:ro
+      - ./data:/debezium/data
+    mem_limit: 768m
+
+  debezium-kappa-postgres:
+    image: quay.io/debezium/server:3.1.0.Final
+    container_name: debezium-kappa-postgres
+    profiles: ["postgres-stage2"]
+    restart: unless-stopped
+    env_file:
+      - .env.kappa
+    volumes:
+      - ./postgres.properties:/debezium/conf/application.properties:ro
+      - ./data:/debezium/data
+    mem_limit: 1024m

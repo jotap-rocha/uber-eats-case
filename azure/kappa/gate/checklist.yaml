@@ -1,0 +1,49 @@
+# Gate de abertura da conta Confluent Cloud (task 07 — azure-kappa)
+# Trial independente em confluent.io (US$ 400 / 30 dias; proibido via Azure Marketplace).
+
+trial_credit_usd: 400.0
+estimated_cost_usd: 35.0
+flink_max_cfu: 5
+teardown_day_limit: 25
+
+items:
+  - id: etapa_a_harness_policies
+    category: codigo_sem_conta
+    description: "Task 01: rule azure-kappa, ajuste cliente-operacao e freios confluent-cli verdes"
+    checked: true
+  - id: etapa_a_avro_schemas
+    category: codigo_sem_conta
+    description: "Task 02: schemas Avro de curated.* e testes de compatibilidade BACKWARD verdes"
+    checked: true
+  - id: etapa_a_terraform_module
+    category: codigo_sem_conta
+    description: "Task 03: módulo Terraform confluentinc/confluent (12 tópicos + Compute Pool) validado"
+    checked: true
+  - id: etapa_a_debezium_configs
+    category: codigo_sem_conta
+    description: "Task 04: configs Debezium Server em 2 estágios e publication SQL validados"
+    checked: true
+  - id: etapa_a_flink_sql
+    category: codigo_sem_conta
+    description: "Task 05: scripts Flink SQL stateful (4 alertas, painel, replay v2) validados"
+    checked: true
+  - id: etapa_a_matrix_reference
+    category: codigo_sem_conta
+    description: "Task 06: matriz de veredito MATRIZ_VEREDITO_OPERACAO.md e reference_queries.sql verdes"
+    checked: true
+  - id: regeracao_cenarios_simulador
+    category: dependencia_externa
+    description: "Pendência regeracao-f5: 2 cenários de falha dirigidos no simulador + shm_size do Postgres"
+    checked: false
+  - id: decisao_regiao_e_cfu
+    category: decisao_usuario
+    description: "Confirmar região Azure (brazilsouth ou eastus) e flink_max_cfu (5 ou 10)"
+    checked: false
+  - id: decisao_finops_dia_25
+    category: decisao_usuario
+    description: "Assinar protocolo FinOps: STOP diário de statements Flink + destruição até o Dia 25"
+    checked: false
+  - id: decisao_abrir_conta_confluent
+    category: decisao_usuario
+    description: "Decisão explícita do usuário de abrir conta trial direto em confluent.io (sem Azure Marketplace)"
+    checked: false

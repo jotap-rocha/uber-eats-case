@@ -28,6 +28,7 @@ core_families:
   - databricks-cli
   - terraform
   - azure-cli
+  - confluent-cli
   - k8s
 
 families:
@@ -222,6 +223,28 @@ families:
         match: '(?is)az\s+rest\b.*(sqlPools/[^\s]*/(resume|pause)|createRun|triggers/[^\s]*/start)'
         tool_deny: "Bash(az rest --method post:*)"
         message: "Ligar/pausar o pool ou disparar o ADF por az rest bloqueado: só o usuário"
+
+  # azure-kappa (ADR 025): statements Flink consomem CFU-minuto e clusters consomem crédito do trial Confluent
+  confluent-cli:
+    description: Confluent Cloud CLI - statements Flink e ciclo de vida de cluster/compute pool
+    core: true
+    enabled_by_default: true
+    patterns:
+      flink-statement-dispatch:
+        severity: ask
+        match: '(?is)\bconfluent\s+flink\s+statement\s+(create|start|resume)\b'
+        tool_deny: "Bash(confluent flink statement create:*)"
+        message: "Criar ou iniciar statement Flink (consome CFU-minuto) exige ok do usuário"
+      kafka-cluster-lifecycle:
+        severity: ask
+        match: '(?is)\bconfluent\s+kafka\s+cluster\s+(create|delete)\b'
+        tool_deny: "Bash(confluent kafka cluster create:*)"
+        message: "Criar ou apagar cluster Kafka na Confluent Cloud exige ok do usuário"
+      flink-compute-pool-lifecycle:
+        severity: ask
+        match: '(?is)\bconfluent\s+flink\s+compute-pool\s+(create|delete)\b'
+        tool_deny: "Bash(confluent flink compute-pool create:*)"
+        message: "Criar ou apagar Compute Pool Flink na Confluent Cloud exige ok do usuário"
 
   k8s:
     description: kubectl delete amplo

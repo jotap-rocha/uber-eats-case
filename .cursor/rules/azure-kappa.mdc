@@ -1,0 +1,19 @@
+---
+description: Regras duras do Kappa na Onda Azure (Confluent Cloud + Apache Flink Serverless + Debezium Server, ADR 025)
+globs:
+  - "azure/kappa/**"
+  - "azure/docs/MATRIZ_VEREDITO_OPERACAO.md"
+  - "azure/docs/GATE_CONTA_CONFLUENT.md"
+alwaysApply: false
+---
+
+# Kappa na Onda Azure (Confluent Cloud + Apache Flink Serverless + Debezium Server)
+
+Espelho de `.claude/rules/azure-kappa.md` (ADR 025).
+
+- **Proibido:** banco de serving (Azure SQL/Cosmos), Power BI/app, Event Hubs, ASA, Databricks/Spark, Azure Marketplace, Managed Connectors da Confluent, valores monetários e Oracle.
+- **Entrega final:** tópicos `curated.kappa_alertas` (`delete`) e `curated.kappa_painel` (`compact`/upsert) com Schema Registry Avro (`BACKWARD`).
+- **Postgres:** schema real `ubereats.*` (nunca `public.*`), 6 transacionais (`delete`, 7d) + `restaurants`/`cities` (`compact`) + `raw.pg.heartbeat`; excluir `deliveries.dropoff_*`, `orders.customer_id` e dados cadastrais sensíveis de `restaurants`.
+- **MongoDB:** `ref.mongo.restaurant_profiles` (`compact`, somente `restaurant_id` e janelas em `America/Sao_Paulo`), carregado no Estágio 1 e desligado antes do Estágio 2.
+- **Flink:** `America/Sao_Paulo` explícito, `WATERMARK FOR event_time AS event_time - INTERVAL '30' SECOND`, Temporal Join (`FOR SYSTEM_TIME AS OF`), `max_cfu <= 10`.
+- **FinOps:** `STOP` em todos os statements Flink ao fim de cada sessão; trava do Dia 25 para `terraform destroy` com confirmação do usuário.

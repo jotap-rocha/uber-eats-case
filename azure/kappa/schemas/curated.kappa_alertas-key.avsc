@@ -1,0 +1,13 @@
+{
+  "type": "record",
+  "name": "KappaAlertaKey",
+  "namespace": "com.ubereats.kappa.curated",
+  "doc": "Chave de particionamento do tópico curated.kappa_alertas ({alert_type}:{entity_id}), garantindo ordem de abertura/encerramento por entidade.",
+  "fields": [
+    {
+      "name": "alert_key",
+      "type": "string",
+      "doc": "Formato determinístico {alert_type}:{entity_id}."
+    }
+  ]
+}

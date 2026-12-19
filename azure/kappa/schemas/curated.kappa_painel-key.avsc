@@ -1,0 +1,13 @@
+{
+  "type": "record",
+  "name": "KappaPainelKey",
+  "namespace": "com.ubereats.kappa.curated",
+  "doc": "Chave de compactação do tópico curated.kappa_painel ({entity_type}:{entity_id}).",
+  "fields": [
+    {
+      "name": "panel_key",
+      "type": "string",
+      "doc": "Chave única de upsert/compactação (city:{id}, delivery:{id}, ro:{id})."
+    }
+  ]
+}
