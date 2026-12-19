@@ -95,6 +95,9 @@ def shift_tick(ctx: Context) -> None:
         open_rows = cur.fetchall()
     open_drivers = {int(r[0]) for r in open_rows}
     for city_id, drivers in sorted(ref.drivers_by_city.items()):
+        if ctx.scenarios.city_blocks_shifts(city_id, now):
+            ctx.stats["skip:cenario_cidade_sem_turno"] += 1
+            continue
         target = math.ceil(d.drivers_per_hourly_order * d.orders_per_hour(now.hour))
         missing = target - sum(1 for r in open_rows if r[1] == city_id)
         pool = [
@@ -111,6 +114,9 @@ def shift_tick(ctx: Context) -> None:
 
 
 def open_shift(ctx: Context, driver_id: int, city_id: int) -> None:
+    if ctx.scenarios.city_blocks_shifts(city_id, ctx.now):
+        ctx.stats["skip:cenario_cidade_sem_turno"] += 1
+        return
     with ctx.pg.cursor() as cur:
         cur.execute("SELECT 1 FROM shifts WHERE driver_id = %s AND status = 'open'", (driver_id,))
         if cur.fetchone():

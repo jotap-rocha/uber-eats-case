@@ -52,10 +52,15 @@ MIN_PREP = timedelta(seconds=30)
 # --- Análise (RN-28) -------------------------------------------------------------------------
 
 
-def schedule_analysis(ctx: Context, ro_id: int, sent_at: datetime) -> None:
+def schedule_analysis(
+    ctx: Context, ro_id: int, sent_at: datetime, *, restaurant_id: int | None = None
+) -> None:
     """Agenda os desfechos possíveis da análise; o prazo de 5 minutos sempre existe (RN-28)."""
     b, t, d = ctx.params.behavior, ctx.params.timing, ctx.params.delays
     ctx.schedule(sent_at + t.analysis_timeout, "auto_reject", lambda: auto_reject(ctx, ro_id))
+    if restaurant_id is not None and ctx.scenarios.restaurant_ignores(restaurant_id, sent_at):
+        ctx.stats["cenario:restaurante_ignorou"] += 1
+        return  # cenário ADR 021: restaurante alvo ignora tudo -> rejeição por tempo de análise
     u = ctx.rng.random()
     if u < b.customer_cancels_in_analysis:
         when = sent_at + t.analysis_timeout * ctx.rng.uniform(0.02, 0.98)

@@ -2,7 +2,7 @@
 
 > **Reescrita em 2026-12-19 (`harness-iterate`):** substituiu `18-tempo-real-e-gate-cdc.md` (gate de `source.txId` em Kafka local superado pelas ADRs 014 e 025). Incorpora os 2 cenários de falha dirigidos exigidos pela ADR 021 para o Kappa.
 
-**Status:** not started (aprovada em 2026-12-19)  
+**Status:** done (concluída em 2026-12-19)  
 **Blocked by:** tasks/regeracao-f5/17-shm-size-postgres-e-gate-paralelo.md
 
 ## What to build
@@ -14,6 +14,6 @@ Estender o simulador (`shared/gen/simulator` e `scripts/simulator/run-simulator.
 
 ## Acceptance criteria
 
-- [ ] `ac1` Parâmetros CLI/script implementados para ambos os cenários (alvo, início e duração/fim opcional), mantendo o comportamento padrão 100% inalterado quando nenhum cenário é informado.
-- [ ] `ac2` Testes unitários (`pytest` em `shared/gen/tests/`) cobrindo: (a) execução sem cenário inalterada, (b) restaurante alvo rejeitando por tempo de análise com cadência ~1 pedido/2 min na janela, (c) cidade alvo sem abertura de novos turnos na janela.
-- [ ] `ac3` Gate de qualidade (`/validar`: `ruff` e `pytest` em `shared/gen`) verde, sem mudanças de DDL nem regeração do histórico.
+- [x] `ac1` Parâmetros CLI (`--fail-restaurant-*`, `--fail-city-*`) e `run-simulator.ps1` implementados para ambos os cenários, mantendo o comportamento padrão 100% inalterado quando nenhum cenário é informado.
+- [x] `ac2` Testes unitários (`shared/gen/tests/test_fault_scenarios.py`, 11 casos) cobrindo execução sem cenário inalterada, restaurante alvo rejeitando por tempo de análise com cadência ~1 pedido/2 min na janela, e cidade alvo sem abertura de novos turnos na janela.
+- [x] `ac3` Gate de qualidade (`pytest`: 94/94 passed; `ruff check`: All checks passed!) verde em `shared/gen`, sem mudanças de DDL nem regeração do histórico.

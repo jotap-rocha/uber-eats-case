@@ -19,13 +19,22 @@
 #   .\scripts\simulator\run-simulator.ps1 -Days 365 -Seed 42   # historico de 1 ano
 #   .\scripts\simulator\run-simulator.ps1 -Live                # historico + tempo real
 #   .\scripts\simulator\run-simulator.ps1 -Status              # contagens, sem rodar
+#   .\scripts\simulator\run-simulator.ps1 -Live -FailRestaurantId 10 -FailRestaurantDurationMin 30
+#   .\scripts\simulator\run-simulator.ps1 -Live -FailCityId 1 -FailCityDurationMin 60
 # ==============================================================================
 
 param(
     [int]$Days,
     [int]$Seed,
     [switch]$Live,
-    [switch]$Status
+    [switch]$Status,
+    [int]$FailRestaurantId,
+    [string]$FailRestaurantStart,
+    [double]$FailRestaurantDurationMin,
+    [double]$FailRestaurantIntervalSec,
+    [int]$FailCityId,
+    [string]$FailCityStart,
+    [double]$FailCityDurationMin
 )
 
 $ErrorActionPreference = "Stop"
@@ -77,6 +86,13 @@ if (-not $Live) {
     # Historico apenas: para agora (hora local da maquina, que e o fuso do simulador).
     $cliArgs += @("--until", (Get-Date).ToString("yyyy-MM-ddTHH:mm:ss"))
 }
+if ($PSBoundParameters.ContainsKey("FailRestaurantId")) { $cliArgs += @("--fail-restaurant-id", $FailRestaurantId) }
+if ($PSBoundParameters.ContainsKey("FailRestaurantStart")) { $cliArgs += @("--fail-restaurant-start", $FailRestaurantStart) }
+if ($PSBoundParameters.ContainsKey("FailRestaurantDurationMin")) { $cliArgs += @("--fail-restaurant-duration-min", $FailRestaurantDurationMin) }
+if ($PSBoundParameters.ContainsKey("FailRestaurantIntervalSec")) { $cliArgs += @("--fail-restaurant-interval-sec", $FailRestaurantIntervalSec) }
+if ($PSBoundParameters.ContainsKey("FailCityId")) { $cliArgs += @("--fail-city-id", $FailCityId) }
+if ($PSBoundParameters.ContainsKey("FailCityStart")) { $cliArgs += @("--fail-city-start", $FailCityStart) }
+if ($PSBoundParameters.ContainsKey("FailCityDurationMin")) { $cliArgs += @("--fail-city-duration-min", $FailCityDurationMin) }
 
 Write-Host "[INFO] simulador: python $($cliArgs -join ' ')  (log: $logFile)"
 Push-Location $genDir
