@@ -4,7 +4,7 @@
 **Slug:** azure-kappa  
 **Iniciado em:** 2026-12-17  
 **Tipo:** arquitetura de streaming em nuvem (desenho e especificação; sem execução em ambiente)  
-**Fase atual:** 2 — PRD concluído em 2026-12-19 ([ADR 025](../../../docs/adr/025-kappa-confluent-cloud-flink-e-debezium-server.md) registrada); próxima: revisão adversarial opcional ou Fase 3 (`03-harness.md`) / Fase 4 (`04-tasks-index.md`).
+**Fase atual:** 3 — Harness concluído em 2026-12-19 ([03-harness.md](03-harness.md)); próxima: Fase 4 (`04-tasks-index.md` + `tasks/azure-kappa/`).
 
 ## SI assessment
 
@@ -34,7 +34,7 @@ Item do checklist de encerramento (ver `.claude/projetos/azure-warehouse/PENDENC
 | 0 | [00-ideia.md](00-ideia.md) | ok (2026-12-17) |
 | 1 | [01-grill.md](01-grill.md) + [ADR 025](../../../docs/adr/025-kappa-confluent-cloud-flink-e-debezium-server.md) | ok (2026-12-19) |
 | 2 | [02-prd.md](02-prd.md) | ok (2026-12-19); revisão adversarial opcional |
-| 3 | 03-harness.md | não iniciado |
+| 3 | [03-harness.md](03-harness.md) | ok (2026-12-19) |
 | 4 | 04-tasks-index.md | não iniciado |
 | 5 | build | fora do escopo desta etapa (desenho puro) |
 | 6 | 05-retro.md | ao fim |
