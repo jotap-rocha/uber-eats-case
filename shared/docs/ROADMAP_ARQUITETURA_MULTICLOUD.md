@@ -2,7 +2,7 @@
 
 **Documento de planejamento**
 
-**Versão:** 2.5
+**Versão:** 2.6
 
 **Data:** Dezembro/2026
 
@@ -90,7 +90,7 @@ Implementar as arquiteturas **Warehouse**, **Lakehouse** e **Kappa**, reaproveit
 |---|---|---|---|
 | 1ª | Warehouse | Synapse (**Dedicated SQL Pool**, v1.4 — não Serverless, não Fabric) | Modelagem dimensional (schema estrela + SCD tipo 2) — foco principal de aprendizado da fase. Serverless SQL Pool não suporta DML/`MERGE` (não é possível fazer SCD2 nele); Fabric foi avaliado e descartado — critério é "o que o mercado pede em vaga hoje", não "o que a Microsoft direciona agora" |
 | 2ª | Lakehouse | **Azure Databricks** (workspace na própria conta, serverless) + ADLS Gen2 | Problema: pedidos perdidos. Código novo em `azure/lakehouse/`; `shared/pipeline/` congelada como referência; Bronze lê a landing do ADLS; workspace criado por Terraform ([ADR 022](../../docs/adr/022-lakehouse-pedidos-perdidos-no-azure-databricks.md), v2.5; substitui o Free Edition e o reaproveitamento de Silver e Gold) |
-| 3ª | Kappa | Event Hubs + Stream Analytics (ou Spark Structured Streaming) | Streaming em ambiente já conhecido, reduzindo o risco de aprender conceito novo (Kappa) e cloud nova ao mesmo tempo |
+| 3ª | Kappa | **Confluent Cloud na Azure** (Kafka Basic + Schema Registry Avro + **Apache Flink Serverless**) + Debezium Server local | Kappa puro em streaming: entrega final nos tópicos `curated.kappa_alertas` (`delete`) e `curated.kappa_painel` (`compact`), sem banco de serving e via trial independente em `confluent.io` ([ADR 025](../../docs/adr/025-kappa-confluent-cloud-flink-e-debezium-server.md), v2.6; substitui Event Hubs + Stream Analytics) |
 
 **IaC/CI-CD:** Terraform (ADLS Gen2, Synapse, Event Hubs e, desde a v2.5, o workspace Azure Databricks) + DAB (jobs/pipelines do Lakehouse) + pipeline CI/CD (ex: GitHub Actions; depois da conta, [ADR 020](../../docs/adr/020-esteira-de-cd-depois-da-conta-azure.md)). Padrão estabelecido nesta fase, reaproveitado nas seguintes.
 
@@ -105,7 +105,7 @@ Implementar as arquiteturas **Warehouse**, **Lakehouse** e **Kappa**, reaproveit
 | Batch (Warehouse + Lakehouse) | Postgres (28 tabelas) | **Airbyte** local, CDC por replicação lógica (slot próprio, só enquanto há sync previsto) — v2.3, [ADR 014](../../docs/adr/014-ingestao-batch-pelo-airbyte-e-debezium-so-no-kappa.md) | ADLS Gen2 (landing, JSONL) | Warehouse e Lakehouse |
 | Batch (Warehouse + Lakehouse) | Oracle (3 tabelas) | **Airbyte** local, incremental por cursor `UPDATED_AT` (sem CDC; SCD2 com granularidade por sync) — v2.3, ADR 014 | ADLS Gen2 (landing, JSONL) | Warehouse e Lakehouse |
 | Batch (Warehouse + Lakehouse) | MongoDB (`restaurant_profiles`) | Airbyte, change stream | ADLS Gen2 (Bronze), path particionado por data | Warehouse e Lakehouse |
-| Real-time (Kappa) | Seis tabelas do Postgres (v2.4, [ADR 021](../../docs/adr/021-problema-do-kappa-falhas-sistemicas.md)) | **Conector Debezium dedicado** (slot `dbz_ubereats_kappa` no Postgres) | Event Hubs Standard (até 10 event hubs, contando os 3 internos do Connect e o heartbeat) | **Só na fase do Kappa**; o Event Hubs só existe nessa fase |
+| Real-time (Kappa) | 6 tabelas transacionais + `restaurants`/`cities` do Postgres (`ubereats.*`) + `restaurant_profiles` do MongoDB em 2 estágios (v2.6, [ADR 025](../../docs/adr/025-kappa-confluent-cloud-flink-e-debezium-server.md)) | **Debezium Server** local (Quarkus standalone, offset local; sem Kafka Connect) | **Confluent Cloud** na Azure (`ref.mongo.*`, `raw.pg.*`, `curated.*` com Schema Registry Avro) | **Só na fase do Kappa**; trial independente em `confluent.io` (US$ 400 / 30 dias) |
 
 **Regras que valem para a fase inteira**
 - O Kappa lê só do barramento (Event Hubs), nunca do ADLS. O Stream Analytics enriquece Pedido/Restaurante pelo *reference data input* com a cópia do MongoDB no ADLS.
@@ -281,3 +281,4 @@ Implementar as arquiteturas **Warehouse**, **Lakehouse** e **Kappa**, reaproveit
 | 2.3 | Novembro/2026 | Grill e revisão adversarial do projeto `azure-warehouse` (`.claude/projetos/azure-warehouse/01-grill.md`). [ADR 014](../../docs/adr/014-ingestao-batch-pelo-airbyte-e-debezium-so-no-kappa.md): Warehouse e Lakehouse ingerem por replicação em lote (Airbyte na Azure; Postgres por CDC, Oracle por cursor), o Debezium fica só no Kappa e o sink Kafka Connect → ADLS sai do desenho. [ADR 015](../../docs/adr/015-orquestrador-e-relogio-da-free-account-azure.md): o ADF liga e pausa o Synapse numa carga disparada pelo usuário; a conta Azure só abre com o código das três arquiteturas pronto; 25% do crédito em reserva. [ADR 016](../../docs/adr/016-promocao-dsv-prd-por-tag-e-aprovacao.md): prd por tag com aprovação, dsv com aprovação enquanto durar a free account, OIDC |
 | 2.4 | Novembro/2026 | Grill do problema do Kappa. [ADR 021](../../docs/adr/021-problema-do-kappa-falhas-sistemicas.md): fecha o ponto aberto 3 da Fase 1, com dois alertas (restaurante que parou de responder, cidade sem motorista), seis tabelas do Postgres no conector dedicado (10 event hubs, sem folga), referência do MongoDB só com identificador e janelas, limites de latência e de evento atrasado, e dez critérios de aceite com reprocessamento. RN-43 (taxa de entrega) nova e texto da RN-06 ajustado. Pendência para o `regeracao-f5`: cenários de falha dirigidos no simulador |
 | 2.5 | Dezembro/2026 | Grill do `azure-lakehouse`. [ADR 022](../../docs/adr/022-lakehouse-pedidos-perdidos-no-azure-databricks.md): o problema do Lakehouse passa a pedidos perdidos (nas três nuvens); na Azure, workspace Azure Databricks serverless criado por Terraform, código novo em `azure/lakehouse/` e perfil do MongoDB pelo Airbyte. Fecha o ponto aberto 2 da Fase 1 |
+| 2.6 | Dezembro/2026 | Grill e PRD do `azure-kappa`. [ADR 025](../../docs/adr/025-kappa-confluent-cloud-flink-e-debezium-server.md): na Onda Azure, o Kappa adota **Confluent Cloud** (Kafka Basic + Schema Registry Avro `BACKWARD` + Apache Flink Serverless, trial independente em `confluent.io`) + **Debezium Server** local em 2 estágios (MongoDB → tópico compactado e desligado; Postgres `ubereats.*` com 6 transacionais + `restaurants`/`cities` compactados + heartbeat), encerrando a entrega nos tópicos `curated.kappa_alertas` e `curated.kappa_painel` (sem banco de serving e sem Event Hubs/ASA) |
