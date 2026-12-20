@@ -16,6 +16,7 @@ from simulator.geo import Stop, shortest_route
 from simulator.kitchen import schedule_analysis
 from simulator.money import Line, delivery_fee, price_purchase
 from simulator.reference import CustomerRef, ProductRef, Reference, RestaurantRef
+from simulator.scenarios import UnresponsiveRestaurantScenario
 from simulator.store import Cursor, available_stock, fits, next_id
 from simulator.tracking import tracking_code
 
@@ -66,6 +67,42 @@ def purchase_tick(ctx: Context, city_id: int) -> None:
         always=True,
     )
     purchase(ctx, city_id)
+
+
+def directed_purchase_tick(ctx: Context, scenario: UnresponsiveRestaurantScenario) -> None:
+    """Demanda direcionada para o cenário de restaurante sem resposta (~1 pedido/2 min, ADR 021)."""
+    if not scenario.is_active(ctx.now):
+        return
+    gap = ctx.rng.uniform(0.75 * scenario.interval_seconds, 1.25 * scenario.interval_seconds)
+    next_at = ctx.now + timedelta(seconds=gap)
+    if scenario.end is None or next_at < scenario.end:
+        ctx.schedule(
+            next_at,
+            "directed_purchase",
+            lambda: directed_purchase_tick(ctx, scenario),
+            always=True,
+        )
+    directed_purchase(ctx, scenario.restaurant_id)
+
+
+def directed_purchase(ctx: Context, restaurant_id: int) -> None:
+    """Gera uma compra direcionada ao restaurante alvo respeitando janela, cliente e estoque."""
+    ref = ctx.cache.get()
+    at = ctx.now
+    restaurant = ref.restaurants.get(restaurant_id)
+    if restaurant is None or not restaurant.open_at(at):
+        ctx.stats["skip:cenario_restaurante_fechado"] += 1
+        return
+    customer = _pick_customer(ctx, ref, restaurant.city_id, at)
+    if customer is None:
+        ctx.stats["skip:sem_cliente"] += 1
+        return
+    with ctx.pg.cursor() as cur:
+        lines = _choose_lines(ctx, restaurant, available_stock(cur, restaurant.restaurant_id))
+        if not lines:
+            ctx.stats["skip:sem_estoque"] += 1
+            return
+        _write(ctx, cur, customer, [PlannedRO(restaurant, lines)])
 
 
 def _pick_customer(ctx: Context, ref: Reference, city_id: int, at: datetime) -> CustomerRef | None:
@@ -293,5 +330,5 @@ def _write(ctx: Context, cur: Cursor, customer: CustomerRef, planned: list[Plann
         )
     cur.execute("INSERT INTO receipts (payment_id, issued_at) VALUES (%s, %s)", (payment_id, at))
     ctx.stats["compra"] += 1
-    for ro_id in ro_ids:
-        schedule_analysis(ctx, ro_id, at)
+    for ro_id, p in zip(ro_ids, planned, strict=True):
+        schedule_analysis(ctx, ro_id, at, restaurant_id=p.restaurant.restaurant_id)

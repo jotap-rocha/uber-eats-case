@@ -18,6 +18,7 @@ from simulator.clock import SimClock
 from simulator.geo import Point
 from simulator.params import MoneyParams
 from simulator.reference import ReferenceCache
+from simulator.scenarios import FaultScenarios
 from simulator.sim_params import SimParams
 from simulator.store import Cursor, OrderSync, RouteParams, sync_order
 
@@ -33,6 +34,7 @@ class Context:
     salt_order: str = field(repr=False)
     salt_payment: str = field(repr=False)
     start: datetime
+    scenarios: FaultScenarios = field(default_factory=FaultScenarios)
     agenda: Agenda = field(default_factory=Agenda)
     stats: Counter[str] = field(default_factory=Counter)
     pending: list[Task] = field(default_factory=list)

@@ -25,8 +25,9 @@ from simulator.kitchen import (
     schedule_analysis,
 )
 from simulator.params import Parameters
-from simulator.purchase import purchase_tick
+from simulator.purchase import directed_purchase_tick, purchase_tick
 from simulator.reference import ReferenceCache, ReferenceLoader
+from simulator.scenarios import FaultScenarios
 from simulator.sim_params import sim_params
 from simulator.store import Refused
 
@@ -113,6 +114,7 @@ def build_context(
     seed: int | None,
     salts: tuple[str, str],
     clock: SimClock | None = None,
+    scenarios: FaultScenarios | None = None,
 ) -> Context:
     sp = sim_params(params)
     return Context(
@@ -125,6 +127,7 @@ def build_context(
         salt_order=salts[0],
         salt_payment=salts[1],
         start=start,
+        scenarios=scenarios or FaultScenarios(),
     )
 
 
@@ -169,6 +172,15 @@ def bootstrap(ctx: Context) -> None:
         ctx.schedule(ctx.now, "purchase", partial(purchase_tick, ctx, city_id), always=True)
     ctx.schedule(ctx.now, "shift_tick", partial(shift_tick, ctx), always=True)
     ctx.schedule(ctx.now, "maintenance", partial(maintenance, ctx), always=True)
+    for scenario in ctx.scenarios.unresponsive_restaurants:
+        first = max(ctx.now, scenario.start)
+        if scenario.end is None or first < scenario.end:
+            ctx.schedule(
+                first,
+                "directed_purchase",
+                partial(directed_purchase_tick, ctx, scenario),
+                always=True,
+            )
 
 
 def maintenance(ctx: Context) -> None:
@@ -183,14 +195,14 @@ def recover(ctx: Context) -> None:
     with ctx.pg.cursor() as cur:
         cur.execute(
             "SELECT ro.restaurant_order_id, ro.status, ro.accepted_at, ro.estimated_prep_min, "
-            "ro.order_id, t.occurred_at FROM restaurant_orders ro "
+            "ro.order_id, t.occurred_at, ro.restaurant_id FROM restaurant_orders ro "
             "JOIN restaurant_order_status_transitions t "
             "  ON t.restaurant_order_id = ro.restaurant_order_id AND t.sequence_number = 1 "
             "WHERE ro.status IN ('in_analysis', 'accepted', 'preparing') ORDER BY 1"
         )
-        for ro_id, status, accepted_at, estimated, _order_id, sent_at in cur.fetchall():
+        for ro_id, status, accepted_at, estimated, _order_id, sent_at, restaurant_id in cur.fetchall():
             if status == "in_analysis":
-                schedule_analysis(ctx, ro_id, sent_at)
+                schedule_analysis(ctx, ro_id, sent_at, restaurant_id=int(restaurant_id))
             elif status == "accepted":
                 plan_preparation(ctx, ro_id, accepted_at, estimated)
             else:

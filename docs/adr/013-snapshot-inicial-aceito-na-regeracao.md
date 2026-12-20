@@ -1,6 +1,8 @@
 # 013 — Snapshot inicial aceito na regeração (conectores depois da carga)
 
-**Status:** Aceita  
+> **Nota de revisão (2026-12-19):** **Parcialmente superada** pela [ADR 014](014-ingestao-batch-pelo-airbyte-e-debezium-so-no-kappa.md) (batch por Airbyte, sem Redpanda nem Debezium) e pela [ADR 025](025-kappa-confluent-cloud-flink-e-debezium-server.md) (Kappa por Debezium Server standalone em 2 estágios direto para Confluent Cloud, sem Kafka Connect nem Redpanda local e sem Oracle). O que já foi executado até a task 16 da `regeracao-f5` permanece válido (carga e histórico de 1 ano sem conectores + gate do banco 47/47); os passos de subir Redpanda/Kafka Connect e registrar conectores Debezium na F5.3 (decisões 2, 3 e 4 para CDC local) deixaram de ter objeto e foram removidos do escopo da `regeracao-f5` via `harness-iterate`.
+
+**Status:** Aceita (parcialmente superada pela 014 no batch e pela 025 no Kappa)  
 **Data:** 2026-11-10  
 **Autores:** time  
 **Revisa:** a decisão 5 da F4.0 do [modelo físico](../../shared/docs/modelagem/04-modelo-fisico.md) ("conector registrado

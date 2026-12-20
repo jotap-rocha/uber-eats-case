@@ -21,16 +21,18 @@ Arquivos em [tasks/regeracao-f5/](../../../tasks/regeracao-f5/). Ordem de implem
 | 11 | Regeração F5.3: passos 0 a 3 e 6 a 8 | sem commit | waiver aprovado em 2026-11-10, em `entregas.jsonl` |
 | 12 | ADR 013: snapshot inicial aceito | `fc12aec` | waiver aprovado em 2026-11-10, em `entregas.jsonl` |
 
-## A fazer (quebra aprovada em 2026-11-10; a 15 está em execução pelo usuário)
+## A fazer (tasks 15–16 concluídas em 2026-11-20; tasks 17–20 reescritas via `harness-iterate` em 2026-12-19)
 
-| # | Task | Bloqueada por |
-|---|---|---|
-| 15 | Histórico de 1 ano de operação simulada (o usuário roda) | 14 |
-| 16 | Gate do banco depois do histórico | 15 |
-| 17 | Conectores Debezium e snapshot inicial (ADR 013) | 16 |
-| 18 | Simulador em tempo real e gate do CDC | 17 |
-| 19 | Airbyte: fonte MongoDB por change stream | 18 |
-| 20 | Operação contínua e skill de operação do simulador | 19 |
+> **Atualizado em 2026-12-19 (`harness-iterate`):** tasks 17–20 reescritas conforme ADRs 014, 021 e 025 + pendência de `shm_size` do `postgres-ubereats`.
+
+| # | Task | Bloqueada por | Estado |
+|---|---|---|---|
+| 15 | Histórico de 1 ano de operação simulada (400.743 pedidos) | 14 | feita (2026-11-20) |
+| 16 | Gate do banco depois do histórico (47/47) | 15 | feita (2026-11-20) |
+| 17 | Ajuste de `shm_size` no `postgres-ubereats` e revalidação do gate paralelo | 16 | feita (2026-12-19) |
+| 18 | Cenários de falha dirigidos no simulador (ADR 021) | 17 | feita (2026-12-19) |
+| 19 | Higienização e prontidão das fontes locais (Postgres, Oracle, MongoDB e Airbyte) | 18 | feita (2026-12-19) |
+| 20 | Skill de operação do simulador e validação controlada em `-Live` | 19 | feita (2026-12-20) |
 
 ## Depois (projetos próprios)
 
