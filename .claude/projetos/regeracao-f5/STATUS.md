@@ -2,7 +2,7 @@
 
 **Projeto:** regeração dos dados do uber-eats-case (F5.2 e F5.3 do modelo físico)  
 **Tipo:** pipeline-local (fontes locais, CDC e simulador de operação)  
-**Fase atual:** 5 — build (`harness-build`, task a task)  
+**Fase atual:** 6 — CONCLUÍDO (`harness-ship` em 2026-12-20) — Projeto arquivado  
 **Adoção do harness:** 2026-11-10, retroativa. O trabalho anterior (regras, modelagem, F5.2) foi conduzido
 pelo HANDOFF e pelos ADRs, antes de o projeto entrar no fluxo.
 
@@ -22,7 +22,11 @@ nos invariantes do `CLAUDE.md`.
 | 3 | [03-harness.md](03-harness.md) | ok (invariantes do `CLAUDE.md` e rules) |
 | 4 | [04-tasks-index.md](04-tasks-index.md) | ok; tasks 15–16 feitas, tasks 17–20 reescritas via `harness-iterate` em 2026-12-19 |
 | 5 | build | **CONCLUÍDO** em 2026-12-20: 20/20 tasks feitas (branch `feat/regeracao-f5-retomada`) |
-| 6 | 05-retro.md | pronto para `harness-ship` |
+| 6 | [05-retro.md](05-retro.md) | **CONCLUÍDO** em 2026-12-20 (`harness-ship`) |
+
+## Resultado final
+
+Fontes locais regeradas e validadas com 1 ano de histórico (`400.768` pedidos, gate 47/47 com paralelismo padrão e `shm_size: 256m` no `postgres-ubereats`), 2 cenários de falha dirigidos no simulador para o Kappa (ADR 021; `pytest` 94/94 e `ruff` verdes), fontes higienizadas (0 slots órfãos no Postgres, 8 conexões antigas/de prova desativadas no Airbyte, `rs0` saudável) e skill operacional `simulador-operar` publicada. Projeto encerrado e pronto para alimentar as fases de nuvem (`azure-warehouse` e `azure-kappa`).
 
 ## Tasks
 
