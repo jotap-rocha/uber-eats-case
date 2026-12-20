@@ -2,7 +2,7 @@
 
 > **Reescrita em 2026-12-19 (`harness-iterate`):** substituiu `19-airbyte-mongodb.md`. Conexão de teste MongoDB no Airbyte dispensada (já validada nos desenhos de `azure-lakehouse` / ADR 024; no Kappa o MongoDB entra via Debezium Server, ADR 025).
 
-**Status:** not started (aprovada em 2026-12-19)  
+**Status:** done (concluída em 2026-12-19)  
 **Blocked by:** tasks/regeracao-f5/18-cenarios-falha-dirigidos-simulador.md
 
 ## What to build
@@ -15,6 +15,6 @@ Garantir que as fontes locais estejam limpas e prontas para consumo pelas fases 
 
 ## Acceptance criteria
 
-- [ ] `ac1` Conexões antigas no Airbyte local desativadas (sem nova conexão de teste criada).
-- [ ] `ac2` Zero slots de replicação órfãos no `postgres-ubereats` (`pg_replication_slots` conferido).
-- [ ] `ac3` Tamanho de `$ORACLE_HOME/dbs/arch` no Oracle conferido e replica set `rs0` do MongoDB confirmado saudável (`isWritablePrimary: true`).
+- [x] `ac1` 8 conexões antigas/de prova (grupos 1 e 2) desativadas (`status = 'inactive'`) no Airbyte; restaram ativas somente `src-mongo-perfil__dst-databricks-lakehouse` e `src-pg-pedido__dst-databricks-lakehouse`; `airbyte-abctl-control-plane` desligado após a conferência.
+- [x] `ac2` Slot órfão `ab_pedido_slot` removido (`pg_drop_replication_slot`); `pg_replication_slots` confirmado com `0` slots ativos/órfãos.
+- [x] `ac3` Archivelog do Oracle conferido (`28` arquivos / `4.806,43 MB` em `/opt/oracle/product/23ai/dbhomeFree/dbs/arch`; `oracle-ubereats` desligado após a conferência) e replica set `rs0` do MongoDB confirmado saudável (`isWritablePrimary: true`).
