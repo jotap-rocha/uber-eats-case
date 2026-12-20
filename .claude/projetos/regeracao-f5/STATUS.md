@@ -21,8 +21,8 @@ nos invariantes do `CLAUDE.md`.
 | 2 | [02-prd.md](02-prd.md) | ok (os modelos conceitual, lógico e físico fazem o papel de PRD) |
 | 3 | [03-harness.md](03-harness.md) | ok (invariantes do `CLAUDE.md` e rules) |
 | 4 | [04-tasks-index.md](04-tasks-index.md) | ok; tasks 15–16 feitas, tasks 17–20 reescritas via `harness-iterate` em 2026-12-19 |
-| 5 | build | **RETOMADO** em 2026-12-19: 19 tasks feitas, task 20 pendente (branch `feat/regeracao-f5-retomada`) |
-| 6 | 05-retro.md | ao fim (`harness-ship`) |
+| 5 | build | **CONCLUÍDO** em 2026-12-20: 20/20 tasks feitas (branch `feat/regeracao-f5-retomada`) |
+| 6 | 05-retro.md | pronto para `harness-ship` |
 
 ## Tasks
 
@@ -30,7 +30,8 @@ Detalhe em [04-tasks-index.md](04-tasks-index.md). Resumo: 1 a 12 feitas (retroa
 15 e 16 feitas em 2026-11-20 (histórico de 1 ano com 400.743 pedidos; gate do banco 47/47), 17 feita em 2026-12-19
 (`shm_size: 256m` no `postgres-ubereats` + gate paralelo 47/47), 18 feita em 2026-12-19 (2 cenários de falha dirigidos
 no simulador da ADR 021; `pytest` 94/94 e `ruff` verdes), 19 feita em 2026-12-19 (slot `ab_pedido_slot` removido, 8
-conexões antigas/de prova desativadas no Airbyte, `dbs/arch` conferido e `rs0` saudável), 20 pendente.
+conexões antigas/de prova desativadas no Airbyte, `dbs/arch` conferido e `rs0` saudável), 20 feita em 2026-12-20
+(skill `simulador-operar` criada e validada; janela controlada `--max-events 200` com `orders=400768` e gate 47/47).
 
 ## Histórico de mudanças
 

@@ -32,7 +32,7 @@ Arquivos em [tasks/regeracao-f5/](../../../tasks/regeracao-f5/). Ordem de implem
 | 17 | Ajuste de `shm_size` no `postgres-ubereats` e revalidação do gate paralelo | 16 | feita (2026-12-19) |
 | 18 | Cenários de falha dirigidos no simulador (ADR 021) | 17 | feita (2026-12-19) |
 | 19 | Higienização e prontidão das fontes locais (Postgres, Oracle, MongoDB e Airbyte) | 18 | feita (2026-12-19) |
-| 20 | Skill de operação do simulador e validação controlada em `-Live` | 19 | not started |
+| 20 | Skill de operação do simulador e validação controlada em `-Live` | 19 | feita (2026-12-20) |
 
 ## Depois (projetos próprios)
 

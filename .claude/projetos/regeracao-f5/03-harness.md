@@ -9,7 +9,7 @@ decisões abaixo registradas nas fontes originais.
   `git-hygiene`, `github-repo`, `estilo-codigo`, `testes`.
 - **Agente de domínio:** `uber-eats-case-expert`; apoio: `iac-engineer`, `cloud-data-engineer`.
 - **Skills do projeto:** `shadowtraffic-adicionar-generator-seguro`, `shadowtraffic-ajustar-geracao`,
-  `shadowtraffic-renovar-licenca`. Falta a skill de operação do simulador (task 20).
+  `shadowtraffic-renovar-licenca`, `simulador-operar` (criada na task 20).
 - **Gate:** `/validar` (ruff, mypy, pytest). Neste projeto o código está em `shared/gen`, ver a seção
   "Neste projeto" em [.claude/commands/validar.md](../../commands/validar.md).
 - **Evidências:** `python -m config.evidence_gate`, manifestos em `evidencias/` desta pasta e uma linha por task em
